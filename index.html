@@ -58,8 +58,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <main>
   <!-- Navigation par onglets -->
   <div class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab('dashboard')">🗓️ Calendrier & MVP</button>
-    <button class="tab-btn" onclick="switchTab('settings')">⚙️ Paramètres & Règles</button>
+    <button class="tab-btn active" id="btn-dashboard" onclick="switchTab('dashboard')">🗓️ Calendrier & MVP</button>
+    <button class="tab-btn" id="btn-settings" onclick="switchTab('settings')">⚙️ Paramètres & Règles</button>
   </div>
 
   <!-- ONGLÉ 1 : DASHBOARD & CALENDRIER -->
@@ -75,7 +75,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       <div id="deadlineNotice" class="note warning" style="margin-top:12px">Deadline non configurée.</div>
     </section>
 
-    <!-- NOUVELLE VUE CALENDRIER MENSUEL -->
+    <!-- VUE CALENDRIER MENSUEL -->
     <section class="card">
       <div class="section-head">
         <h2>Calendrier Mensuel</h2>
@@ -195,7 +195,6 @@ try {
   state = JSON.parse(JSON.stringify(defaultState)); 
 }
 
-// Migration douce
 state.settings = {...defaultState.settings, ...(state.settings||{})};
 
 let activeCalendarMonth = state.settings.month || `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
@@ -214,7 +213,7 @@ function switchTab(tabId){
   document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
   $(`tab-${tabId}`).classList.remove('hidden');
-  event.currentTarget.classList.add('active');
+  $(`btn-${tabId}`).classList.add('active');
   if(tabId === 'dashboard') renderCalendar();
 }
 
@@ -222,14 +221,14 @@ function loadSettings(){
   for(const [k,v] of Object.entries(state.settings)){
     if($(k)) $(k).value = v;
   }
-  $("calendarMonthPicker").value = activeCalendarMonth;
+  if($("calendarMonthPicker")) $("calendarMonthPicker").value = activeCalendarMonth;
 }
 
 function readSettings(){
   for(const k of Object.keys(state.settings)){
     if($(k)) state.settings[k] = $(k).value;
   }
-  activeCalendarMonth = state.settings.month;
+  activeCalendarMonth = state.settings.month || activeCalendarMonth;
   persist();
   msg("Paramètres enregistrés avec succès.");
 }
@@ -248,7 +247,7 @@ function fmtDuration(m){
 }
 
 function escapeHtml(s){
-  return String(s?^+??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
+  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 }
 
 function statusText(s){return s==="reserved"?"Réservé":s==="change"?"À modifier":"À réserver"}
@@ -296,23 +295,20 @@ function renderCalendar(){
     <div class="cal-header-day">Dim</div>
   `;
 
-  const firstDayIndex = (dateObj.getDay() + 6) % 7; // Lundi = 0
+  const firstDayIndex = (dateObj.getDay() + 6) % 7;
   const daysInMonth = new Date(y, m, 0).getDate();
   const daysInPrevMonth = new Date(y, m - 1, 0).getDate();
 
-  // Jours du mois précédent
   for(let i = firstDayIndex; i > 0; i--){
     const dayNum = daysInPrevMonth - i + 1;
     html += `<div class="cal-day other-month"><div class="cal-date-num">${dayNum}</div></div>`;
   }
 
-  // Jours du mois courant
   const todayIso = isoDate(new Date());
   for(let day = 1; day <= daysInMonth; day++){
     const currIso = `${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
     const isToday = currIso === todayIso;
     
-    // Récupérer les postes et crèches du jour
     const dayShifts = state.shifts.filter(s => s.date === currIso);
     const daySlots = state.slots.filter(s => s.date === currIso);
 
@@ -364,7 +360,6 @@ $("addShift").onclick=()=>{
 
 $("shiftFilter").onchange=render;
 
-// Calcul automatique (identique à votre version robuste)
 function minutesOf(t){if(!t)return null;const [h,m]=t.split(":").map(Number);return h*60+m}
 function timeOf(m){m=Math.max(0,Math.min(1439,Math.round(m)));return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
 function workForDay(parent,date){
@@ -402,7 +397,7 @@ function recoveryEnd(parent,date,work){
 $("autoPlan").onclick=()=>{
  const month=activeCalendarMonth;
  const open=minutesOf(state.settings.nurseryOpen)??0,close=minutesOf(state.settings.nurseryClose)??1439;
- let made=0,notNeeded=0,alerts=0;
+ let made=0,notNeeded=0;
  for(const date of workdays(month)){
   if(state.slots.some(s=>s.date===date))continue;
   const b=workForDay("Benjamin",date),n=workForDay("Noémie",date);
@@ -429,7 +424,6 @@ $("clearDrafts").onclick=()=>{
  msg("Propositions non réservées nettoyées.");
 };
 
-// Export .ics
 $("exportIcs").onclick=()=>{
  const slots=state.slots;if(!slots.length){msg("Aucun créneau à exporter.");return}
  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Planning Creche MVP//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
@@ -457,7 +451,6 @@ $("clearAll").onclick=()=>{
   if(confirm("Effacer toutes les données ?")){state=JSON.parse(JSON.stringify(defaultState));persist();loadSettings();msg("Données effacées.");}
 };
 
-// Initialisation
 $("shiftDate").value=isoDate(today);
 loadSettings();
 render();
