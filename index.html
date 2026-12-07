@@ -46,7 +46,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}.inline-check{display
     <div><label for="deadlineTime">Heure limite (facultatif)</label><input id="deadlineTime" type="time"></div>
     <div><label for="noticeDays">Rappel avant échéance (jours)</label><input id="noticeDays" type="number" min="0" max="60" value="3"></div>
     <div><label for="homeToNursery">Domicile → crèche (min)</label><input id="homeToNursery" type="number" min="0" value="15"></div>
-    <div><label for="workToNursery">Travail → crèche (min)</label><input id="workToNursery" type="number" min="0" value="20"></div>
+    <div><label for="workToNursery">Travail → crèche (min, valeur par défaut)</label><input id="workToNursery" type="number" min="0" value="20"></div>
+    <div><label for="nurseryToWorkBenjamin">Crèche → travail Benjamin (min)</label><input id="nurseryToWorkBenjamin" type="number" min="0" value="20"></div>
+    <div><label for="workToNurseryBenjamin">Travail → crèche Benjamin (min)</label><input id="workToNurseryBenjamin" type="number" min="0" value="20"></div>
+    <div><label for="nurseryToWorkNoemie">Crèche → travail Noémie (min)</label><input id="nurseryToWorkNoemie" type="number" min="0" value="20"></div>
+    <div><label for="workToNurseryNoemie">Travail → crèche Noémie (min)</label><input id="workToNurseryNoemie" type="number" min="0" value="20"></div>
+    <div><label for="recoveryBenjamin">Récupération après nuit Benjamin (h)</label><input id="recoveryBenjamin" type="number" min="0" max="24" step="0.5" value="8"></div>
+    <div><label for="recoveryNoemie">Récupération après nuit Noémie (h)</label><input id="recoveryNoemie" type="number" min="0" max="24" step="0.5" value="8"></div>
     <div><label for="nurseryOpen">Ouverture crèche</label><input id="nurseryOpen" type="time" value="07:30"></div>
     <div><label for="nurseryClose">Fermeture crèche</label><input id="nurseryClose" type="time" value="18:30"></div>
     <div><label for="month">Mois à planifier</label><input id="month" type="month"></div>
@@ -90,7 +96,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}.inline-check{display
   <p class="sub">Analyse les postes saisis pour Benjamin et Noémie et propose les créneaux des jours où vous travaillez tous les deux. Les propositions restent des brouillons à vérifier.</p>
   <div class="note">Calcul indicatif : le parent qui commence le plus tard est proposé pour le dépôt ; celui qui termine le plus tôt est proposé pour la récupération. Le trajet travail–crèche est ajouté ou retranché aux horaires. Les postes de nuit sont pris en compte sur les deux dates.</div>
   <div class="actions"><button id="autoPlan">Calculer les besoins du mois</button><button class="secondary" id="clearDrafts">Supprimer les propositions automatiques non réservées</button></div>
-  <p class="sub">Le calcul ne connaît pas les temps domicile–travail, la préparation, le sommeil après une nuit ni les contraintes personnelles. Il faut donc vérifier chaque proposition avant réservation.</p>
+  <p class="sub">Les trajets crèche–travail et travail–crèche sont réglables séparément pour chaque parent. Un délai de récupération après une nuit est appliqué au calcul de la récupération et signalé. Les propositions restent indicatives : vérifiez la fatigue réelle, les temps de préparation et les trajets avant toute réservation.</p>
   <div id="autoSummary" class="note hidden" style="margin-top:10px"></div>
 </section>
 
@@ -116,9 +122,16 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}.inline-check{display
 const $ = id => document.getElementById(id);
 const today = new Date();
 const isoDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const defaultState = {settings:{deadline:"",deadlineTime:"",noticeDays:3,homeToNursery:15,workToNursery:20,nurseryOpen:"07:30",nurseryClose:"18:30",month:`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`},shifts:[],slots:[]};
+const defaultState = {settings:{deadline:"",deadlineTime:"",noticeDays:3,homeToNursery:15,workToNursery:20,nurseryToWorkBenjamin:20,workToNurseryBenjamin:20,nurseryToWorkNoemie:20,workToNurseryNoemie:20,recoveryBenjamin:8,recoveryNoemie:8,nurseryOpen:"07:30",nurseryClose:"18:30",month:`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`},shifts:[],slots:[]};
 let state;
-try { state = JSON.parse(localStorage.getItem("planningCrecheMVP") || "null") || defaultState; } catch { state=defaultState; }
+try { state = JSON.parse(localStorage.getItem("planningCrecheMVP") || "null") || defaultState; } catch { state=JSON.parse(JSON.stringify(defaultState)); }
+// Migration douce des anciennes sauvegardes : les nouveaux champs héritent du trajet générique.
+state.settings = {...defaultState.settings, ...(state.settings||{})};
+for (const k of ["nurseryToWorkBenjamin","workToNurseryBenjamin","nurseryToWorkNoemie","workToNurseryNoemie"]) {
+  if (state.settings[k] == null) state.settings[k] = state.settings.workToNursery ?? 20;
+}
+if (state.settings.recoveryBenjamin == null) state.settings.recoveryBenjamin = 8;
+if (state.settings.recoveryNoemie == null) state.settings.recoveryNoemie = 8;
 function persist(){localStorage.setItem("planningCrecheMVP",JSON.stringify(state)); render();}
 function msg(t){$("message").textContent=t;$("message").classList.remove("hidden");setTimeout(()=>$("message").classList.add("hidden"),4000)}
 function loadSettings(){for(const [k,v] of Object.entries(state.settings)){if($(k))$(k).value=v}}
@@ -187,42 +200,66 @@ $("clearAll").onclick=()=>{if(confirm("Effacer tous les postes, créneaux et par
 $("shiftDate").value=isoDate(today);$("slotDate").value=isoDate(today);loadSettings();render();
 
 function minutesOf(t){if(!t)return null;const [h,m]=t.split(":").map(Number);return h*60+m}
-function timeOf(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
-function intervalsFor(parent,date){
- const d=new Date(date+"T12:00:00");d.setDate(d.getDate()-1);const prev=isoDate(d);const parts=[];
+function timeOf(m){m=Math.max(0,Math.min(1439,Math.round(m)));return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function workForDay(parent,date){
+ const d=new Date(date+"T12:00:00");d.setDate(d.getDate()-1);const prev=isoDate(d);
+ const intervals=[];let nightEnded=false;
  for(const s of state.shifts){
   if(s.parent!==parent||s.type!=="Travail"||!s.start||!s.end)continue;
   const a=minutesOf(s.start),b=minutesOf(s.end);
-  if(s.date===date){if(b>a)parts.push({a,b});else parts.push({a,b:1440});}
-  if(s.date===prev&&b<=a)parts.push({a:0,b});
+  if(s.date===date){
+   if(b>a) intervals.push({start:a,end:b,night:false});
+   else intervals.push({start:a,end:1440,night:true});
+  }
+  if(s.date===prev&&b<=a){intervals.push({start:0,end:b,night:true});nightEnded=true;}
  }
- if(!parts.length)return null;
- return {start:Math.min(...parts.map(x=>x.a)),end:Math.max(...parts.map(x=>x.b))};
+ if(!intervals.length)return null;
+ return {start:Math.min(...intervals.map(x=>x.start)),end:Math.max(...intervals.map(x=>x.end)),nightEnded};
 }
 function workdays(month){
  const [y,m]=month.split("-").map(Number),last=new Date(y,m,0).getDate(),days=[];
  for(let n=1;n<=last;n++){const d=new Date(y,m-1,n);if(d.getDay()!==0&&d.getDay()!==6)days.push(isoDate(d));}
  return days;
 }
+function commuteSetting(parent,direction){
+ const key=(direction==="toWork"?"nurseryToWork":"workToNursery")+(parent==="Benjamin"?"Benjamin":"Noemie");
+ return Math.max(0,Number(state.settings[key] ?? state.settings.workToNursery ?? 20));
+}
+function recoveryEnd(parent,date,work){
+ if(!work?.nightEnded)return 0;
+ const prev=new Date(date+"T12:00:00");prev.setDate(prev.getDate()-1);const prevIso=isoDate(prev);
+ const night=state.shifts.find(s=>s.parent===parent&&s.type==="Travail"&&s.date===prevIso&&s.start&&s.end&&minutesOf(s.end)<=minutesOf(s.start));
+ if(!night)return 0;
+ return minutesOf(night.end)+Math.max(0,Number(state.settings[parent==="Benjamin"?"recoveryBenjamin":"recoveryNoemie"])||0)*60;
+}
 $("autoPlan").onclick=()=>{
- const month=$("month").value;if(!/^\\d{4}-\\d{2}$/.test(month)){msg("Choisissez le mois à planifier.");return;}
- const travel=Math.max(0,Number(state.settings.workToNursery)||0);
- const open=minutesOf(state.settings.nurseryOpen)||0,close=minutesOf(state.settings.nurseryClose)||1439;
+ const month=$("month").value;if(!/^\d{4}-\d{2}$/.test(month)){msg("Choisissez le mois à planifier.");return;}
+ const open=minutesOf(state.settings.nurseryOpen)??0,close=minutesOf(state.settings.nurseryClose)??1439;
  let made=0,notNeeded=0,alerts=0;const details=[];
  for(const date of workdays(month)){
   if(state.slots.some(s=>s.date===date))continue;
-  const b=intervalsFor("Benjamin",date),n=intervalsFor("Noémie",date);
+  const b=workForDay("Benjamin",date),n=workForDay("Noémie",date);
   if(!b||!n){notNeeded++;continue;}
-  const drop=b.start>=n.start?"Benjamin":"Noémie";
-  const pickup=b.end<=n.end?"Benjamin":"Noémie";
-  const rawArrival=Math.max(b.start,n.start)-travel;
-  const rawDeparture=Math.min(b.end,n.end)+travel;
+  const candidates=[{name:"Benjamin",work:b},{name:"Noémie",work:n}];
+  // Le dépôt est confié au parent dont la contrainte de départ vers le travail est la plus tardive.
+  const dropCandidates=candidates.map(x=>({...x,latestDrop:x.work.start-commuteSetting(x.name,"toWork")})).sort((x,y)=>y.latestDrop-x.latestDrop);
+  const drop=dropCandidates[0];
+  // Pour la récupération, on retient le parent disponible le plus tôt après la fin du poste et le trajet.
+  const pickupCandidates=candidates.map(x=>({...x,earliestPickup:Math.max(x.work.end+commuteSetting(x.name,"toNursery"),recoveryEnd(x.name,date,x.work))})).sort((x,y)=>x.earliestPickup-y.earliestPickup);
+  const pickup=pickupCandidates[0];
+  const rawArrival=drop.latestDrop;
+  const rawDeparture=pickup.earliestPickup;
   const arrival=Math.max(open,rawArrival),departure=Math.min(close,rawDeparture);
   const conflicts=[];
-  if(rawArrival<open)conflicts.push("Début à vérifier avec l'ouverture et le trajet");
-  if(rawDeparture>close)conflicts.push("Fin à vérifier avec la fermeture et le trajet");
-  if(arrival>=departure)conflicts.push("Créneau incohérent : vérification manuelle indispensable");
-  const slot={id:uuid(),date,arrival:timeOf(arrival),departure:timeOf(departure),dropoff:drop,pickup,status:"todo",conflicts,autoGenerated:true};
+  if(rawArrival<open)conflicts.push("Dépôt à vérifier : ouverture ou trajet crèche–travail incompatible");
+  if(rawDeparture>close)conflicts.push("Récupération à vérifier : trajet travail–crèche ou fermeture incompatible");
+  if(pickup.work.nightEnded){
+   const rec=Number(state.settings[pickup.name==="Benjamin"?"recoveryBenjamin":"recoveryNoemie"])||0;
+   if(rec>0)conflicts.push("Récupération après nuit : délai de repos de "+rec+" h appliqué, à confirmer selon la situation réelle");
+  }
+  if(drop.work.nightEnded)conflicts.push("Parent déposant sort d'une nuit : vérifier son repos et sa capacité à conduire");
+  if(arrival>=departure)conflicts.push("Créneau incohérent ou nul : vérification manuelle indispensable");
+  const slot={id:uuid(),date,arrival:timeOf(arrival),departure:timeOf(departure),dropoff:drop.name,pickup:pickup.name,status:"todo",conflicts,autoGenerated:true};
   state.slots.push(slot);made++;if(conflicts.length)alerts++;
   details.push(new Date(date+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" "+slot.arrival+"–"+slot.departure);
  }
