@@ -59,4 +59,438 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   <!-- Navigation par onglets -->
   <div class="nav-tabs">
     <button class="tab-btn active" id="btn-dashboard" onclick="switchTab('dashboard')">🗓️ Calendrier & MVP</button>
-    <button
+    <button class="tab-btn" id="btn-settings" onclick="switchTab('settings')">⚙️ Paramètres & Règles</button>
+  </div>
+
+  <!-- ONGLÉ 1 : DASHBOARD & CALENDRIER -->
+  <div id="tab-dashboard" class="tab-content">
+    <section class="card">
+      <h2>Vue d'ensemble</h2>
+      <p class="sub">État global du mois en cours et alertes de réservation.</p>
+      <div class="stats">
+        <div class="stat"><strong id="statShifts">0</strong><span>Postes saisis</span></div>
+        <div class="stat"><strong id="statSlots">0</strong><span>Créneaux de crèche</span></div>
+        <div class="stat"><strong id="statTodo">0</strong><span>À réserver</span></div>
+      </div>
+      <div id="deadlineNotice" class="note warning" style="margin-top:12px">Deadline non configurée.</div>
+    </section>
+
+    <!-- VUE CALENDRIER MENSUEL -->
+    <section class="card">
+      <div class="section-head">
+        <h2>Calendrier Mensuel</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="calendarMonthPicker" type="month" style="min-height:36px;width:auto" onchange="changeCalendarMonth(this.value)">
+        </div>
+      </div>
+      <p class="sub">Visualisez les postes de Benjamin, de Noémie et les créneaux de crèche au même endroit.</p>
+      
+      <div class="calendar-nav" style="margin-top:12px">
+        <button class="secondary" onclick="offsetMonth(-1)">◀ Mois précédent</button>
+        <strong id="currentMonthLabel" style="font-size:1.05rem"></strong>
+        <button class="secondary" onclick="offsetMonth(1)">Mois suivant ▶</button>
+      </div>
+
+      <div class="calendar-grid" id="calendarGrid">
+        <!-- Généré dynamiquement en JS -->
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Ajouter un poste de travail</h2>
+      <div class="fields">
+        <div><label for="parent">Parent</label><select id="parent"><option>Benjamin</option><option>Noémie</option></select></div>
+        <div><label for="shiftDate">Date de début</label><input id="shiftDate" type="date"></div>
+        <div><label for="shiftType">Type</label><select id="shiftType"><option>Travail</option><option>Repos</option><option>Congé</option><option>Autre</option></select></div>
+        <div><label for="shiftStart">Début</label><input id="shiftStart" type="time" value="08:00"></div>
+        <div><label for="shiftEnd">Fin</label><input id="shiftEnd" type="time" value="16:00"></div>
+        <div><label for="workplace">Lieu / remarque</label><input id="workplace" placeholder="Ex. service, site…"></div>
+      </div>
+      <p class="sub">Pour un poste de nuit (ex: 20:45 → 06:45), la fin est reportée au lendemain automatiquement.</p>
+      <div class="actions"><button id="addShift">Ajouter le poste</button></div>
+      <hr>
+      <div class="section-head"><h2 style="margin:0">Postes enregistrés</h2><select id="shiftFilter" style="width:auto"><option value="all">Tous les parents</option><option>Benjamin</option><option>Noémie</option></select></div>
+      <div id="shiftList" class="list" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card">
+      <h2>Calcul automatique des besoins de garde</h2>
+      <p class="sub">Prend en compte vos postes, vos temps de trajet ET la marge de transmission pour calculer les créneaux.</p>
+      <div class="actions"><button id="autoPlan">Calculer les besoins du mois</button><button class="secondary" id="clearDrafts">Supprimer les propositions non réservées</button></div>
+      <div id="autoSummary" class="note hidden" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head"><h2 style="margin:0">Liste & Export des Créneaux</h2><button class="secondary" id="exportIcs">Exporter en .ics</button></div>
+      <div id="slotList" class="list" style="margin-top:12px"></div>
+    </section>
+  </div>
+
+  <!-- ONGLÉ 2 : PARAMÈTRES DÉDIÉS -->
+  <div id="tab-settings" class="tab-content hidden">
+    <section class="card">
+      <h2>Paramètres familiaux et contraintes de crèche</h2>
+      <p class="sub">Gérez ici les règles de la crèche, les temps de trajet individuels et la marge de transmission.</p>
+      
+      <div class="fields" style="margin-top:14px">
+        <div><label for="deadline">Date limite de réservation</label><input id="deadline" type="date"></div>
+        <div><label for="deadlineTime">Heure limite (facultatif)</label><input id="deadlineTime" type="time"></div>
+        <div><label for="noticeDays">Rappel avant échéance (jours)</label><input id="noticeDays" type="number" min="0" max="60" value="3"></div>
+        
+        <div><label for="homeToNursery">Domicile → crèche (min)</label><input id="homeToNursery" type="number" min="0" value="15"></div>
+        <div><label for="workToNursery">Travail → crèche (défaut)</label><input id="workToNursery" type="number" min="0" value="20"></div>
+        
+        <div><label for="nurseryToWorkBenjamin">Crèche → trav. Benjamin (min)</label><input id="nurseryToWorkBenjamin" type="number" min="0" value="20"></div>
+        <div><label for="workToNurseryBenjamin">Trav. → crèche Benjamin (min)</label><input id="workToNurseryBenjamin" type="number" min="0" value="20"></div>
+        
+        <div><label for="nurseryToWorkNoemie">Crèche → trav. Noémie (min)</label><input id="nurseryToWorkNoemie" type="number" min="0" value="20"></div>
+        <div><label for="workToNurseryNoemie">Trav. → crèche Noémie (min)</label><input id="workToNurseryNoemie" type="number" min="0" value="20"></div>
+
+        <div><label for="transmissionBuffer">Marge transmission fin de poste (min)</label><input id="transmissionBuffer" type="number" min="0" value="20"></div>
+        
+        <div><label for="recoveryBenjamin">Récup. après nuit Benjamin (h)</label><input id="recoveryBenjamin" type="number" min="0" max="24" step="0.5" value="8"></div>
+        <div><label for="recoveryNoemie">Récup. après nuit Noémie (h)</label><input id="recoveryNoemie" type="number" min="0" max="24" step="0.5" value="8"></div>
+        
+        <div><label for="nurseryOpen">Ouverture crèche</label><input id="nurseryOpen" type="time" value="07:30"></div>
+        <div><label for="nurseryClose">Fermeture crèche</label><input id="nurseryClose" type="time" value="18:30"></div>
+        <div><label for="month">Mois principal de travail</label><input id="month" type="month"></div>
+      </div>
+      
+      <div class="actions" style="margin-top:16px"><button id="saveSettings">Enregistrer les paramètres</button></div>
+    </section>
+
+    <section class="card">
+      <h2>Export et sauvegarde des données</h2>
+      <div class="actions">
+        <button class="secondary" id="exportJson">Exporter une sauvegarde JSON</button>
+        <label class="button secondary" for="importJson">Importer une sauvegarde JSON</label><input class="hidden" id="importJson" type="file" accept="application/json">
+        <button class="danger" id="clearAll">Effacer toutes les données locales</button>
+      </div>
+      <p class="sub" style="margin-top:10px">Les données sont stockées uniquement sur cet appareil. Pensez à sauvegarder régulièrement.</p>
+      <div id="message" class="note hidden" role="status" style="margin-top:10px"></div>
+    </section>
+  </div>
+
+  <footer class="muted" style="padding:0 2px 20px;font-size:.82rem">Planning Crèche · Version MVP enrichie</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const today = new Date();
+const isoDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+const defaultState = {
+  settings:{
+    deadline:"",deadlineTime:"",noticeDays:3,homeToNursery:15,workToNursery:20,
+    nurseryToWorkBenjamin:20,workToNurseryBenjamin:20,nurseryToWorkNoemie:20,workToNurseryNoemie:20,
+    transmissionBuffer:20,
+    recoveryBenjamin:8,recoveryNoemie:8,nurseryOpen:"07:30",nurseryClose:"18:30",
+    month:`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`
+  },
+  shifts:[],
+  slots:[]
+};
+
+let state;
+try { 
+  state = JSON.parse(localStorage.getItem("planningCrecheMVP") || "null") || defaultState; 
+} catch { 
+  state = JSON.parse(JSON.stringify(defaultState)); 
+}
+
+state.settings = {...defaultState.settings, ...(state.settings||{})};
+
+let activeCalendarMonth = state.settings.month || `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+
+function persist(){
+  localStorage.setItem("planningCrecheMVP",JSON.stringify(state));
+  render();
+}
+
+function msg(t){
+  const m = $("message");
+  if(m){m.textContent=t;m.classList.remove("hidden");setTimeout(()=>m.classList.add("hidden"),4000);}
+}
+
+function switchTab(tabId){
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  $(`tab-${tabId}`).classList.remove('hidden');
+  $(`btn-${tabId}`).classList.add('active');
+  if(tabId === 'dashboard') renderCalendar();
+}
+
+function loadSettings(){
+  for(const [k,v] of Object.entries(state.settings)){
+    if($(k)) $(k).value = v;
+  }
+  if($("calendarMonthPicker")) $("calendarMonthPicker").value = activeCalendarMonth;
+}
+
+function readSettings(){
+  for(const k of Object.keys(state.settings)){
+    if($(k)) state.settings[k] = $(k).value;
+  }
+  activeCalendarMonth = state.settings.month || activeCalendarMonth;
+  persist();
+  msg("Paramètres enregistrés avec succès.");
+}
+
+function duration(start,end){
+  if(!start||!end)return null;
+  let [sh,sm]=start.split(":").map(Number),[eh,em]=end.split(":").map(Number);
+  let m=eh*60+em-(sh*60+sm);
+  if(m<0)m+=1440;
+  return m;
+}
+
+function fmtDuration(m){
+  if(m==null)return "";
+  return `${Math.floor(m/60)} h${String(m%60).padStart(2,"0")}`;
+}
+
+function escapeHtml(s){
+  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
+}
+
+function statusText(s){return s==="reserved"?"Réservé":s==="change"?"À modifier":"À réserver"}
+function statusClass(s){return s==="reserved"?"reserved":s==="change"?"issue":"todo"}
+
+function render(){
+  $("statShifts").textContent=state.shifts.length;
+  $("statSlots").textContent=state.slots.length;
+  $("statTodo").textContent=state.slots.filter(s=>s.status!=="reserved").length;
+  
+  const d=state.settings.deadline;
+  $("deadlineNotice").className="note "+(d?"warning":"warning");
+  $("deadlineNotice").textContent=d?`Date limite configurée : ${new Date(d+"T12:00:00").toLocaleDateString("fr-FR")}${state.settings.deadlineTime?" à "+state.settings.deadlineTime:""}.`:"Deadline non configurée : ajoutez la règle de la crèche dans l'onglet paramètres.";
+
+  const filter=$("shiftFilter").value;
+  const shifts=state.shifts.filter(s=>filter==="all"||s.parent===filter).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  
+  $("shiftList").innerHTML=shifts.length?shifts.map(s=>`<article class="entry"><div><h3>${escapeHtml(s.parent)} · ${new Date(s.date+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})}</h3><p>${escapeHtml(s.type)}${s.start&&s.end?" · "+escapeHtml(s.start)+"–"+escapeHtml(s.end):""}</p></div><div class="actions"><button class="danger" onclick="deleteShift('${s.id}')">Supprimer</button></div></article>`).join(""):'<p class="muted">Aucun poste saisi.</p>';
+
+  const slots=[...state.slots].sort((a,b)=>(a.date+a.arrival).localeCompare(b.date+b.arrival));
+  $("slotList").innerHTML=slots.length?slots.map(s=>`<article class="entry"><div><h3>${new Date(s.date+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} · ${escapeHtml(s.arrival)}–${escapeHtml(s.departure)}</h3><p>Dépôt : ${escapeHtml(s.dropoff)} · Récupération : ${escapeHtml(s.pickup)}</p></div><div><span class="pill ${statusClass(s.status)}">${statusText(s.status)}</span><div class="actions"><button class="secondary" onclick="cycleStatus('${s.id}')">Statut</button><button class="danger" onclick="deleteSlot('${s.id}')">X</button></div></div></article>`).join(""):'<p class="muted">Aucun créneau enregistré.</p>';
+
+  renderCalendar();
+}
+
+/* Génération de la vue Calendrier Mensuel */
+function renderCalendar(){
+  const grid = $("calendarGrid");
+  if(!grid) return;
+  
+  const [y, m] = activeCalendarMonth.split("-").map(Number);
+  const dateObj = new Date(y, m - 1, 1);
+  
+  const options = { month: 'long', year: 'numeric' };
+  $("currentMonthLabel").textContent = dateObj.toLocaleDateString("fr-FR", options);
+  $("calendarMonthPicker").value = activeCalendarMonth;
+
+  let html = `
+    <div class="cal-header-day">Lun</div>
+    <div class="cal-header-day">Mar</div>
+    <div class="cal-header-day">Mer</div>
+    <div class="cal-header-day">Jeu</div>
+    <div class="cal-header-day">Ven</div>
+    <div class="cal-header-day">Sam</div>
+    <div class="cal-header-day">Dim</div>
+  `;
+
+  const firstDayIndex = (dateObj.getDay() + 6) % 7;
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const daysInPrevMonth = new Date(y, m - 1, 0).getDate();
+
+  for(let i = firstDayIndex; i > 0; i--){
+    const dayNum = daysInPrevMonth - i + 1;
+    html += `<div class="cal-day other-month"><div class="cal-date-num">${dayNum}</div></div>`;
+  }
+
+  const todayIso = isoDate(new Date());
+  for(let day = 1; day <= daysInMonth; day++){
+    const currIso = `${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isToday = currIso === todayIso;
+    
+    const dayShifts = state.shifts.filter(s => s.date === currIso);
+    const daySlots = state.slots.filter(s => s.date === currIso);
+
+    html += `<div class="cal-day ${isToday ? 'today' : ''}">
+      <div class="cal-date-num">${day}</div>`;
+
+    dayShifts.forEach(s => {
+      const shortParent = s.parent === "Benjamin" ? "B" : "N";
+      const cssClass = s.parent === "Benjamin" ? "ben" : "noe";
+      html += `<div class="cal-badge ${cssClass}" title="${s.parent}: ${s.type} ${s.start||''}">[${shortParent}] ${s.type} ${s.start?s.start.slice(0,5):''}</div>`;
+    });
+
+    daySlots.forEach(s => {
+      html += `<div class="cal-badge creche" title="Crèche: ${s.arrival}-${s.departure}">👶 ${s.arrival}</div>`;
+    });
+
+    html += `</div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+function changeCalendarMonth(val){
+  if(!val) return;
+  activeCalendarMonth = val;
+  renderCalendar();
+}
+
+function offsetMonth(delta){
+  const [y, m] = activeCalendarMonth.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  activeCalendarMonth = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  renderCalendar();
+}
+
+function deleteShift(id){state.shifts=state.shifts.filter(x=>x.id!==id);persist();msg("Poste supprimé.")}
+function deleteSlot(id){state.slots=state.slots.filter(x=>x.id!==id);persist();msg("Créneau supprimé.")}
+function cycleStatus(id){const s=state.slots.find(x=>x.id===id);if(!s)return;s.status=s.status==="todo"?"reserved":s.status==="reserved"?"change":"todo";persist()}
+function uuid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function validDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)}
+
+$("saveSettings").onclick=readSettings;
+
+$("addShift").onclick=()=>{
+ const s={id:uuid(),parent:$("parent").value,date:$("shiftDate").value,type:$("shiftType").value,start:$("shiftStart").value,end:$("shiftEnd").value,note:$("workplace").value.trim()};
+ if(!validDate(s.date)){msg("Choisissez une date de poste.");return}
+ state.shifts.push(s);persist();msg("Poste ajouté.");
+};
+
+$("shiftFilter").onchange=render;
+
+function minutesOf(t){if(!t)return null;const [h,m]=t.split(":").map(Number);return h*60+m}
+function timeOf(m){m=Math.max(0,Math.min(1439,Math.round(m)));return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function workForDay(parent,date){
+ const d=new Date(date+"T12:00:00");d.setDate(d.getDate()-1);const prev=isoDate(d);
+ const intervals=[];let nightEnded=false;
+ for(const s of state.shifts){
+  if(s.parent!==parent||s.type!=="Travail"||!s.start||!s.end)continue;
+  const a=minutesOf(s.start),b=minutesOf(s.end);
+  if(s.date===date){
+   if(b>a) intervals.push({start:a,end:b,night:false});
+   else intervals.push({start:a,end:1440,night:true});
+  }
+  if(s.date===prev&&b<=a){intervals.push({start:0,end:b,night:true});nightEnded=true;}
+ }
+ if(!intervals.length)return null;
+ return {start:Math.min(...intervals.map(x=>x.start)),end:Math.max(...intervals.map(x=>x.end)),nightEnded};
+}
+function workdays(month){
+ const [y,m]=month.split("-").map(Number),last=new Date(y,m,0).getDate(),days=[];
+ for(let n=1;n<=last;n++){const d=new Date(y,m-1,n);if(d.getDay()!==0&&d.getDay()!==6)days.push(isoDate(d));}
+ return days;
+}
+function commuteSetting(parent,direction){
+ const key=(direction==="toWork"?"nurseryToWork":"workToNursery")+(parent==="Benjamin"?"Benjamin":"Noemie");
+ return Math.max(0,Number(state.settings[key] ?? state.settings.workToNursery ?? 20));
+}
+function recoveryEnd(parent,date,work){
+ if(!work?.nightEnded)return 0;
+ const prev=new Date(date+"T12:00:00");prev.setDate(prev.getDate()-1);const prevIso=isoDate(prev);
+ const night=state.shifts.find(s=>s.parent===parent&&s.type==="Travail"&&s.date===prevIso&&s.start&&s.end&&minutesOf(s.end)<=minutesOf(s.start));
+ if(!night)return 0;
+ return minutesOf(night.end)+Math.max(0,Number(state.settings[parent==="Benjamin"?"recoveryBenjamin":"recoveryNoemie"])||0)*60;
+}
+
+$("autoPlan").onclick=()=>{
+ const month=activeCalendarMonth;
+ const open=minutesOf(state.settings.nurseryOpen)??0,close=minutesOf(state.settings.nurseryClose)??1439;
+ const homeToNursery = Number(state.settings.homeToNursery) || 15;
+ const transmissionBuffer = Number(state.settings.transmissionBuffer) || 20;
+ let made=0,notNeeded=0;
+
+ for(const date of workdays(month)){
+  if(state.slots.some(s=>s.date===date))continue;
+  const b=workForDay("Benjamin",date),n=workForDay("Noémie",date);
+  
+  if(!b && !n){notNeeded++;continue;}
+
+  let dropParent, pickupParent, rawArrival, rawDeparture;
+
+  if(b && n){
+    const candidates=[{name:"Benjamin",work:b},{name:"Noémie",work:n}];
+    const dropCandidates=candidates.map(x=>({...x,latestDrop:x.work.start-commuteSetting(x.name,"toWork")})).sort((x,y)=>y.latestDrop-x.latestDrop);
+    dropParent=dropCandidates[0];
+    
+    // Ajout de la marge de transmission (transmissionBuffer) à l'heure de fin du poste récupérateur
+    const pickupCandidates=candidates.map(x=>({...x,earliestPickup:Math.max(x.work.end + transmissionBuffer + commuteSetting(x.name,"nurseryToWork"), recoveryEnd(x.name,date,x.work))})).sort((x,y)=>x.earliestPickup-y.earliestPickup);
+    pickupParent=pickupCandidates[0];
+    
+    rawArrival=dropParent.latestDrop;
+    rawDeparture=pickupParent.earliestPickup;
+  } else {
+    const working = b ? {name:"Benjamin",work:b} : {name:"Noémie",work:n};
+    const offParent = b ? "Noémie" : "Benjamin";
+
+    dropParent = {name: offParent};
+    pickupParent = {name: offParent};
+
+    rawArrival = working.work.start - homeToNursery;
+    // Ajout également de la marge de transmission pour le parent seul
+    rawDeparture = working.work.end + transmissionBuffer + homeToNursery;
+  }
+  
+  const arrival=Math.max(open,rawArrival);
+  const departure=Math.min(close,rawDeparture);
+  
+  state.slots.push({
+    id:uuid(),
+    date,
+    arrival:timeOf(arrival),
+    departure:timeOf(departure),
+    dropoff: dropParent.name,
+    pickup: pickupParent.name,
+    status:"todo",
+    conflicts:[],
+    autoGenerated:true
+  });
+  made++;
+ }
+ persist();
+ msg(made+" proposition(s) automatique(s) générée(s) avec marge de transmission.");
+};
+
+$("clearDrafts").onclick=()=>{
+ state.slots=state.slots.filter(s=>!(s.autoGenerated&&s.status!=="reserved"));
+ persist();
+ msg("Propositions non réservées nettoyées.");
+};
+
+$("exportIcs").onclick=()=>{
+ const slots=state.slots;if(!slots.length){msg("Aucun créneau à exporter.");return}
+ const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Planning Creche MVP//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+ for(const s of slots){
+  let start=new Date(`${s.date}T${s.arrival}:00`), end=new Date(`${s.date}T${s.departure}:00`);
+  if(end<=start)end.setDate(end.getDate()+1);
+  const stamp=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"00";
+  lines.push("BEGIN:VEVENT","UID:"+s.id+"@planning-creche","DTSTAMP:"+stamp(new Date()),"DTSTART:"+stamp(start),"DTEND:"+stamp(end),"SUMMARY:Crèche - "+s.dropoff+"/"+s.pickup,"END:VEVENT");
+ }
+ lines.push("END:VCALENDAR");
+ download(new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}),"planning-creche.ics");
+};
+
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+
+$("exportJson").onclick=()=>download(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),"planning-creche-sauvegarde.json");
+$("importJson").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    state=JSON.parse(await f.text());
+    persist();loadSettings();msg("Import réussi.");
+  }catch{msg("Fichier JSON invalide.");}
+};
+$("clearAll").onclick=()=>{
+  if(confirm("Effacer toutes les données ?")){state=JSON.parse(JSON.stringify(defaultState));persist();loadSettings();msg("Données effacées.");}
+};
+
+$("shiftDate").value=isoDate(today);
+loadSettings();
+render();
+</script>
+</body>
+</html>
