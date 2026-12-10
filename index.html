@@ -720,9 +720,7 @@ function renderImportPresets() {
 
 function parseCsvFallback(text) {
   const sep = text.includes(";") ? ";" : ",";
-  return text.split(/
-?
-/).filter(l => l.trim() !== "").map(line =>
+  return text.split(/\r?\n/).filter(l => l.trim() !== "").map(line =>
     line.split(sep).map(cell => cell.replace(/^"|"$/g, "").trim())
   );
 }
