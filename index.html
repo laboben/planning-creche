@@ -1,3 +1,8 @@
+
+
+
+Icône HTML
+index
 <!doctype html>
 <html lang="fr">
 <head>
@@ -55,18 +60,15 @@ small,.muted{color:var(--muted)}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 
-/* Toast notification globale */
 #toast{position:fixed;bottom:18px;right:18px;max-width:380px;background:#172b36;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);font-size:.9rem;font-weight:600;z-index:9999;transition:opacity .25s,transform .25s}
 #toast.hidden{opacity:0;pointer-events:none;transform:translateY(10px);display:block!important}
 #toast.warn{background:#8a5300}
 #toast.err{background:#8e2424}
 
-/* Navigation par onglets */
 .nav-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px}
 .tab-btn{background:var(--brand2);color:var(--brand);border:0;padding:8px 13px;border-radius:9px;font-weight:650;cursor:pointer;font-size:.88rem}
 .tab-btn.active{background:var(--brand);color:#fff}
 
-/* Calendrier mensuel avec colonne semaine ISO */
 .calendar-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap}
 .calendar-grid{display:grid;grid-template-columns:46px repeat(7,minmax(0,1fr));gap:5px}
 .cal-header-day{text-align:center;font-weight:700;font-size:.78rem;color:var(--muted);padding:4px 0}
@@ -86,7 +88,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .cal-badge.deadline{background:var(--deadline);color:var(--deadline-ink)}
 .cal-badge.conflict{background:var(--bad);color:#922e2e}
 
-/* Vue hebdomadaire */
 .week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .week-col{border:1px solid var(--line);border-radius:12px;padding:8px;background:#fafbfc;display:flex;flex-direction:column;gap:6px;min-height:220px}
 .week-col.today{border:2px solid var(--brand);background:#fff}
@@ -99,7 +100,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .week-block.deadline{background:var(--deadline);color:var(--deadline-ink)}
 .week-block.conflict{background:var(--bad);color:#922e2e}
 
-/* Tableaux */
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:10px}
 table{width:100%;border-collapse:collapse;font-size:.85rem}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
@@ -130,16 +130,18 @@ tr:last-child td{border-bottom:0}
 </head>
 <body>
 <header>
-  <div class="wrap">
-    <h1>Planning Crèche Partagé</h1>
-    <p id="headerSubtitle">Suivi familial · Plannings, besoins de garde & échéancier crèche</p>
+  <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div>
+      <h1>Planning Crèche Partagé</h1>
+      <p id="headerSubtitle">Suivi familial · Plannings, besoins de garde & échéancier crèche</p>
+    </div>
+    <span id="syncStatusPill" class="pill" style="background:#ffffff22;color:#fff;cursor:pointer" onclick="switchTab('settings')" title="État de la synchronisation cloud">☁️ Local uniquement</span>
   </div>
 </header>
 
 <div id="toast" class="hidden" role="status"></div>
 
 <main>
-  <!-- Navigation principale -->
   <nav class="nav-tabs" aria-label="Navigation principale">
     <button type="button" class="tab-btn active" id="btn-dashboard" onclick="switchTab('dashboard')">🗓️ Calendrier & Tableau de bord</button>
     <button type="button" class="tab-btn" id="btn-plannings" onclick="switchTab('plannings')">💼 Plannings & Import</button>
@@ -148,7 +150,6 @@ tr:last-child td{border-bottom:0}
     <button type="button" class="tab-btn" id="btn-settings" onclick="switchTab('settings')">⚙️ Paramètres & Sauvegarde</button>
   </nav>
 
-  <!-- ==================== ONGLET 1 : TABLEAU DE BORD & CALENDRIER ==================== -->
   <div id="tab-dashboard" class="tab-content">
     <section class="card">
       <h2>Tableau de bord familial</h2>
@@ -159,9 +160,7 @@ tr:last-child td{border-bottom:0}
         <div class="stat"><strong id="statTodo">0</strong><span>Réservations à traiter</span></div>
         <div class="stat"><strong id="statConflicts">0</strong><span>Conflits / alertes</span></div>
       </div>
-
       <div id="alertsContainer" style="display:grid;gap:8px;margin-top:12px"></div>
-
       <div class="actions">
         <button type="button" onclick="switchTab('plannings')">+ Saisir / Importer un planning</button>
         <button type="button" class="secondary" onclick="runAutoPlan()">⚡ Calculer les besoins du mois</button>
@@ -185,7 +184,6 @@ tr:last-child td{border-bottom:0}
         <button type="button" class="secondary small" onclick="offsetPeriod(1)">Suivant ▶</button>
       </div>
 
-      <!-- Légende codes couleurs -->
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:.75rem">
         <span class="cal-badge ben" id="legendP1">Benjamin</span>
         <span class="cal-badge noe" id="legendP2">Noémie</span>
@@ -204,7 +202,6 @@ tr:last-child td{border-bottom:0}
     </section>
   </div>
 
-  <!-- ==================== ONGLET 2 : PLANNINGS & IMPORT EXCEL/CSV ==================== -->
   <div id="tab-plannings" class="tab-content hidden">
     <section class="card">
       <h2>Saisie manuelle d'un poste</h2>
@@ -291,7 +288,6 @@ tr:last-child td{border-bottom:0}
     </section>
   </div>
 
-  <!-- ==================== ONGLET 3 : BESOINS & RÉSERVATIONS ==================== -->
   <div id="tab-reservations" class="tab-content hidden">
     <section class="card">
       <h2>Calcul automatique & gestion des réservations</h2>
@@ -322,12 +318,10 @@ tr:last-child td{border-bottom:0}
     </section>
   </div>
 
-  <!-- ==================== ONGLET 4 : ÉCHÉANCIER ANNUEL ==================== -->
   <div id="tab-deadlines" class="tab-content hidden">
     <section class="card">
       <h2>Échéancier annuel des réservations crèche</h2>
       <p class="sub">Importez le fichier Excel/CSV de la crèche (dates butoirs + lots de semaines ISO) ou ajoutez manuellement vos échéances.</p>
-
       <div class="fields">
         <div>
           <label for="deadlineYearFilter">Année affichée</label>
@@ -343,7 +337,6 @@ tr:last-child td{border-bottom:0}
         </div>
       </div>
 
-      <!-- Formulaire manuel rapide -->
       <div id="manualDeadlineForm" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fafcfd">
         <strong>Nouvelle échéance</strong>
         <div class="fields-4" style="margin-top:8px">
@@ -369,7 +362,6 @@ tr:last-child td{border-bottom:0}
     </section>
   </div>
 
-  <!-- ==================== ONGLET 5 : PARAMÈTRES & SAUVEGARDE ==================== -->
   <div id="tab-settings" class="tab-content hidden">
     <section class="card">
       <h2>Paramètres familiaux et règles de calcul</h2>
@@ -401,6 +393,66 @@ tr:last-child td{border-bottom:0}
     </section>
 
     <section class="card" style="margin-top:14px">
+      <h2>Synchronisation sécurisée par compte Firebase</h2>
+      <p class="sub">Connectez-vous avec votre compte (e-mail + mot de passe) via Firebase Authentication et Firestore.</p>
+
+      <div class="fields" style="margin-top:10px">
+        <div>
+          <label for="fbProjectId">ID du projet Firebase (Project ID)</label>
+          <input id="fbProjectId" type="text" placeholder="Ex. mon-planning-creche">
+        </div>
+        <div>
+          <label for="fbApiKey">Clé Web API Firebase (Web API Key)</label>
+          <input id="fbApiKey" type="password" placeholder="AIzaSy...">
+        </div>
+        <div>
+          <label for="fbHouseholdId">Code / ID du foyer partagé</label>
+          <input id="fbHouseholdId" type="text" placeholder="Ex. foyer-famille-99a4">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="secondary" id="saveFbEndpoint">💾 Enregistrer la config Firebase</button>
+        <button type="button" class="danger" id="disconnectFb">Réinitialiser la config</button>
+      </div>
+
+      <hr>
+
+      <div id="authLoggedOutBox">
+        <strong>Connexion au compte Firebase</strong>
+        <div class="fields" style="margin-top:8px">
+          <div>
+            <label for="fbEmail">Adresse e-mail</label>
+            <input id="fbEmail" type="email" autocomplete="email" placeholder="parent@exemple.fr">
+          </div>
+          <div>
+            <label for="fbPassword">Mot de passe</label>
+            <input id="fbPassword" type="password" autocomplete="current-password" placeholder="••••••••">
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+            <button type="button" id="signInFb" style="flex:1">🔐 Se connecter</button>
+            <button type="button" class="secondary" id="signUpFb">Créer un compte</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="authLoggedInBox" class="hidden">
+        <div class="section-head">
+          <div>
+            <strong>Compte connecté :</strong> <span id="fbUserEmail"></span>
+            <br><small class="muted" id="fbUserIdLabel"></small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="secondary small" id="syncNowFb">☁️ Synchroniser maintenant</button>
+            <button type="button" class="danger small" id="signOutFb">Se déconnecter</button>
+          </div>
+        </div>
+      </div>
+
+      <p id="syncDetailNote" class="note" style="margin-top:12px">Mode local actif : renseignez le Project ID, la Web API Key Firebase et connectez-vous avec votre compte.</p>
+    </section>
+
+    <section class="card" style="margin-top:14px">
       <h2>Sauvegarde & restauration complète (JSON)</h2>
       <p class="sub">Exportez l'intégralité de vos plannings, réservations, échéanciers et formats mémorisés.</p>
       <div class="actions">
@@ -420,7 +472,6 @@ const isoDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0'
 const uuid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-/* ==================== CHARGEMENT DYNAMIQUE DE SHEETJS (EXCEL/CSV) ==================== */
 let xlsxLoaderPromise = null;
 function ensureXLSX() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
@@ -447,7 +498,44 @@ function ensureXLSX() {
   return xlsxLoaderPromise;
 }
 
-/* ==================== ÉTAT GLOBAL & MIGRATION ==================== */
+function getISOWeek(dateObj) {
+  const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+}
+
+function getMondayOfWeek(dateObj) {
+  const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  return new Date(d.setDate(diff));
+}
+
+function minutesOf(t) {
+  if (!t || !String(t).includes(":")) return null;
+  const [h, m] = String(t).split(":").map(Number);
+  return isNaN(h) || isNaN(m) ? null : h * 60 + m;
+}
+
+function timeOf(m) {
+  m = Math.max(0, Math.min(1439, Math.round(m)));
+  return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+}
+
+function addDaysIso(iso, delta) {
+  const d = new Date(iso + "T12:00:00");
+  d.setDate(d.getDate() + delta);
+  return isoDate(d);
+}
+
+function diffDaysFromToday(targetIso) {
+  const t0 = new Date(isoDate(new Date()) + "T12:00:00");
+  const t1 = new Date(targetIso + "T12:00:00");
+  return Math.round((t1 - t0) / 86400000);
+}
+
 const defaultState = {
   version: 2,
   settings: {
@@ -506,10 +594,382 @@ let activeCalendarMonth = state.settings.month || `${today.getFullYear()}-${Stri
 let activeWeekStart = getMondayOfWeek(today);
 let currentCalendarView = state.settings.defaultView || "month";
 
-function persist() {
+/* ==================== FIREBASE AUTH + FIRESTORE SYNC ==================== */
+const FB_CONFIG_KEY = "planningCrecheFirebaseConfig";
+const FB_SESSION_KEY = "planningCrecheFirebaseSession";
+
+let fbConfig = { projectId: "", apiKey: "", householdId: "" };
+try {
+  const rawCfg = JSON.parse(localStorage.getItem(FB_CONFIG_KEY) || "null");
+  if (rawCfg && typeof rawCfg === "object") {
+    fbConfig = {
+      projectId: String(rawCfg.projectId || "").trim(),
+      apiKey: String(rawCfg.apiKey || "").trim(),
+      householdId: String(rawCfg.householdId || "").trim()
+    };
+  }
+} catch {}
+
+let fbSession = null;
+try {
+  const rawSess = JSON.parse(localStorage.getItem(FB_SESSION_KEY) || "null");
+  if (rawSess && rawSess.idToken) {
+    fbSession = rawSess;
+  }
+} catch {}
+
+let pushDebounceTimer = null;
+let isSyncing = false;
+
+function updateSyncBadge(label, type = "ok", detailText = "") {
+  const pill = $("syncStatusPill");
+  if (pill) {
+    pill.textContent = label;
+    pill.style.background = type === "err" ? "#fde7e7" : type === "warn" ? "#fff1d6" : type === "ok" ? "#e1f5e9" : "#ffffff22";
+    pill.style.color = type === "err" ? "#8e2424" : type === "warn" ? "#72501a" : type === "ok" ? "#1b5e39" : "#fff";
+  }
+  const note = $("syncDetailNote");
+  if (note && detailText) {
+    note.textContent = detailText;
+    note.className = "note" + (type === "err" ? " bad" : type === "warn" ? " warning" : type === "ok" ? " good" : "");
+  }
+}
+
+function hasFirebaseEndpoint() {
+  return Boolean(fbConfig.projectId && fbConfig.apiKey);
+}
+
+function isFirebaseAuthenticated() {
+  return Boolean(hasFirebaseEndpoint() && fbSession && fbSession.idToken);
+}
+
+function saveFirebaseSession(sess) {
+  if (sess && sess.idToken) {
+    const expiresAt = sess.expiresAt || (Math.floor(Date.now() / 1000) + (Number(sess.expiresIn || 3600)));
+    fbSession = {
+      idToken: sess.idToken,
+      refreshToken: sess.refreshToken || fbSession?.refreshToken || "",
+      localId: sess.localId || fbSession?.localId || "",
+      email: sess.email || fbSession?.email || "",
+      expiresAt
+    };
+    localStorage.setItem(FB_SESSION_KEY, JSON.stringify(fbSession));
+  } else {
+    fbSession = null;
+    localStorage.removeItem(FB_SESSION_KEY);
+  }
+  loadFirebaseUI();
+}
+
+function saveLocalState(markUpdated = true) {
+  if (markUpdated) {
+    state.updatedAt = new Date().toISOString();
+  } else if (!state.updatedAt) {
+    state.updatedAt = new Date(0).toISOString();
+  }
   localStorage.setItem("planningCrecheMVP", JSON.stringify(state));
+}
+
+function persist(shouldPush = true) {
+  saveLocalState(shouldPush);
+  renderAll();
+  if (shouldPush && isFirebaseAuthenticated()) {
+    schedulePushToFirebase();
+  }
+}
+
+function schedulePushToFirebase() {
+  if (!isFirebaseAuthenticated()) return;
+  updateSyncBadge("⏳ À synchroniser…", "warn");
+  clearTimeout(pushDebounceTimer);
+  pushDebounceTimer = setTimeout(() => {
+    pushToFirebase(false);
+  }, 600);
+}
+
+async function refreshFirebaseTokenIfNeeded() {
+  if (!hasFirebaseEndpoint() || !fbSession?.refreshToken) return false;
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (fbSession.expiresAt && fbSession.expiresAt - nowSec > 90) {
+    return true;
+  }
+  try {
+    const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(fbConfig.apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        grant_type: "refresh_token",
+        refresh_token: fbSession.refreshToken
+      })
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (data?.id_token) {
+      saveFirebaseSession({
+        idToken: data.id_token,
+        refreshToken: data.refresh_token || fbSession.refreshToken,
+        localId: data.user_id || fbSession.localId,
+        email: fbSession.email,
+        expiresIn: Number(data.expires_in || 3600)
+      });
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function getFirestoreDocUrl() {
+  const docId = fbConfig.householdId || fbSession?.localId || "default";
+  return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(fbConfig.projectId)}/databases/(default)/documents/households/${encodeURIComponent(docId)}`;
+}
+
+function applyRemotePayload(remotePayload, remoteUpdatedAt) {
+  if (!remotePayload || typeof remotePayload !== "object" || !Array.isArray(remotePayload.shifts)) {
+    return;
+  }
+  state = {
+    ...defaultState,
+    ...remotePayload,
+    settings: { ...defaultState.settings, ...(remotePayload.settings || {}) },
+    shifts: remotePayload.shifts || [],
+    slots: remotePayload.slots || [],
+    deadlines: remotePayload.deadlines || [],
+    importPresets: remotePayload.importPresets || [],
+    updatedAt: remoteUpdatedAt || remotePayload.updatedAt || new Date().toISOString()
+  };
+  saveLocalState(false);
+  loadSettingsUI();
   renderAll();
 }
+
+async function pullFromFirebase(silent = true) {
+  if (!hasFirebaseEndpoint()) {
+    updateSyncBadge("☁️ Local uniquement", "local", "Mode local actif : renseignez le Project ID et la Web API Key Firebase, puis connectez-vous.");
+    return;
+  }
+  if (!isFirebaseAuthenticated()) {
+    updateSyncBadge("🔒 Déconnecté", "warn", "Connectez-vous avec votre compte Firebase (e-mail / mot de passe) pour synchroniser.");
+    return;
+  }
+  if (!navigator.onLine) {
+    updateSyncBadge("📵 Hors ligne", "warn", "Hors ligne : modifications enregistrées localement en attente de réseau.");
+    return;
+  }
+  if (isSyncing) return;
+  isSyncing = true;
+  updateSyncBadge("🔄 Synchro…", "warn");
+
+  try {
+    await refreshFirebaseTokenIfNeeded();
+    const res = await fetch(getFirestoreDocUrl(), {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + fbSession.idToken
+      }
+    });
+    if (res.status === 404) {
+      isSyncing = false;
+      await pushToFirebase(silent);
+      return;
+    }
+    if (res.status === 401 || res.status === 403) {
+      throw new Error(`Accès refusé (${res.status}). Vérifiez vos Firestore Security Rules et votre connexion.`);
+    }
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const doc = await res.json();
+    const payloadStr = doc?.fields?.payloadJson?.stringValue;
+    const remoteUpdatedAt = doc?.fields?.updatedAt?.stringValue || "";
+    if (payloadStr) {
+      const remotePayload = JSON.parse(payloadStr);
+      const remoteTime = Date.parse(remoteUpdatedAt || remotePayload.updatedAt || 0) || 0;
+      const localTime = Date.parse(state.updatedAt || 0) || 0;
+
+      if (remoteTime > localTime) {
+        applyRemotePayload(remotePayload, remoteUpdatedAt);
+        updateSyncBadge("✅ Synchronisé", "ok", `Synchronisé avec Firestore (${fbSession.email || ""}) à ${new Date(remoteTime).toLocaleTimeString("fr-FR")}.`);
+        if (!silent) notify("Données mises à jour depuis Firebase Firestore.");
+      } else if (localTime > remoteTime) {
+        isSyncing = false;
+        await pushToFirebase(silent);
+        return;
+      } else {
+        updateSyncBadge("✅ Synchronisé", "ok", `À jour avec Firebase Firestore (${fbSession.email || ""}).`);
+        if (!silent) notify("Déjà synchronisé.");
+      }
+    } else {
+      isSyncing = false;
+      await pushToFirebase(silent);
+      return;
+    }
+  } catch (err) {
+    updateSyncBadge("⚠️ Erreur synchro", "err", `Erreur de synchronisation (${err.message}).`);
+    if (!silent) notify("Erreur de synchronisation : " + err.message, "err");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function pushToFirebase(silent = true) {
+  if (!isFirebaseAuthenticated()) return;
+  if (!navigator.onLine) {
+    updateSyncBadge("📵 Hors ligne", "warn", "Hors ligne : en attente de connexion pour envoyer les modifications.");
+    return;
+  }
+  if (isSyncing) return;
+  isSyncing = true;
+  updateSyncBadge("⬆️ Envoi…", "warn");
+
+  try {
+    await refreshFirebaseTokenIfNeeded();
+    const nowIso = new Date().toISOString();
+    state.updatedAt = nowIso;
+    saveLocalState(false);
+
+    const url = `${getFirestoreDocUrl()}?updateMask.fieldPaths=payloadJson&updateMask.fieldPaths=updatedAt&updateMask.fieldPaths=ownerUid`;
+    const body = {
+      fields: {
+        payloadJson: { stringValue: JSON.stringify(state) },
+        updatedAt: { stringValue: nowIso },
+        ownerUid: { stringValue: fbSession.localId || "" }
+      }
+    };
+    const res = await fetch(url, {
+      method: "PATCH",
+      headers: {
+        "Authorization": "Bearer " + fbSession.idToken,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    updateSyncBadge("✅ Synchronisé", "ok", `Enregistré sur Firebase Firestore (${fbSession.email || ""}) à ${new Date(nowIso).toLocaleTimeString("fr-FR")}.`);
+    if (!silent) notify("Planning synchronisé sur Firebase Firestore.");
+  } catch (err) {
+    updateSyncBadge("⚠️ Erreur envoi", "err", `Échec de l'envoi (${err.message}). Vérifiez vos règles Firestore.`);
+    if (!silent) notify("Erreur d'envoi : " + err.message, "err");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function authenticateFirebase(mode) {
+  fbConfig = {
+    projectId: ($("fbProjectId").value || "").trim(),
+    apiKey: ($("fbApiKey").value || "").trim(),
+    householdId: ($("fbHouseholdId").value || "").trim()
+  };
+  localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(fbConfig));
+
+  const email = ($("fbEmail").value || "").trim();
+  const password = $("fbPassword").value || "";
+  if (!hasFirebaseEndpoint()) {
+    notify("Renseignez d'abord le Project ID et la Web API Key Firebase.", "warn");
+    return;
+  }
+  if (!email || !password) {
+    notify("Saisissez votre adresse e-mail et votre mot de passe.", "warn");
+    return;
+  }
+
+  const action = mode === "signup" ? "signUp" : "signInWithPassword";
+  const endpoint = `https://identitytoolkit.googleapis.com/v1/accounts:${action}?key=${encodeURIComponent(fbConfig.apiKey)}`;
+
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, returnSecureToken: true })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error?.message || `HTTP ${res.status}`);
+    }
+    saveFirebaseSession({
+      idToken: data.idToken,
+      refreshToken: data.refreshToken,
+      localId: data.localId,
+      email: data.email || email,
+      expiresIn: Number(data.expiresIn || 3600)
+    });
+    $("fbPassword").value = "";
+    notify(mode === "signup" ? "Compte Firebase créé et connecté." : "Connexion Firebase réussie.");
+    await pullFromFirebase(false);
+  } catch (err) {
+    notify("Authentification Firebase impossible : " + err.message, "err");
+  }
+}
+
+function loadFirebaseUI() {
+  if ($("fbProjectId")) $("fbProjectId").value = fbConfig.projectId || "";
+  if ($("fbApiKey")) $("fbApiKey").value = fbConfig.apiKey || "";
+  if ($("fbHouseholdId")) $("fbHouseholdId").value = fbConfig.householdId || "";
+
+  const loggedIn = isFirebaseAuthenticated();
+  if ($("authLoggedOutBox")) $("authLoggedOutBox").classList.toggle("hidden", loggedIn);
+  if ($("authLoggedInBox")) $("authLoggedInBox").classList.toggle("hidden", !loggedIn);
+
+  if (loggedIn) {
+    if ($("fbUserEmail")) $("fbUserEmail").textContent = fbSession.email || "Utilisateur connecté";
+    if ($("fbUserIdLabel")) $("fbUserIdLabel").textContent = `UID : ${fbSession.localId || "—"} · Document : households/${fbConfig.householdId || fbSession.localId}`;
+    updateSyncBadge("✅ Connecté", "ok", `Connecté à Firebase avec ${fbSession.email || "votre compte"}.`);
+  } else if (hasFirebaseEndpoint()) {
+    updateSyncBadge("🔒 Déconnecté", "warn", "Project ID et API Key enregistrés : connectez-vous avec votre e-mail et mot de passe.");
+  } else {
+    updateSyncBadge("☁️ Local uniquement", "local", "Mode local actif : renseignez le Project ID et la Web API Key Firebase, puis connectez-vous.");
+  }
+}
+
+$("saveFbEndpoint").onclick = () => {
+  fbConfig = {
+    projectId: ($("fbProjectId").value || "").trim(),
+    apiKey: ($("fbApiKey").value || "").trim(),
+    householdId: ($("fbHouseholdId").value || "").trim()
+  };
+  localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(fbConfig));
+  loadFirebaseUI();
+  notify("Paramètres Firebase enregistrés.");
+};
+
+$("signInFb").onclick = () => authenticateFirebase("signin");
+$("signUpFb").onclick = () => authenticateFirebase("signup");
+
+$("syncNowFb").onclick = async () => {
+  if (!isFirebaseAuthenticated()) {
+    notify("Connectez-vous d'abord à votre compte Firebase.", "warn");
+    return;
+  }
+  await pullFromFirebase(false);
+};
+
+$("signOutFb").onclick = () => {
+  saveFirebaseSession(null);
+  notify("Déconnecté de Firebase (données locales conservées).");
+};
+
+$("disconnectFb").onclick = () => {
+  fbConfig = { projectId: "", apiKey: "", householdId: "" };
+  localStorage.removeItem(FB_CONFIG_KEY);
+  saveFirebaseSession(null);
+  notify("Configuration Firebase réinitialisée.");
+};
+
+window.addEventListener("online", () => {
+  if (isFirebaseAuthenticated()) pullFromFirebase(true);
+});
+window.addEventListener("focus", () => {
+  if (isFirebaseAuthenticated()) pullFromFirebase(true);
+});
+setInterval(() => {
+  if (isFirebaseAuthenticated() && document.visibilityState === "visible") {
+    pullFromFirebase(true);
+  }
+}, 45000);
 
 let toastTimer;
 function notify(text, type = "info") {
@@ -521,46 +981,7 @@ function notify(text, type = "info") {
   toastTimer = setTimeout(() => el.classList.add("hidden"), 4000);
 }
 
-/* ==================== UTILITAIRES DATES & SEMAINES ISO ==================== */
-function getISOWeek(dateObj) {
-  const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
-  const dayNum = d.getUTCDay() || 7;
-  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-}
-
-function getMondayOfWeek(dateObj) {
-  const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-  const day = d.getDay();
-  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-  return new Date(d.setDate(diff));
-}
-
-function minutesOf(t) {
-  if (!t || !String(t).includes(":")) return null;
-  const [h, m] = String(t).split(":").map(Number);
-  return isNaN(h) || isNaN(m) ? null : h * 60 + m;
-}
-
-function timeOf(m) {
-  m = Math.max(0, Math.min(1439, Math.round(m)));
-  return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-}
-
-function addDaysIso(iso, delta) {
-  const d = new Date(iso + "T12:00:00");
-  d.setDate(d.getDate() + delta);
-  return isoDate(d);
-}
-
-function diffDaysFromToday(targetIso) {
-  const t0 = new Date(isoDate(new Date()) + "T12:00:00");
-  const t1 = new Date(targetIso + "T12:00:00");
-  return Math.round((t1 - t0) / 86400000);
-}
-
-/* ==================== NAVIGATION ==================== */
+/* ==================== NAVIGATION & UI ==================== */
 function switchTab(tabId) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
@@ -601,7 +1022,6 @@ function offsetPeriod(delta) {
   renderAll();
 }
 
-/* ==================== PARAMÈTRES & NOMS DYNAMIQUES ==================== */
 function syncParentSelects() {
   const p1 = state.settings.parent1Name || "Benjamin";
   const p2 = state.settings.parent2Name || "Noémie";
@@ -657,7 +1077,6 @@ $("saveSettings").onclick = () => {
   notify("Paramètres enregistrés.");
 };
 
-/* ==================== GESTION DES POSTES ==================== */
 $("addShift").onclick = () => {
   const date = $("shiftDate").value;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -708,7 +1127,6 @@ function renderShifts() {
   }).join("") : `<p class="muted">Aucun poste sur ${mFilter === "current" ? activeCalendarMonth : "cette sélection"}.</p>`;
 }
 
-/* ==================== IMPORT EXCEL / CSV PLANNINGS ==================== */
 let pendingImportRows = [];
 let pendingHeaders = [];
 
@@ -720,7 +1138,9 @@ function renderImportPresets() {
 
 function parseCsvFallback(text) {
   const sep = text.includes(";") ? ";" : ",";
-  return text.split(/\r?\n/).filter(l => l.trim() !== "").map(line =>
+  return text.split(/
+?
+/).filter(l => l.trim() !== "").map(line =>
     line.split(sep).map(cell => cell.replace(/^"|"$/g, "").trim())
   );
 }
@@ -939,7 +1359,6 @@ function cancelPlanningImport() {
   $("importMappingBox").classList.add("hidden");
 }
 
-/* ==================== MOTEUR DE CALCUL DES BESOINS DE GARDE ==================== */
 function workForDay(parent, date) {
   const prev = addDaysIso(date, -1);
   const intervals = [];
@@ -983,10 +1402,6 @@ function recoveryEnd(parent, date, work) {
   const isP1 = parent === (state.settings.parent1Name || "Benjamin");
   const recHours = Number(state.settings[isP1 ? "recoveryBenjamin" : "recoveryNoemie"]) || 0;
   return minutesOf(night.end) + Math.max(0, recHours) * 60;
-}
-
-function isParentOffDay(parent, date) {
-  return state.shifts.some(s => s.parent === parent && s.date === date && ["Repos", "Congé", "Absence"].includes(s.type));
 }
 
 function computeNeedForDate(date) {
@@ -1125,7 +1540,6 @@ $("clearDrafts").onclick = () => {
   notify("Propositions non réservées supprimées.");
 };
 
-/* ==================== GESTION DES RÉSERVATIONS ==================== */
 function cycleSlotStatus(id) {
   const s = state.slots.find(x => x.id === id);
   if (!s) return;
@@ -1215,7 +1629,6 @@ function renderSlots() {
   }).join("") : '<p class="muted">Aucun créneau de garde pour ce filtre.</p>';
 }
 
-/* ==================== ÉCHÉANCIER ANNUEL & IMPORT EXCEL ==================== */
 function addManualDeadlinePrompt() {
   $("manualDeadlineForm").classList.toggle("hidden");
   $("dlYear").value = new Date().getFullYear() + 1;
@@ -1369,7 +1782,8 @@ function exportDeadlinesIcs() {
     );
   });
   lines.push("END:VCALENDAR");
-  downloadBlob(new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }), "echeances-creche.ics");
+  downloadBlob(new Blob([lines.join("
+")], { type: "text/calendar;charset=utf-8" }), "echeances-creche.ics");
 }
 
 function renderDeadlines() {
@@ -1429,7 +1843,6 @@ function renderDeadlines() {
   }).join("") : '<p class="muted">Aucune échéance enregistrée.</p>';
 }
 
-/* ==================== CALENDRIER MENSUEL & HEBDOMADAIRE ==================== */
 function renderCalendar() {
   $("calendarMonthPicker").value = activeCalendarMonth;
   if (currentCalendarView === "month") renderMonthGrid();
@@ -1549,7 +1962,6 @@ function renderWeekGrid() {
   $("weekGrid").innerHTML = html;
 }
 
-/* ==================== TABLEAU DE BORD & ALERTES ==================== */
 function renderDashboard() {
   const monthShifts = state.shifts.filter(s => s.date.startsWith(activeCalendarMonth));
   const monthSlots = state.slots.filter(s => s.date.startsWith(activeCalendarMonth) && s.status !== "cancelled");
@@ -1592,7 +2004,6 @@ function renderDashboard() {
   $("alertsContainer").innerHTML = alerts.join("");
 }
 
-/* ==================== EXPORTS ICS & SAUVEGARDE JSON ==================== */
 function downloadBlob(blob, filename) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -1629,7 +2040,8 @@ $("exportIcs").onclick = () => {
     );
   });
   lines.push("END:VCALENDAR");
-  downloadBlob(new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }), "reservations-creche.ics");
+  downloadBlob(new Blob([lines.join("
+")], { type: "text/calendar;charset=utf-8" }), "reservations-creche.ics");
 };
 
 $("exportWorkIcs").onclick = () => {
@@ -1652,7 +2064,8 @@ $("exportWorkIcs").onclick = () => {
     }
   });
   lines.push("END:VCALENDAR");
-  downloadBlob(new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }), "plannings-parents.ics");
+  downloadBlob(new Blob([lines.join("
+")], { type: "text/calendar;charset=utf-8" }), "plannings-parents.ics");
 };
 
 $("exportJson").onclick = () => {
@@ -1694,7 +2107,6 @@ $("clearAll").onclick = () => {
   }
 };
 
-/* ==================== INITIALISATION ==================== */
 function renderAll() {
   renderDashboard();
   renderCalendar();
@@ -1706,8 +2118,13 @@ function renderAll() {
 
 $("shiftDate").value = isoDate(today);
 loadSettingsUI();
+loadFirebaseUI();
 setCalendarView(currentCalendarView);
 renderAll();
+if (isFirebaseAuthenticated()) {
+  pullFromFirebase(true);
+}
 </script>
 </body>
 </html>
+Recherche sur le Web…
