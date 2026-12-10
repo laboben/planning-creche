@@ -145,4 +145,1980 @@ tr:last-child td{border-bottom:0}
     <button type="button" class="tab-btn" id="btn-settings" onclick="switchTab('settings')">⚙️ Paramètres & Sauvegarde</button>
   </nav>
 
-  <div id="tab-dashboard" class
+  <div id="tab-dashboard" class="tab-content">
+    <section class="card">
+      <h2>Tableau de bord familial</h2>
+      <p class="sub">Synthèse immédiate des gardes, échéances et anomalies détectées.</p>
+      <div class="stats">
+        <div class="stat"><strong id="statShifts">0</strong><span>Postes sur le mois</span></div>
+        <div class="stat"><strong id="statSlots">0</strong><span>Jours de crèche prévus</span></div>
+        <div class="stat"><strong id="statTodo">0</strong><span>Réservations à traiter</span></div>
+        <div class="stat"><strong id="statConflicts">0</strong><span>Conflits / alertes</span></div>
+      </div>
+      <div id="alertsContainer" style="display:grid;gap:8px;margin-top:12px"></div>
+      <div class="actions">
+        <button type="button" onclick="switchTab('plannings')">+ Saisir / Importer un planning</button>
+        <button type="button" class="secondary" onclick="runAutoPlan()">⚡ Calculer les besoins du mois</button>
+        <button type="button" class="secondary" onclick="switchTab('deadlines')">⏰ Voir l'échéancier crèche</button>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <div class="section-head">
+        <h2>Calendrier familial</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="secondary small" id="viewMonthBtn" onclick="setCalendarView('month')">Vue mensuelle</button>
+          <button type="button" class="secondary small" id="viewWeekBtn" onclick="setCalendarView('week')">Vue hebdomadaire</button>
+          <input id="calendarMonthPicker" type="month" style="min-height:34px;width:auto" onchange="changeCalendarMonth(this.value)">
+        </div>
+      </div>
+
+      <div class="calendar-nav" style="margin-top:10px">
+        <button type="button" class="secondary small" onclick="offsetPeriod(-1)">◀ Précédent</button>
+        <strong id="currentPeriodLabel" style="font-size:1.02rem;text-transform:capitalize"></strong>
+        <button type="button" class="secondary small" onclick="offsetPeriod(1)">Suivant ▶</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:.75rem">
+        <span class="cal-badge ben" id="legendP1">Benjamin</span>
+        <span class="cal-badge noe" id="legendP2">Noémie</span>
+        <span class="cal-badge creche">Garde crèche</span>
+        <span class="cal-badge deadline">Échéance réservation</span>
+        <span class="cal-badge conflict">Conflit / dépassement</span>
+        <span class="cal-badge rest">Repos / Congé</span>
+      </div>
+
+      <div id="monthViewContainer">
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+      <div id="weekViewContainer" class="hidden">
+        <div class="week-grid" id="weekGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="tab-plannings" class="tab-content hidden">
+    <section class="card">
+      <h2>Saisie manuelle d'un poste</h2>
+      <div class="fields">
+        <div><label for="parent">Parent</label><select id="parent"></select></div>
+        <div><label for="shiftDate">Date de début</label><input id="shiftDate" type="date"></div>
+        <div>
+          <label for="shiftType">Type de journée</label>
+          <select id="shiftType">
+            <option>Travail</option>
+            <option>Repos</option>
+            <option>Congé</option>
+            <option>Absence</option>
+            <option>Autre</option>
+          </select>
+        </div>
+        <div><label for="shiftStart">Heure de début</label><input id="shiftStart" type="time" value="08:00"></div>
+        <div><label for="shiftEnd">Heure de fin</label><input id="shiftEnd" type="time" value="16:00"></div>
+        <div><label for="workplace">Lieu / commentaire</label><input id="workplace" placeholder="Ex. Hépatologie, M1, télétravail…"></div>
+      </div>
+      <p class="sub" style="margin-top:8px">Si l'heure de fin est inférieure ou égale à l'heure de début (ex. 21:00 → 06:45), le poste est automatiquement traité comme un poste de nuit se terminant le lendemain.</p>
+      <div class="actions"><button type="button" id="addShift">Ajouter le poste</button></div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>Import Excel (.xlsx, .xls) ou CSV</h2>
+      <p class="sub">Importez un planning sans écraser les données existantes, avec détection automatique des colonnes et des doublons.</p>
+      <div class="fields">
+        <div>
+          <label for="importParent">Parent par défaut (si absent du fichier)</label>
+          <select id="importParent"></select>
+        </div>
+        <div>
+          <label for="importPreset">Format mémorisé</label>
+          <select id="importPreset" onchange="applyImportPreset(this.value)">
+            <option value="auto">Détection automatique</option>
+          </select>
+        </div>
+        <div>
+          <label for="planningFile">Fichier Excel ou CSV</label>
+          <input id="planningFile" type="file" accept=".xlsx,.xls,.csv,text/csv">
+        </div>
+      </div>
+
+      <div id="importMappingBox" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fafcfd">
+        <div class="section-head">
+          <strong>Correspondance des colonnes & aperçu</strong>
+          <div style="display:flex;gap:6px">
+            <input id="presetName" placeholder="Nom du format (ex. Planning CHU)" style="min-height:34px;width:210px">
+            <button type="button" class="secondary small" onclick="saveImportPreset()">Mémoriser ce format</button>
+          </div>
+        </div>
+        <div class="fields-4" style="margin-top:10px">
+          <div><label>Colonne Date *</label><select id="mapDate" onchange="refreshImportPreview()"></select></div>
+          <div><label>Colonne Début</label><select id="mapStart" onchange="refreshImportPreview()"></select></div>
+          <div><label>Colonne Fin</label><select id="mapEnd" onchange="refreshImportPreview()"></select></div>
+          <div><label>Colonne Type</label><select id="mapType" onchange="refreshImportPreview()"></select></div>
+          <div><label>Colonne Parent (optionnel)</label><select id="mapParent" onchange="refreshImportPreview()"></select></div>
+          <div><label>Colonne Lieu/Note (optionnel)</label><select id="mapNote" onchange="refreshImportPreview()"></select></div>
+        </div>
+        <div id="importStats" class="note" style="margin-top:10px"></div>
+        <div class="table-wrap" id="importPreviewTable"></div>
+        <div class="actions">
+          <button type="button" onclick="confirmPlanningImport()">Valider l'import (sans doublons)</button>
+          <button type="button" class="secondary" onclick="cancelPlanningImport()">Annuler</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <div class="section-head">
+        <h2 style="margin:0">Postes enregistrés</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="shiftFilter" style="width:auto" onchange="renderShifts()">
+            <option value="all">Tous les parents</option>
+          </select>
+          <select id="shiftMonthFilter" style="width:auto" onchange="renderShifts()">
+            <option value="current">Mois affiché</option>
+            <option value="all">Tous les mois</option>
+          </select>
+        </div>
+      </div>
+      <div id="shiftList" class="list" style="margin-top:10px"></div>
+    </section>
+  </div>
+
+  <div id="tab-reservations" class="tab-content hidden">
+    <section class="card">
+      <h2>Calcul automatique & gestion des réservations</h2>
+      <p class="sub">Distingue le besoin théorique calculé, la réservation souhaitée et la confirmation de la crèche.</p>
+      <div class="actions">
+        <button type="button" id="autoPlan">⚡ Calculer les besoins du mois affiché</button>
+        <button type="button" class="secondary" id="clearDrafts">Supprimer les propositions non réservées</button>
+        <button type="button" class="secondary" id="exportIcs">📅 Exporter les gardes (.ics)</button>
+        <button type="button" class="secondary" id="exportWorkIcs">💼 Exporter les postes (.ics)</button>
+      </div>
+      <div id="autoSummary" class="note hidden" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <div class="section-head">
+        <h2 style="margin:0">Créneaux de garde</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="slotFilter" style="width:auto" onchange="renderSlots()">
+            <option value="current">Mois affiché</option>
+            <option value="todo">À réserver / À modifier uniquement</option>
+            <option value="conflict">Conflits / écarts uniquement</option>
+            <option value="all">Tous les créneaux</option>
+          </select>
+          <button type="button" class="secondary small" onclick="window.print()">🖨️ Imprimer / Synthèse</button>
+        </div>
+      </div>
+      <div id="slotList" class="list" style="margin-top:12px"></div>
+    </section>
+  </div>
+
+  <div id="tab-deadlines" class="tab-content hidden">
+    <section class="card">
+      <h2>Échéancier annuel des réservations crèche</h2>
+      <p class="sub">Importez le fichier Excel/CSV de la crèche (dates butoirs + lots de semaines ISO) ou ajoutez manuellement vos échéances.</p>
+      <div class="fields">
+        <div>
+          <label for="deadlineYearFilter">Année affichée</label>
+          <select id="deadlineYearFilter" onchange="renderDeadlines()"></select>
+        </div>
+        <div>
+          <label for="deadlineFile">Importer l'échéancier crèche (Excel / CSV)</label>
+          <input id="deadlineFile" type="file" accept=".xlsx,.xls,.csv,text/csv">
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+          <button type="button" class="secondary" style="flex:1" onclick="addManualDeadlinePrompt()">+ Échéance manuelle</button>
+          <button type="button" class="secondary" onclick="exportDeadlinesIcs()">📅 ICS échéances</button>
+        </div>
+      </div>
+
+      <div id="manualDeadlineForm" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fafcfd">
+        <strong>Nouvelle échéance</strong>
+        <div class="fields-4" style="margin-top:8px">
+          <div><label>Année</label><input id="dlYear" type="number" value="2027"></div>
+          <div><label>Date butoir *</label><input id="dlDate" type="date"></div>
+          <div><label>Semaines ISO (ex: S1, S2)</label><input id="dlWeeks" placeholder="S1, S2"></div>
+          <div>
+            <label>Statut du lot</label>
+            <select id="dlStatus">
+              <option value="prep">À préparer</option>
+              <option value="todo">À réserver</option>
+              <option value="done">Réservation terminée</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" onclick="saveManualDeadline()">Enregistrer l'échéance</button>
+          <button type="button" class="secondary" onclick="$('manualDeadlineForm').classList.add('hidden')">Fermer</button>
+        </div>
+      </div>
+
+      <div id="deadlinesList" class="list" style="margin-top:14px"></div>
+    </section>
+  </div>
+
+  <div id="tab-settings" class="tab-content hidden">
+    <section class="card">
+      <h2>Paramètres familiaux et règles de calcul</h2>
+      <div class="fields" style="margin-top:10px">
+        <div><label for="parent1Name">Nom Parent 1</label><input id="parent1Name" value="Benjamin"></div>
+        <div><label for="parent2Name">Nom Parent 2</label><input id="parent2Name" value="Noémie"></div>
+        <div><label for="childName">Prénom de l'enfant</label><input id="childName" value="Élise"></div>
+
+        <div><label for="nurseryOpen">Ouverture crèche</label><input id="nurseryOpen" type="time" value="07:30"></div>
+        <div><label for="nurseryClose">Fermeture crèche</label><input id="nurseryClose" type="time" value="18:30"></div>
+        <div><label for="minDuration">Durée minimale de garde (min)</label><input id="minDuration" type="number" min="0" value="60"></div>
+
+        <div><label for="homeToNursery">Domicile → crèche (min)</label><input id="homeToNursery" type="number" min="0" value="15"></div>
+        <div><label for="nurseryToWorkBenjamin">Crèche → trav. Parent 1 (min)</label><input id="nurseryToWorkBenjamin" type="number" min="0" value="20"></div>
+        <div><label for="workToNurseryBenjamin">Trav. → crèche Parent 1 (min)</label><input id="workToNurseryBenjamin" type="number" min="0" value="20"></div>
+
+        <div><label for="nurseryToWorkNoemie">Crèche → trav. Parent 2 (min)</label><input id="nurseryToWorkNoemie" type="number" min="0" value="20"></div>
+        <div><label for="workToNurseryNoemie">Trav. → crèche Parent 2 (min)</label><input id="workToNurseryNoemie" type="number" min="0" value="20"></div>
+        <div><label for="transmissionBuffer">Marge transmission fin poste (min)</label><input id="transmissionBuffer" type="number" min="0" value="20"></div>
+
+        <div><label for="recoveryBenjamin">Récup. après nuit Parent 1 (h)</label><input id="recoveryBenjamin" type="number" min="0" max="24" step="0.5" value="8"></div>
+        <div><label for="recoveryNoemie">Récup. après nuit Parent 2 (h)</label><input id="recoveryNoemie" type="number" min="0" max="24" step="0.5" value="8"></div>
+        <div><label for="defaultView">Vue calendrier par défaut</label><select id="defaultView"><option value="month">Mensuelle</option><option value="week">Hebdomadaire</option></select></div>
+      </div>
+
+      <div class="actions" style="margin-top:16px">
+        <button type="button" id="saveSettings">Enregistrer les paramètres</button>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>Synchronisation sécurisée par compte Firebase</h2>
+      <p class="sub">Connectez-vous avec votre compte (e-mail + mot de passe) via Firebase Authentication et Firestore.</p>
+
+      <div class="fields" style="margin-top:10px">
+        <div>
+          <label for="fbProjectId">ID du projet Firebase (Project ID)</label>
+          <input id="fbProjectId" type="text" placeholder="Ex. mon-planning-creche">
+        </div>
+        <div>
+          <label for="fbApiKey">Clé Web API Firebase (Web API Key)</label>
+          <input id="fbApiKey" type="password" placeholder="AIzaSy...">
+        </div>
+        <div>
+          <label for="fbHouseholdId">Code / ID du foyer partagé</label>
+          <input id="fbHouseholdId" type="text" placeholder="Ex. foyer-famille-99a4">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="secondary" id="saveFbEndpoint">💾 Enregistrer la config Firebase</button>
+        <button type="button" class="danger" id="disconnectFb">Réinitialiser la config</button>
+      </div>
+
+      <hr>
+
+      <div id="authLoggedOutBox">
+        <strong>Connexion au compte Firebase</strong>
+        <div class="fields" style="margin-top:8px">
+          <div>
+            <label for="fbEmail">Adresse e-mail</label>
+            <input id="fbEmail" type="email" autocomplete="email" placeholder="parent@exemple.fr">
+          </div>
+          <div>
+            <label for="fbPassword">Mot de passe</label>
+            <input id="fbPassword" type="password" autocomplete="current-password" placeholder="••••••••">
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+            <button type="button" id="signInFb" style="flex:1">🔐 Se connecter</button>
+            <button type="button" class="secondary" id="signUpFb">Créer un compte</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="authLoggedInBox" class="hidden">
+        <div class="section-head">
+          <div>
+            <strong>Compte connecté :</strong> <span id="fbUserEmail"></span>
+            <br><small class="muted" id="fbUserIdLabel"></small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="secondary small" id="syncNowFb">☁️ Synchroniser maintenant</button>
+            <button type="button" class="danger small" id="signOutFb">Se déconnecter</button>
+          </div>
+        </div>
+      </div>
+
+      <p id="syncDetailNote" class="note" style="margin-top:12px">Mode local actif : renseignez le Project ID, la Web API Key Firebase et connectez-vous avec votre compte.</p>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>Sauvegarde & restauration complète (JSON)</h2>
+      <p class="sub">Exportez l'intégralité de vos plannings, réservations, échéanciers et formats mémorisés.</p>
+      <div class="actions">
+        <button type="button" class="secondary" id="exportJson">💾 Exporter une sauvegarde JSON</button>
+        <label class="button secondary" for="importJson">📂 Importer une sauvegarde JSON</label>
+        <input class="hidden" id="importJson" type="file" accept="application/json">
+        <button type="button" class="danger" id="clearAll">🗑️ Réinitialiser toutes les données</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const today = new Date();
+const isoDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const uuid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let xlsxLoaderPromise = null;
+function ensureXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (xlsxLoaderPromise) return xlsxLoaderPromise;
+  xlsxLoaderPromise = new Promise((resolve, reject) => {
+    const urls = [
+      "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
+    ];
+    let idx = 0;
+    function tryLoad() {
+      if (idx >= urls.length) {
+        reject(new Error("Impossible de charger la bibliothèque Excel."));
+        return;
+      }
+      const s = document.createElement("script");
+      s.src = urls[idx++];
+      s.onload = () => window.XLSX ? resolve(window.XLSX) : tryLoad();
+      s.onerror = () => tryLoad();
+      document.head.appendChild(s);
+    }
+    tryLoad();
+  });
+  return xlsxLoaderPromise;
+}
+
+function getISOWeek(dateObj) {
+  const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+}
+
+function getMondayOfWeek(dateObj) {
+  const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  return new Date(d.setDate(diff));
+}
+
+function minutesOf(t) {
+  if (!t || !String(t).includes(":")) return null;
+  const [h, m] = String(t).split(":").map(Number);
+  return isNaN(h) || isNaN(m) ? null : h * 60 + m;
+}
+
+function timeOf(m) {
+  m = Math.max(0, Math.min(1439, Math.round(m)));
+  return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+}
+
+function addDaysIso(iso, delta) {
+  const d = new Date(iso + "T12:00:00");
+  d.setDate(d.getDate() + delta);
+  return isoDate(d);
+}
+
+function diffDaysFromToday(targetIso) {
+  const t0 = new Date(isoDate(new Date()) + "T12:00:00");
+  const t1 = new Date(targetIso + "T12:00:00");
+  return Math.round((t1 - t0) / 86400000);
+}
+
+const defaultState = {
+  version: 2,
+  settings: {
+    parent1Name: "Benjamin",
+    parent2Name: "Noémie",
+    childName: "Élise",
+    nurseryOpen: "07:30",
+    nurseryClose: "18:30",
+    minDuration: 60,
+    homeToNursery: 15,
+    nurseryToWorkBenjamin: 20,
+    workToNurseryBenjamin: 20,
+    nurseryToWorkNoemie: 20,
+    workToNurseryNoemie: 20,
+    transmissionBuffer: 20,
+    recoveryBenjamin: 8,
+    recoveryNoemie: 8,
+    defaultView: "month",
+    month: `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`
+  },
+  shifts: [],
+  slots: [],
+  deadlines: [],
+  importPresets: []
+};
+
+let state;
+try {
+  const raw = JSON.parse(localStorage.getItem("planningCrecheMVP") || "null");
+  state = raw ? {
+    ...defaultState,
+    ...raw,
+    settings: { ...defaultState.settings, ...(raw.settings || {}) },
+    shifts: Array.isArray(raw.shifts) ? raw.shifts : [],
+    slots: Array.isArray(raw.slots) ? raw.slots : [],
+    deadlines: Array.isArray(raw.deadlines) ? raw.deadlines : [],
+    importPresets: Array.isArray(raw.importPresets) ? raw.importPresets : []
+  } : JSON.parse(JSON.stringify(defaultState));
+} catch {
+  state = JSON.parse(JSON.stringify(defaultState));
+}
+
+if (state.settings.deadline && !state.deadlines.some(d => d.deadlineDate === state.settings.deadline)) {
+  state.deadlines.push({
+    id: uuid(),
+    year: Number(state.settings.deadline.slice(0,4)),
+    deadlineDate: state.settings.deadline,
+    weeks: [],
+    weeksLabel: "Échéance migrée",
+    status: "todo"
+  });
+  delete state.settings.deadline;
+}
+
+let activeCalendarMonth = state.settings.month || `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+let activeWeekStart = getMondayOfWeek(today);
+let currentCalendarView = state.settings.defaultView || "month";
+
+/* ==================== FIREBASE AUTH + FIRESTORE SYNC ==================== */
+const FB_CONFIG_KEY = "planningCrecheFirebaseConfig";
+const FB_SESSION_KEY = "planningCrecheFirebaseSession";
+
+let fbConfig = { projectId: "", apiKey: "", householdId: "" };
+try {
+  const rawCfg = JSON.parse(localStorage.getItem(FB_CONFIG_KEY) || "null");
+  if (rawCfg && typeof rawCfg === "object") {
+    fbConfig = {
+      projectId: String(rawCfg.projectId || "").trim(),
+      apiKey: String(rawCfg.apiKey || "").trim(),
+      householdId: String(rawCfg.householdId || "").trim()
+    };
+  }
+} catch {}
+
+let fbSession = null;
+try {
+  const rawSess = JSON.parse(localStorage.getItem(FB_SESSION_KEY) || "null");
+  if (rawSess && rawSess.idToken) {
+    fbSession = rawSess;
+  }
+} catch {}
+
+let pushDebounceTimer = null;
+let isSyncing = false;
+
+function updateSyncBadge(label, type = "ok", detailText = "") {
+  const pill = $("syncStatusPill");
+  if (pill) {
+    pill.textContent = label;
+    pill.style.background = type === "err" ? "#fde7e7" : type === "warn" ? "#fff1d6" : type === "ok" ? "#e1f5e9" : "#ffffff22";
+    pill.style.color = type === "err" ? "#8e2424" : type === "warn" ? "#72501a" : type === "ok" ? "#1b5e39" : "#fff";
+  }
+  const note = $("syncDetailNote");
+  if (note && detailText) {
+    note.textContent = detailText;
+    note.className = "note" + (type === "err" ? " bad" : type === "warn" ? " warning" : type === "ok" ? " good" : "");
+  }
+}
+
+function hasFirebaseEndpoint() {
+  return Boolean(fbConfig.projectId && fbConfig.apiKey);
+}
+
+function isFirebaseAuthenticated() {
+  return Boolean(hasFirebaseEndpoint() && fbSession && fbSession.idToken);
+}
+
+function saveFirebaseSession(sess) {
+  if (sess && sess.idToken) {
+    const expiresAt = sess.expiresAt || (Math.floor(Date.now() / 1000) + (Number(sess.expiresIn || 3600)));
+    fbSession = {
+      idToken: sess.idToken,
+      refreshToken: sess.refreshToken || fbSession?.refreshToken || "",
+      localId: sess.localId || fbSession?.localId || "",
+      email: sess.email || fbSession?.email || "",
+      expiresAt
+    };
+    localStorage.setItem(FB_SESSION_KEY, JSON.stringify(fbSession));
+  } else {
+    fbSession = null;
+    localStorage.removeItem(FB_SESSION_KEY);
+  }
+  loadFirebaseUI();
+}
+
+function saveLocalState(markUpdated = true) {
+  if (markUpdated) {
+    state.updatedAt = new Date().toISOString();
+  } else if (!state.updatedAt) {
+    state.updatedAt = new Date(0).toISOString();
+  }
+  localStorage.setItem("planningCrecheMVP", JSON.stringify(state));
+}
+
+function persist(shouldPush = true) {
+  saveLocalState(shouldPush);
+  renderAll();
+  if (shouldPush && isFirebaseAuthenticated()) {
+    schedulePushToFirebase();
+  }
+}
+
+function schedulePushToFirebase() {
+  if (!isFirebaseAuthenticated()) return;
+  updateSyncBadge("⏳ À synchroniser…", "warn");
+  clearTimeout(pushDebounceTimer);
+  pushDebounceTimer = setTimeout(() => {
+    pushToFirebase(false);
+  }, 600);
+}
+
+async function refreshFirebaseTokenIfNeeded() {
+  if (!hasFirebaseEndpoint() || !fbSession?.refreshToken) return false;
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (fbSession.expiresAt && fbSession.expiresAt - nowSec > 90) {
+    return true;
+  }
+  try {
+    const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(fbConfig.apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        grant_type: "refresh_token",
+        refresh_token: fbSession.refreshToken
+      })
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (data?.id_token) {
+      saveFirebaseSession({
+        idToken: data.id_token,
+        refreshToken: data.refresh_token || fbSession.refreshToken,
+        localId: data.user_id || fbSession.localId,
+        email: fbSession.email,
+        expiresIn: Number(data.expires_in || 3600)
+      });
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function getFirestoreDocUrl() {
+  const docId = fbConfig.householdId || fbSession?.localId || "default";
+  return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(fbConfig.projectId)}/databases/(default)/documents/households/${encodeURIComponent(docId)}`;
+}
+
+function applyRemotePayload(remotePayload, remoteUpdatedAt) {
+  if (!remotePayload || typeof remotePayload !== "object" || !Array.isArray(remotePayload.shifts)) {
+    return;
+  }
+  state = {
+    ...defaultState,
+    ...remotePayload,
+    settings: { ...defaultState.settings, ...(remotePayload.settings || {}) },
+    shifts: remotePayload.shifts || [],
+    slots: remotePayload.slots || [],
+    deadlines: remotePayload.deadlines || [],
+    importPresets: remotePayload.importPresets || [],
+    updatedAt: remoteUpdatedAt || remotePayload.updatedAt || new Date().toISOString()
+  };
+  saveLocalState(false);
+  loadSettingsUI();
+  renderAll();
+}
+
+async function pullFromFirebase(silent = true) {
+  if (!hasFirebaseEndpoint()) {
+    updateSyncBadge("☁️ Local uniquement", "local", "Mode local actif : renseignez le Project ID et la Web API Key Firebase, puis connectez-vous.");
+    return;
+  }
+  if (!isFirebaseAuthenticated()) {
+    updateSyncBadge("🔒 Déconnecté", "warn", "Connectez-vous avec votre compte Firebase (e-mail / mot de passe) pour synchroniser.");
+    return;
+  }
+  if (!navigator.onLine) {
+    updateSyncBadge("📵 Hors ligne", "warn", "Hors ligne : modifications enregistrées localement en attente de réseau.");
+    return;
+  }
+  if (isSyncing) return;
+  isSyncing = true;
+  updateSyncBadge("🔄 Synchro…", "warn");
+
+  try {
+    await refreshFirebaseTokenIfNeeded();
+    const res = await fetch(getFirestoreDocUrl(), {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + fbSession.idToken
+      }
+    });
+    if (res.status === 404) {
+      isSyncing = false;
+      await pushToFirebase(silent);
+      return;
+    }
+    if (res.status === 401 || res.status === 403) {
+      throw new Error(`Accès refusé (${res.status}). Vérifiez vos Firestore Security Rules et votre connexion.`);
+    }
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const doc = await res.json();
+    const payloadStr = doc?.fields?.payloadJson?.stringValue;
+    const remoteUpdatedAt = doc?.fields?.updatedAt?.stringValue || "";
+    if (payloadStr) {
+      const remotePayload = JSON.parse(payloadStr);
+      const remoteTime = Date.parse(remoteUpdatedAt || remotePayload.updatedAt || 0) || 0;
+      const localTime = Date.parse(state.updatedAt || 0) || 0;
+
+      if (remoteTime > localTime) {
+        applyRemotePayload(remotePayload, remoteUpdatedAt);
+        updateSyncBadge("✅ Synchronisé", "ok", `Synchronisé avec Firestore (${fbSession.email || ""}) à ${new Date(remoteTime).toLocaleTimeString("fr-FR")}.`);
+        if (!silent) notify("Données mises à jour depuis Firebase Firestore.");
+      } else if (localTime > remoteTime) {
+        isSyncing = false;
+        await pushToFirebase(silent);
+        return;
+      } else {
+        updateSyncBadge("✅ Synchronisé", "ok", `À jour avec Firebase Firestore (${fbSession.email || ""}).`);
+        if (!silent) notify("Déjà synchronisé.");
+      }
+    } else {
+      isSyncing = false;
+      await pushToFirebase(silent);
+      return;
+    }
+  } catch (err) {
+    updateSyncBadge("⚠️ Erreur synchro", "err", `Erreur de synchronisation (${err.message}).`);
+    if (!silent) notify("Erreur de synchronisation : " + err.message, "err");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function pushToFirebase(silent = true) {
+  if (!isFirebaseAuthenticated()) return;
+  if (!navigator.onLine) {
+    updateSyncBadge("📵 Hors ligne", "warn", "Hors ligne : en attente de connexion pour envoyer les modifications.");
+    return;
+  }
+  if (isSyncing) return;
+  isSyncing = true;
+  updateSyncBadge("⬆️ Envoi…", "warn");
+
+  try {
+    await refreshFirebaseTokenIfNeeded();
+    const nowIso = new Date().toISOString();
+    state.updatedAt = nowIso;
+    saveLocalState(false);
+
+    const url = `${getFirestoreDocUrl()}?updateMask.fieldPaths=payloadJson&updateMask.fieldPaths=updatedAt&updateMask.fieldPaths=ownerUid`;
+    const body = {
+      fields: {
+        payloadJson: { stringValue: JSON.stringify(state) },
+        updatedAt: { stringValue: nowIso },
+        ownerUid: { stringValue: fbSession.localId || "" }
+      }
+    };
+    const res = await fetch(url, {
+      method: "PATCH",
+      headers: {
+        "Authorization": "Bearer " + fbSession.idToken,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    updateSyncBadge("✅ Synchronisé", "ok", `Enregistré sur Firebase Firestore (${fbSession.email || ""}) à ${new Date(nowIso).toLocaleTimeString("fr-FR")}.`);
+    if (!silent) notify("Planning synchronisé sur Firebase Firestore.");
+  } catch (err) {
+    updateSyncBadge("⚠️ Erreur envoi", "err", `Échec de l'envoi (${err.message}). Vérifiez vos règles Firestore.`);
+    if (!silent) notify("Erreur d'envoi : " + err.message, "err");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function authenticateFirebase(mode) {
+  fbConfig = {
+    projectId: ($("fbProjectId").value || "").trim(),
+    apiKey: ($("fbApiKey").value || "").trim(),
+    householdId: ($("fbHouseholdId").value || "").trim()
+  };
+  localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(fbConfig));
+
+  const email = ($("fbEmail").value || "").trim();
+  const password = $("fbPassword").value || "";
+  if (!hasFirebaseEndpoint()) {
+    notify("Renseignez d'abord le Project ID et la Web API Key Firebase.", "warn");
+    return;
+  }
+  if (!email || !password) {
+    notify("Saisissez votre adresse e-mail et votre mot de passe.", "warn");
+    return;
+  }
+
+  const action = mode === "signup" ? "signUp" : "signInWithPassword";
+  const endpoint = `https://identitytoolkit.googleapis.com/v1/accounts:${action}?key=${encodeURIComponent(fbConfig.apiKey)}`;
+
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, returnSecureToken: true })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error?.message || `HTTP ${res.status}`);
+    }
+    saveFirebaseSession({
+      idToken: data.idToken,
+      refreshToken: data.refreshToken,
+      localId: data.localId,
+      email: data.email || email,
+      expiresIn: Number(data.expiresIn || 3600)
+    });
+    $("fbPassword").value = "";
+    notify(mode === "signup" ? "Compte Firebase créé et connecté." : "Connexion Firebase réussie.");
+    await pullFromFirebase(false);
+  } catch (err) {
+    notify("Authentification Firebase impossible : " + err.message, "err");
+  }
+}
+
+function loadFirebaseUI() {
+  if ($("fbProjectId")) $("fbProjectId").value = fbConfig.projectId || "";
+  if ($("fbApiKey")) $("fbApiKey").value = fbConfig.apiKey || "";
+  if ($("fbHouseholdId")) $("fbHouseholdId").value = fbConfig.householdId || "";
+
+  const loggedIn = isFirebaseAuthenticated();
+  if ($("authLoggedOutBox")) $("authLoggedOutBox").classList.toggle("hidden", loggedIn);
+  if ($("authLoggedInBox")) $("authLoggedInBox").classList.toggle("hidden", !loggedIn);
+
+  if (loggedIn) {
+    if ($("fbUserEmail")) $("fbUserEmail").textContent = fbSession.email || "Utilisateur connecté";
+    if ($("fbUserIdLabel")) $("fbUserIdLabel").textContent = `UID : ${fbSession.localId || "—"} · Document : households/${fbConfig.householdId || fbSession.localId}`;
+    updateSyncBadge("✅ Connecté", "ok", `Connecté à Firebase avec ${fbSession.email || "votre compte"}.`);
+  } else if (hasFirebaseEndpoint()) {
+    updateSyncBadge("🔒 Déconnecté", "warn", "Project ID et API Key enregistrés : connectez-vous avec votre e-mail et mot de passe.");
+  } else {
+    updateSyncBadge("☁️ Local uniquement", "local", "Mode local actif : renseignez le Project ID et la Web API Key Firebase, puis connectez-vous.");
+  }
+}
+
+$("saveFbEndpoint").onclick = () => {
+  fbConfig = {
+    projectId: ($("fbProjectId").value || "").trim(),
+    apiKey: ($("fbApiKey").value || "").trim(),
+    householdId: ($("fbHouseholdId").value || "").trim()
+  };
+  localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(fbConfig));
+  loadFirebaseUI();
+  notify("Paramètres Firebase enregistrés.");
+};
+
+$("signInFb").onclick = () => authenticateFirebase("signin");
+$("signUpFb").onclick = () => authenticateFirebase("signup");
+
+$("syncNowFb").onclick = async () => {
+  if (!isFirebaseAuthenticated()) {
+    notify("Connectez-vous d'abord à votre compte Firebase.", "warn");
+    return;
+  }
+  await pullFromFirebase(false);
+};
+
+$("signOutFb").onclick = () => {
+  saveFirebaseSession(null);
+  notify("Déconnecté de Firebase (données locales conservées).");
+};
+
+$("disconnectFb").onclick = () => {
+  fbConfig = { projectId: "", apiKey: "", householdId: "" };
+  localStorage.removeItem(FB_CONFIG_KEY);
+  saveFirebaseSession(null);
+  notify("Configuration Firebase réinitialisée.");
+};
+
+window.addEventListener("online", () => {
+  if (isFirebaseAuthenticated()) pullFromFirebase(true);
+});
+window.addEventListener("focus", () => {
+  if (isFirebaseAuthenticated()) pullFromFirebase(true);
+});
+setInterval(() => {
+  if (isFirebaseAuthenticated() && document.visibilityState === "visible") {
+    pullFromFirebase(true);
+  }
+}, 45000);
+
+let toastTimer;
+function notify(text, type = "info") {
+  const el = $("toast");
+  if (!el) return;
+  el.textContent = text;
+  el.className = type === "warn" ? "warn" : type === "err" ? "err" : "";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 4000);
+}
+
+/* ==================== NAVIGATION & UI ==================== */
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  const target = $(`tab-${tabId}`);
+  const btn = $(`btn-${tabId}`);
+  if (target) target.classList.remove('hidden');
+  if (btn) btn.classList.add('active');
+  renderAll();
+}
+
+function setCalendarView(view) {
+  currentCalendarView = view;
+  $("viewMonthBtn").className = view === "month" ? "small" : "secondary small";
+  $("viewWeekBtn").className = view === "week" ? "small" : "secondary small";
+  $("monthViewContainer").classList.toggle("hidden", view !== "month");
+  $("weekViewContainer").classList.toggle("hidden", view !== "week");
+  renderCalendar();
+}
+
+function changeCalendarMonth(val) {
+  if (!val) return;
+  activeCalendarMonth = val;
+  const [y, m] = val.split("-").map(Number);
+  activeWeekStart = getMondayOfWeek(new Date(y, m - 1, 1));
+  renderAll();
+}
+
+function offsetPeriod(delta) {
+  if (currentCalendarView === "month") {
+    const [y, m] = activeCalendarMonth.split("-").map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    activeCalendarMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    activeWeekStart = getMondayOfWeek(d);
+  } else {
+    activeWeekStart = new Date(activeWeekStart.getFullYear(), activeWeekStart.getMonth(), activeWeekStart.getDate() + delta * 7);
+    activeCalendarMonth = `${activeWeekStart.getFullYear()}-${String(activeWeekStart.getMonth() + 1).padStart(2, '0')}`;
+  }
+  renderAll();
+}
+
+function syncParentSelects() {
+  const p1 = state.settings.parent1Name || "Benjamin";
+  const p2 = state.settings.parent2Name || "Noémie";
+  const child = state.settings.childName || "Élise";
+
+  $("headerSubtitle").textContent = `Organisation familiale (${p1}, ${p2} & ${child})`;
+  $("legendP1").textContent = p1;
+  $("legendP2").textContent = p2;
+
+  [$("parent"), $("importParent")].forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = `<option value="${escapeHtml(p1)}">${escapeHtml(p1)}</option><option value="${escapeHtml(p2)}">${escapeHtml(p2)}</option>`;
+    if (cur === p1 || cur === p2) sel.value = cur;
+  });
+
+  const fCur = $("shiftFilter").value;
+  $("shiftFilter").innerHTML = `<option value="all">Tous les parents</option><option value="${escapeHtml(p1)}">${escapeHtml(p1)}</option><option value="${escapeHtml(p2)}">${escapeHtml(p2)}</option>`;
+  if (["all", p1, p2].includes(fCur)) $("shiftFilter").value = fCur;
+}
+
+function loadSettingsUI() {
+  for (const [k, v] of Object.entries(state.settings)) {
+    if ($(k)) $(k).value = v;
+  }
+  syncParentSelects();
+}
+
+$("saveSettings").onclick = () => {
+  const oldP1 = state.settings.parent1Name;
+  const oldP2 = state.settings.parent2Name;
+  for (const k of Object.keys(state.settings)) {
+    if ($(k)) state.settings[k] = $(k).value;
+  }
+  const newP1 = state.settings.parent1Name.trim() || "Benjamin";
+  const newP2 = state.settings.parent2Name.trim() || "Noémie";
+  state.settings.parent1Name = newP1;
+  state.settings.parent2Name = newP2;
+
+  if (oldP1 !== newP1 || oldP2 !== newP2) {
+    state.shifts.forEach(s => {
+      if (s.parent === oldP1) s.parent = newP1;
+      else if (s.parent === oldP2) s.parent = newP2;
+    });
+    state.slots.forEach(s => {
+      if (s.dropoff === oldP1) s.dropoff = newP1;
+      else if (s.dropoff === oldP2) s.dropoff = newP2;
+      if (s.pickup === oldP1) s.pickup = newP1;
+      else if (s.pickup === oldP2) s.pickup = newP2;
+    });
+  }
+  syncParentSelects();
+  persist();
+  notify("Paramètres enregistrés.");
+};
+
+$("addShift").onclick = () => {
+  const date = $("shiftDate").value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    notify("Veuillez sélectionner une date valide.", "warn");
+    return;
+  }
+  const type = $("shiftType").value;
+  const start = type === "Travail" ? $("shiftStart").value : ($("shiftStart").value || "");
+  const end = type === "Travail" ? $("shiftEnd").value : ($("shiftEnd").value || "");
+
+  state.shifts.push({
+    id: uuid(),
+    parent: $("parent").value,
+    date,
+    type,
+    start,
+    end,
+    note: $("workplace").value.trim()
+  });
+  activeCalendarMonth = date.slice(0, 7);
+  persist();
+  notify("Poste enregistré.");
+};
+
+function deleteShift(id) {
+  state.shifts = state.shifts.filter(x => x.id !== id);
+  persist();
+  notify("Poste supprimé.");
+}
+
+function renderShifts() {
+  const pFilter = $("shiftFilter").value;
+  const mFilter = $("shiftMonthFilter").value;
+  const list = state.shifts
+    .filter(s => (pFilter === "all" || s.parent === pFilter))
+    .filter(s => (mFilter === "all" || s.date.startsWith(activeCalendarMonth)))
+    .sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")));
+
+  $("shiftList").innerHTML = list.length ? list.map(s => {
+    const isNight = s.type === "Travail" && s.start && s.end && minutesOf(s.end) <= minutesOf(s.start);
+    return `<article class="entry">
+      <div>
+        <h3>${escapeHtml(s.parent)} · ${new Date(s.date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</h3>
+        <p><strong>${escapeHtml(s.type)}</strong>${s.start && s.end ? ` · ${escapeHtml(s.start)} → ${escapeHtml(s.end)}${isNight ? " (lendemain)" : ""}` : ""}${s.note ? ` · ${escapeHtml(s.note)}` : ""}</p>
+      </div>
+      <button type="button" class="danger small" onclick="deleteShift('${s.id}')">Supprimer</button>
+    </article>`;
+  }).join("") : `<p class="muted">Aucun poste sur ${mFilter === "current" ? activeCalendarMonth : "cette sélection"}.</p>`;
+}
+
+let pendingImportRows = [];
+let pendingHeaders = [];
+
+function renderImportPresets() {
+  const sel = $("importPreset");
+  sel.innerHTML = `<option value="auto">Détection automatique</option>` +
+    state.importPresets.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+}
+
+function parseCsvFallback(text) {
+  const sep = text.includes(";") ? ";" : ",";
+  return text.split(/
+?
+/).filter(l => l.trim() !== "").map(line =>
+    line.split(sep).map(cell => cell.replace(/^"|"$/g, "").trim())
+  );
+}
+
+$("planningFile").onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    let rows = [];
+    if (file.name.toLowerCase().endsWith(".csv")) {
+      const txt = await file.text();
+      rows = parseCsvFallback(txt);
+    } else {
+      const XLSXLib = await ensureXLSX();
+      const buf = await file.arrayBuffer();
+      const wb = XLSXLib.read(buf, { type: "array", cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSXLib.utils.sheet_to_json(ws, { header: 1, defval: "" });
+    }
+    if (rows.length < 2) {
+      notify("Le fichier est vide ou ne contient pas d'en-têtes.", "err");
+      return;
+    }
+    pendingHeaders = rows[0].map((h, i) => String(h || `Colonne ${i + 1}`).trim());
+    pendingImportRows = rows.slice(1).filter(r => r.some(cell => String(cell).trim() !== ""));
+
+    populateMappingSelects();
+    autoDetectMapping();
+    $("importMappingBox").classList.remove("hidden");
+    refreshImportPreview();
+  } catch (err) {
+    notify("Erreur lors de la lecture du fichier : " + err.message, "err");
+  }
+};
+
+function populateMappingSelects() {
+  const opts = `<option value="-1">— Ignorer —</option>` +
+    pendingHeaders.map((h, i) => `<option value="${i}">${escapeHtml(h)}</option>`).join("");
+  ["mapDate", "mapStart", "mapEnd", "mapType", "mapParent", "mapNote"].forEach(id => {
+    $(id).innerHTML = opts;
+  });
+}
+
+function autoDetectMapping() {
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  pendingHeaders.forEach((h, i) => {
+    const n = norm(h);
+    if (n.includes("date") || n.includes("jour")) $("mapDate").value = i;
+    else if (n.includes("debut") || n.includes("start") || n.includes("arrivee")) $("mapStart").value = i;
+    else if (n.includes("fin") || n.includes("end") || n.includes("depart")) $("mapEnd").value = i;
+    else if (n.includes("type") || n.includes("poste") || n.includes("statut") || n.includes("code")) $("mapType").value = i;
+    else if (n.includes("parent") || n.includes("nom") || n.includes("agent")) $("mapParent").value = i;
+    else if (n.includes("lieu") || n.includes("note") || n.includes("remarque") || n.includes("service")) $("mapNote").value = i;
+  });
+}
+
+function saveImportPreset() {
+  const name = $("presetName").value.trim();
+  if (!name) {
+    notify("Indiquez un nom pour mémoriser ce format.", "warn");
+    return;
+  }
+  state.importPresets.push({
+    id: uuid(),
+    name,
+    mapping: {
+      date: $("mapDate").value,
+      start: $("mapStart").value,
+      end: $("mapEnd").value,
+      type: $("mapType").value,
+      parent: $("mapParent").value,
+      note: $("mapNote").value
+    }
+  });
+  persist();
+  renderImportPresets();
+  notify(`Format "${name}" mémorisé.`);
+}
+
+function applyImportPreset(presetId) {
+  if (presetId === "auto") {
+    autoDetectMapping();
+    refreshImportPreview();
+    return;
+  }
+  const p = state.importPresets.find(x => x.id === presetId);
+  if (!p) return;
+  $("mapDate").value = p.mapping.date;
+  $("mapStart").value = p.mapping.start;
+  $("mapEnd").value = p.mapping.end;
+  $("mapType").value = p.mapping.type;
+  $("mapParent").value = p.mapping.parent;
+  $("mapNote").value = p.mapping.note;
+  refreshImportPreview();
+}
+
+function parseExcelDate(val) {
+  if (val instanceof Date && !isNaN(val)) return isoDate(val);
+  if (typeof val === "number" && val > 20000) {
+    const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+    return isoDate(d);
+  }
+  const s = String(val || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const fr = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
+  if (fr) {
+    const y = fr[3].length === 2 ? "20" + fr[3] : fr[3];
+    return `${y}-${fr[2].padStart(2, '0')}-${fr[1].padStart(2, '0')}`;
+  }
+  return null;
+}
+
+function parseExcelTime(val) {
+  if (val instanceof Date && !isNaN(val)) {
+    return `${String(val.getHours()).padStart(2,'0')}:${String(val.getMinutes()).padStart(2,'0')}`;
+  }
+  if (typeof val === "number" && val >= 0 && val < 1) {
+    const totalMins = Math.round(val * 1440);
+    return timeOf(totalMins);
+  }
+  const s = String(val || "").trim().toLowerCase().replace("h", ":");
+  const m = s.match(/^(\d{1,2}):(\d{1,2})/);
+  if (m) return `${m[1].padStart(2, '0')}:${m[2].padStart(2, '0')}`;
+  return "";
+}
+
+function normalizeShiftType(rawType, start, end) {
+  const t = String(rawType || "").trim().toLowerCase();
+  if (t.includes("repos") || t === "r" || t === "rh") return "Repos";
+  if (t.includes("conge") || t.includes("congé") || t === "ca" || t === "rtt") return "Congé";
+  if (t.includes("abs") || t.includes("maladie")) return "Absence";
+  if (start && end) return "Travail";
+  if (t) return "Travail";
+  return "Autre";
+}
+
+function buildParsedImportList() {
+  const iDate = Number($("mapDate").value);
+  const iStart = Number($("mapStart").value);
+  const iEnd = Number($("mapEnd").value);
+  const iType = Number($("mapType").value);
+  const iParent = Number($("mapParent").value);
+  const iNote = Number($("mapNote").value);
+  const defaultParent = $("importParent").value;
+
+  return pendingImportRows.map((row, idx) => {
+    const date = iDate >= 0 ? parseExcelDate(row[iDate]) : null;
+    const start = iStart >= 0 ? parseExcelTime(row[iStart]) : "";
+    const end = iEnd >= 0 ? parseExcelTime(row[iEnd]) : "";
+    const rawType = iType >= 0 ? row[iType] : "";
+    const type = normalizeShiftType(rawType, start, end);
+    const parentRaw = iParent >= 0 ? String(row[iParent] || "").trim() : "";
+    const parent = parentRaw || defaultParent;
+    const note = iNote >= 0 ? String(row[iNote] || "").trim() : (rawType && type === "Travail" ? String(rawType).trim() : "");
+
+    const isDuplicate = date && state.shifts.some(s =>
+      s.parent === parent && s.date === date && s.type === type && (s.start || "") === start && (s.end || "") === end
+    );
+
+    return { line: idx + 2, date, parent, type, start, end, note, valid: Boolean(date), isDuplicate };
+  });
+}
+
+function refreshImportPreview() {
+  const parsed = buildParsedImportList();
+  const validCount = parsed.filter(x => x.valid && !x.isDuplicate).length;
+  const dupCount = parsed.filter(x => x.isDuplicate).length;
+  const errCount = parsed.filter(x => !x.valid).length;
+
+  $("importStats").innerHTML = `<strong>${validCount}</strong> nouveau(x) poste(s) prêt(s) · <strong>${dupCount}</strong> doublon(s) ignoré(s) · <strong>${errCount}</strong> ligne(s) sans date valide.`;
+
+  const sample = parsed.slice(0, 12);
+  $("importPreviewTable").innerHTML = `<table>
+    <thead><tr><th>Ligne</th><th>Parent</th><th>Date</th><th>Type</th><th>Horaires</th><th>Note</th><th>État</th></tr></thead>
+    <tbody>
+      ${sample.map(r => `<tr>
+        <td>${r.line}</td>
+        <td>${escapeHtml(r.parent)}</td>
+        <td>${r.date || '<span style="color:#922e2e">Invalide</span>'}</td>
+        <td>${escapeHtml(r.type)}</td>
+        <td>${r.start && r.end ? `${r.start}–${r.end}` : "—"}</td>
+        <td>${escapeHtml(r.note)}</td>
+        <td>${!r.valid ? '<span class="pill issue">Erreur</span>' : r.isDuplicate ? '<span class="pill todo">Doublon</span>' : '<span class="pill reserved">OK</span>'}</td>
+      </tr>`).join("")}
+    </tbody>
+  </table>`;
+}
+
+function confirmPlanningImport() {
+  const parsed = buildParsedImportList().filter(x => x.valid && !x.isDuplicate);
+  if (!parsed.length) {
+    notify("Aucun nouveau poste valide à importer.", "warn");
+    return;
+  }
+  parsed.forEach(r => {
+    state.shifts.push({
+      id: uuid(),
+      parent: r.parent,
+      date: r.date,
+      type: r.type,
+      start: r.start,
+      end: r.end,
+      note: r.note
+    });
+  });
+  activeCalendarMonth = parsed[0].date.slice(0, 7);
+  cancelPlanningImport();
+  persist();
+  notify(`${parsed.length} poste(s) importé(s) avec succès.`);
+}
+
+function cancelPlanningImport() {
+  pendingImportRows = [];
+  pendingHeaders = [];
+  $("planningFile").value = "";
+  $("importMappingBox").classList.add("hidden");
+}
+
+function workForDay(parent, date) {
+  const prev = addDaysIso(date, -1);
+  const intervals = [];
+  let nightEnded = false;
+
+  for (const s of state.shifts) {
+    if (s.parent !== parent || s.type !== "Travail" || !s.start || !s.end) continue;
+    const a = minutesOf(s.start), b = minutesOf(s.end);
+    if (a == null || b == null) continue;
+
+    if (s.date === date) {
+      if (b > a) intervals.push({ start: a, end: b, night: false });
+      else intervals.push({ start: a, end: 1440, night: true });
+    }
+    if (s.date === prev && b <= a) {
+      intervals.push({ start: 0, end: b, night: true });
+      nightEnded = true;
+    }
+  }
+  if (!intervals.length) return null;
+  return {
+    start: Math.min(...intervals.map(x => x.start)),
+    end: Math.max(...intervals.map(x => x.end)),
+    nightEnded
+  };
+}
+
+function commuteSetting(parent, direction) {
+  const isP1 = parent === (state.settings.parent1Name || "Benjamin");
+  const key = (direction === "toWork" ? "nurseryToWork" : "workToNursery") + (isP1 ? "Benjamin" : "Noemie");
+  return Math.max(0, Number(state.settings[key] ?? 20));
+}
+
+function recoveryEnd(parent, date, work) {
+  if (!work?.nightEnded) return 0;
+  const prevIso = addDaysIso(date, -1);
+  const night = state.shifts.find(s =>
+    s.parent === parent && s.type === "Travail" && s.date === prevIso && s.start && s.end && minutesOf(s.end) <= minutesOf(s.start)
+  );
+  if (!night) return 0;
+  const isP1 = parent === (state.settings.parent1Name || "Benjamin");
+  const recHours = Number(state.settings[isP1 ? "recoveryBenjamin" : "recoveryNoemie"]) || 0;
+  return minutesOf(night.end) + Math.max(0, recHours) * 60;
+}
+
+function computeNeedForDate(date) {
+  const p1 = state.settings.parent1Name || "Benjamin";
+  const p2 = state.settings.parent2Name || "Noémie";
+  const open = minutesOf(state.settings.nurseryOpen) ?? 450;
+  const close = minutesOf(state.settings.nurseryClose) ?? 1110;
+  const homeToNursery = Number(state.settings.homeToNursery) || 15;
+  const buffer = Number(state.settings.transmissionBuffer) || 20;
+  const minDur = Number(state.settings.minDuration) || 0;
+
+  const w1 = workForDay(p1, date);
+  const w2 = workForDay(p2, date);
+
+  if (!w1 && !w2) return null;
+
+  let dropParent, pickupParent, rawArrival, rawDeparture;
+  const conflicts = [];
+
+  if (w1 && w2) {
+    const candidates = [{ name: p1, work: w1 }, { name: p2, work: w2 }];
+    const dropCandidates = candidates.map(x => {
+      const rec = recoveryEnd(x.name, date, x.work);
+      const earliestDrop = rec > 0 ? rec + homeToNursery : 0;
+      const latestDrop = x.work.start - commuteSetting(x.name, "toWork");
+      return { ...x, latestDrop, earliestDrop };
+    }).sort((a, b) => b.latestDrop - a.latestDrop);
+
+    dropParent = dropCandidates[0];
+    rawArrival = dropParent.latestDrop;
+
+    const pickupCandidates = candidates.map(x => {
+      const endWithWork = x.work.end + buffer + commuteSetting(x.name, "toNursery");
+      const endWithRec = recoveryEnd(x.name, date, x.work) + homeToNursery;
+      return { ...x, earliestPickup: Math.max(endWithWork, endWithRec) };
+    }).sort((a, b) => a.earliestPickup - b.earliestPickup);
+
+    pickupParent = pickupCandidates[0];
+    rawDeparture = pickupParent.earliestPickup;
+  } else {
+    const working = w1 ? { name: p1, work: w1 } : { name: p2, work: w2 };
+    const offName = w1 ? p2 : p1;
+    const offNightWork = workForDay(offName, date);
+    const offRecEnd = recoveryEnd(offName, date, offNightWork);
+
+    if (offRecEnd > 0) {
+      dropParent = { name: working.name };
+      pickupParent = { name: offName };
+      rawArrival = Math.max(open, working.work.start - commuteSetting(working.name, "toWork"));
+      rawDeparture = Math.min(offRecEnd + homeToNursery, working.work.end + buffer + commuteSetting(working.name, "toNursery"));
+    } else {
+      return null;
+    }
+  }
+
+  if (rawDeparture <= rawArrival) return null;
+
+  if (rawArrival < open) conflicts.push(`Arrivée souhaitée (${timeOf(rawArrival)}) avant l'ouverture (${state.settings.nurseryOpen})`);
+  if (rawDeparture > close) conflicts.push(`Départ souhaité (${timeOf(rawDeparture)}) après la fermeture (${state.settings.nurseryClose})`);
+
+  const arrival = Math.max(open, rawArrival);
+  let departure = Math.min(close, rawDeparture);
+
+  if (departure - arrival < minDur && arrival + minDur <= close) {
+    departure = arrival + minDur;
+  }
+  if (departure <= arrival) {
+    return null;
+  }
+
+  return {
+    date,
+    theoreticalArrival: timeOf(arrival),
+    theoreticalDeparture: timeOf(departure),
+    arrival: timeOf(arrival),
+    departure: timeOf(departure),
+    confirmedArrival: "",
+    confirmedDeparture: "",
+    dropoff: dropParent.name,
+    pickup: pickupParent.name,
+    status: "todo",
+    conflicts,
+    autoGenerated: true
+  };
+}
+
+function runAutoPlan() {
+  const [y, m] = activeCalendarMonth.split("-").map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  let created = 0, updated = 0, preserved = 0;
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateObj = new Date(y, m - 1, d);
+    const dow = dateObj.getDay();
+    if (dow === 0 || dow === 6) continue;
+    const date = isoDate(dateObj);
+
+    const existingIdx = state.slots.findIndex(s => s.date === date);
+    const proposal = computeNeedForDate(date);
+
+    if (existingIdx !== -1) {
+      const existing = state.slots[existingIdx];
+      if (existing.status === "reserved" || existing.status === "change" || existing.status === "cancelled" || !existing.autoGenerated) {
+        preserved++;
+        continue;
+      }
+      if (proposal) {
+        state.slots[existingIdx] = { ...existing, ...proposal };
+        updated++;
+      } else {
+        state.slots.splice(existingIdx, 1);
+      }
+      continue;
+    }
+
+    if (proposal) {
+      state.slots.push({ id: uuid(), ...proposal });
+      created++;
+    }
+  }
+
+  persist();
+  const box = $("autoSummary");
+  if (box) {
+    box.classList.remove("hidden");
+    box.textContent = `${created} créé(s), ${updated} mis à jour sur ${activeCalendarMonth}${preserved ? ` (${preserved} réservation(s) confirmée(s)/manuelle(s) conservée(s))` : ""}.`;
+  }
+  notify(`${created + updated} créneau(x) calculé(s) sur ${activeCalendarMonth}.`);
+}
+
+$("autoPlan").onclick = runAutoPlan;
+
+$("clearDrafts").onclick = () => {
+  state.slots = state.slots.filter(s => !(s.autoGenerated && s.status === "todo"));
+  persist();
+  notify("Propositions non réservées supprimées.");
+};
+
+function cycleSlotStatus(id) {
+  const s = state.slots.find(x => x.id === id);
+  if (!s) return;
+  const order = ["todo", "reserved", "change", "cancelled"];
+  s.status = order[(order.indexOf(s.status) + 1) % order.length];
+  if (s.status === "reserved" && !s.confirmedArrival) {
+    s.confirmedArrival = s.arrival;
+    s.confirmedDeparture = s.departure;
+  }
+  persist();
+}
+
+function editSlotTimes(id) {
+  const s = state.slots.find(x => x.id === id);
+  if (!s) return;
+  const newArr = prompt("Heure souhaitée d'arrivée (HH:MM) :", s.arrival);
+  if (!newArr) return;
+  const newDep = prompt("Heure souhaitée de départ (HH:MM) :", s.departure);
+  if (!newDep) return;
+  const confArr = prompt("Heure CONFIRMÉE par la crèche — arrivée (laisser vide si en attente) :", s.confirmedArrival || "");
+  const confDep = prompt("Heure CONFIRMÉE par la crèche — départ (laisser vide si en attente) :", s.confirmedDeparture || "");
+
+  s.arrival = newArr.trim();
+  s.departure = newDep.trim();
+  s.confirmedArrival = (confArr || "").trim();
+  s.confirmedDeparture = (confDep || "").trim();
+  s.autoGenerated = false;
+  persist();
+  notify("Créneau mis à jour.");
+}
+
+function deleteSlot(id) {
+  state.slots = state.slots.filter(x => x.id !== id);
+  persist();
+  notify("Créneau supprimé.");
+}
+
+function slotStatusMeta(st) {
+  if (st === "reserved") return { label: "Réservé", cls: "reserved" };
+  if (st === "change") return { label: "À modifier", cls: "issue" };
+  if (st === "cancelled") return { label: "Annulé", cls: "prep" };
+  return { label: "À réserver", cls: "todo" };
+}
+
+function hasSlotGapOrConflict(s) {
+  if (s.conflicts && s.conflicts.length) return true;
+  if (s.confirmedArrival && s.confirmedDeparture) {
+    if (s.confirmedArrival !== s.arrival || s.confirmedDeparture !== s.departure) return true;
+  }
+  return false;
+}
+
+function renderSlots() {
+  const filter = $("slotFilter").value;
+  const list = state.slots
+    .filter(s => {
+      if (filter === "current") return s.date.startsWith(activeCalendarMonth);
+      if (filter === "todo") return s.status === "todo" || s.status === "change";
+      if (filter === "conflict") return hasSlotGapOrConflict(s);
+      return true;
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  $("slotList").innerHTML = list.length ? list.map(s => {
+    const meta = slotStatusMeta(s.status);
+    const hasDiff = s.theoreticalArrival && (s.theoreticalArrival !== s.arrival || s.theoreticalDeparture !== s.departure);
+    const hasConfirmed = s.confirmedArrival && s.confirmedDeparture;
+    const confDiff = hasConfirmed && (s.confirmedArrival !== s.arrival || s.confirmedDeparture !== s.departure);
+
+    return `<article class="entry">
+      <div>
+        <h3>${new Date(s.date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} · Souhaité : ${escapeHtml(s.arrival)}–${escapeHtml(s.departure)}</h3>
+        <p>Dépôt : <strong>${escapeHtml(s.dropoff)}</strong> · Récupération : <strong>${escapeHtml(s.pickup)}</strong></p>
+        ${s.theoreticalArrival ? `<p><small>Besoin théorique calculé : ${escapeHtml(s.theoreticalArrival)}–${escapeHtml(s.theoreticalDeparture)}${hasDiff ? " (ajusté manuellement)" : ""}</small></p>` : ""}
+        ${hasConfirmed ? `<p style="color:${confDiff ? "#8a5300" : "#1b5e39"}"><strong>Confirmé crèche : ${escapeHtml(s.confirmedArrival)}–${escapeHtml(s.confirmedDeparture)}${confDiff ? " (écart avec souhaité)" : ""}</strong></p>` : ""}
+        ${(s.conflicts && s.conflicts.length) ? `<p style="color:#922e2e">⚠️ ${escapeHtml(s.conflicts.join(" · "))}</p>` : ""}
+      </div>
+      <div style="text-align:right">
+        <span class="pill ${meta.cls}">${meta.label}</span>
+        <div class="actions" style="justify-content:flex-end;margin-top:6px">
+          <button type="button" class="secondary small" onclick="cycleSlotStatus('${s.id}')">Statut</button>
+          <button type="button" class="secondary small" onclick="editSlotTimes('${s.id}')">Horaires</button>
+          <button type="button" class="danger small" onclick="deleteSlot('${s.id}')">X</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("") : '<p class="muted">Aucun créneau de garde pour ce filtre.</p>';
+}
+
+function addManualDeadlinePrompt() {
+  $("manualDeadlineForm").classList.toggle("hidden");
+  $("dlYear").value = new Date().getFullYear() + 1;
+}
+
+function saveManualDeadline() {
+  const year = Number($("dlYear").value);
+  const deadlineDate = $("dlDate").value;
+  const weeksLabel = $("dlWeeks").value.trim();
+  const status = $("dlStatus").value;
+  if (!deadlineDate) {
+    notify("Veuillez renseigner la date butoir.", "warn");
+    return;
+  }
+  const weeks = (weeksLabel.match(/\d+/g) || []).map(Number);
+  state.deadlines.push({
+    id: uuid(),
+    year: year || Number(deadlineDate.slice(0, 4)),
+    deadlineDate,
+    weeks,
+    weeksLabel: weeksLabel || (weeks.length ? weeks.map(w => "S" + w).join(" et ") : "Lot crèche"),
+    status
+  });
+  $("manualDeadlineForm").classList.add("hidden");
+  persist();
+  notify("Échéance ajoutée.");
+}
+
+$("deadlineFile").onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    let rows = [];
+    if (file.name.toLowerCase().endsWith(".csv")) {
+      rows = parseCsvFallback(await file.text());
+    } else {
+      const XLSXLib = await ensureXLSX();
+      const buf = await file.arrayBuffer();
+      const wb = XLSXLib.read(buf, { type: "array", cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSXLib.utils.sheet_to_json(ws, { header: 1, defval: "" });
+    }
+
+    let added = 0;
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      let foundDate = null;
+      let foundWeeks = [];
+      let rawWeeksText = "";
+
+      for (const cell of row) {
+        if (!foundDate) {
+          const d = parseExcelDate(cell);
+          if (d) { foundDate = d; continue; }
+        }
+        const txt = String(cell || "").trim();
+        if (txt && /s\d+| \d{1,2} /i.test(txt) && !/202\d/.test(txt)) {
+          const nums = (txt.match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= 53);
+          if (nums.length) {
+            foundWeeks = nums;
+            rawWeeksText = txt;
+          }
+        }
+      }
+
+      if (foundDate && foundWeeks.length) {
+        const year = foundWeeks[0] <= 2 && foundDate.endsWith("-12-" + foundDate.slice(8))
+          ? Number(foundDate.slice(0, 4)) + 1
+          : Number(foundDate.slice(0, 4));
+
+        const exists = state.deadlines.some(d => d.deadlineDate === foundDate && d.weeksLabel === rawWeeksText);
+        if (!exists) {
+          state.deadlines.push({
+            id: uuid(),
+            year,
+            deadlineDate: foundDate,
+            weeks: foundWeeks,
+            weeksLabel: rawWeeksText,
+            status: "prep"
+          });
+          added++;
+        }
+      }
+    }
+
+    e.target.value = "";
+    persist();
+    notify(added ? `${added} échéance(s) importée(s) depuis l'échéancier crèche.` : "Aucune nouvelle échéance reconnue dans ce fichier.", added ? "info" : "warn");
+  } catch (err) {
+    notify("Impossible de lire le fichier d'échéancier : " + err.message, "err");
+  }
+};
+
+function cycleDeadlineStatus(id) {
+  const dl = state.deadlines.find(x => x.id === id);
+  if (!dl) return;
+  const order = ["prep", "todo", "done"];
+  dl.status = order[(order.indexOf(dl.status) + 1) % order.length];
+  persist();
+}
+
+function deleteDeadline(id) {
+  state.deadlines = state.deadlines.filter(x => x.id !== id);
+  persist();
+  notify("Échéance supprimée.");
+}
+
+function markBatchReserved(deadlineId) {
+  const dl = state.deadlines.find(x => x.id === deadlineId);
+  if (!dl) return;
+  const weekSet = new Set(Array.isArray(dl.weeks) ? dl.weeks : []);
+  let updatedCount = 0;
+  if (weekSet.size) {
+    state.slots.forEach(s => {
+      if (s.status === "cancelled") return;
+      const w = getISOWeek(new Date(s.date + "T12:00:00"));
+      const y = new Date(s.date + "T12:00:00").getFullYear();
+      if (weekSet.has(w) && (!dl.year || y === Number(dl.year) || y === Number(dl.year) - 1)) {
+        if (s.status !== "reserved") {
+          s.status = "reserved";
+          if (!s.confirmedArrival) s.confirmedArrival = s.arrival;
+          if (!s.confirmedDeparture) s.confirmedDeparture = s.departure;
+          updatedCount++;
+        }
+      }
+    });
+  }
+  dl.status = "done";
+  persist();
+  notify(`Échéance marquée terminée${updatedCount ? ` (${updatedCount} créneau(x) passé(s) en Réservé)` : ""}.`);
+}
+
+function exportDeadlinesIcs() {
+  if (!state.deadlines.length) {
+    notify("Aucune échéance à exporter.", "warn");
+    return;
+  }
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Planning Creche//FR", "CALSCALE:GREGORIAN"];
+  state.deadlines.forEach(dl => {
+    const ymd = dl.deadlineDate.replace(/-/g, "");
+    const nextYmd = addDaysIso(dl.deadlineDate, 1).replace(/-/g, "");
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:deadline-${dl.id}@planning-creche`,
+      `DTSTAMP:${icsStamp(new Date())}`,
+      `DTSTART;VALUE=DATE:${ymd}`,
+      `DTEND;VALUE=DATE:${nextYmd}`,
+      `SUMMARY:Butoir réservation crèche (${dl.weeksLabel})`,
+      `DESCRIPTION:Statut : ${dl.status} · Semaines ISO : ${dl.weeksLabel}`,
+      "END:VEVENT"
+    );
+  });
+  lines.push("END:VCALENDAR");
+  downloadBlob(new Blob([lines.join("
+")], { type: "text/calendar;charset=utf-8" }), "echeances-creche.ics");
+}
+
+function renderDeadlines() {
+  const years = [...new Set([new Date().getFullYear(), new Date().getFullYear() + 1, ...state.deadlines.map(d => d.year)])].sort();
+  const sel = $("deadlineYearFilter");
+  const curYear = sel.value || "all";
+  sel.innerHTML = `<option value="all">Toutes les années</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
+  if (["all", ...years.map(String)].includes(String(curYear))) sel.value = String(curYear);
+
+  const filterVal = sel.value;
+  const items = state.deadlines
+    .filter(d => filterVal === "all" || String(d.year) === filterVal)
+    .sort((a, b) => a.deadlineDate.localeCompare(b.deadlineDate));
+
+  $("deadlinesList").innerHTML = items.length ? items.map(dl => {
+    const daysLeft = diffDaysFromToday(dl.deadlineDate);
+    const isOverdue = dl.status !== "done" && daysLeft < 0;
+    let badgeCls = "prep", badgeText = "À préparer";
+    if (dl.status === "done") { badgeCls = "reserved"; badgeText = "Réservation terminée"; }
+    else if (isOverdue) { badgeCls = "overdue"; badgeText = `Échéance dépassée (${Math.abs(daysLeft)}j)`; }
+    else if (dl.status === "todo") { badgeCls = "todo"; badgeText = "À réserver"; }
+
+    let reminderHint = "";
+    if (dl.status !== "done" && daysLeft >= 0) {
+      if (daysLeft === 0) reminderHint = " · 🚨 Dernier jour aujourd'hui !";
+      else if (daysLeft <= 3) reminderHint = ` · ⚠️ Rappel J-${daysLeft}`;
+      else if (daysLeft <= 7) reminderHint = ` · 🔔 Rappel J-${daysLeft}`;
+    }
+
+    const weekSet = new Set(Array.isArray(dl.weeks) ? dl.weeks : []);
+    let matchingSlots = 0, todoInBatch = 0;
+    if (weekSet.size) {
+      state.slots.forEach(s => {
+        if (s.status === "cancelled") return;
+        const w = getISOWeek(new Date(s.date + "T12:00:00"));
+        if (weekSet.has(w)) {
+          matchingSlots++;
+          if (s.status === "todo" || s.status === "change") todoInBatch++;
+        }
+      });
+    }
+
+    return `<article class="entry">
+      <div>
+        <h3>Date butoir : ${new Date(dl.deadlineDate + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" })} → ${escapeHtml(dl.weeksLabel)}</h3>
+        <p>Année ${dl.year}${reminderHint}${weekSet.size ? ` · <strong>${matchingSlots}</strong> créneau(x) sur ces semaines (<strong>${todoInBatch}</strong> à traiter)` : ""}</p>
+      </div>
+      <div style="text-align:right">
+        <span class="pill ${badgeCls}">${badgeText}</span>
+        <div class="actions" style="justify-content:flex-end;margin-top:6px">
+          ${dl.status !== "done" ? `<button type="button" class="secondary small" onclick="markBatchReserved('${dl.id}')">Valider lot</button>` : ""}
+          <button type="button" class="secondary small" onclick="cycleDeadlineStatus('${dl.id}')">Statut</button>
+          <button type="button" class="danger small" onclick="deleteDeadline('${dl.id}')">X</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("") : '<p class="muted">Aucune échéance enregistrée.</p>';
+}
+
+function renderCalendar() {
+  $("calendarMonthPicker").value = activeCalendarMonth;
+  if (currentCalendarView === "month") renderMonthGrid();
+  else renderWeekGrid();
+}
+
+function renderMonthGrid() {
+  const [y, m] = activeCalendarMonth.split("-").map(Number);
+  const firstDay = new Date(y, m - 1, 1);
+  $("currentPeriodLabel").textContent = firstDay.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+
+  const p1 = state.settings.parent1Name || "Benjamin";
+  const headers = ["Sem.", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+  let html = headers.map(h => `<div class="cal-header-day">${h}</div>`).join("");
+
+  const startOffset = (firstDay.getDay() + 6) % 7;
+  const gridStart = new Date(y, m - 1, 1 - startOffset);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+  const todayIso = isoDate(new Date());
+
+  for (let i = 0; i < totalCells; i++) {
+    const cellDate = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+    if (i % 7 === 0) {
+      html += `<div class="cal-week-num">S${getISOWeek(cellDate)}</div>`;
+    }
+    const currIso = isoDate(cellDate);
+    const inMonth = cellDate.getMonth() === (m - 1);
+    const isToday = currIso === todayIso;
+
+    const dayShifts = state.shifts.filter(s => s.date === currIso);
+    const daySlots = state.slots.filter(s => s.date === currIso && s.status !== "cancelled");
+    const dayDeadlines = state.deadlines.filter(d => d.deadlineDate === currIso);
+    const hasConflict = daySlots.some(s => s.conflicts && s.conflicts.length > 0);
+
+    html += `<div class="cal-day ${!inMonth ? 'other-month' : ''} ${isToday ? 'today' : ''} ${dayDeadlines.length ? 'has-deadline' : ''} ${hasConflict ? 'has-conflict' : ''}">
+      <div class="cal-date-row">
+        <span class="cal-date-num">${cellDate.getDate()}</span>
+      </div>`;
+
+    dayDeadlines.forEach(dl => {
+      html += `<div class="cal-badge deadline" title="Échéance crèche : ${escapeHtml(dl.weeksLabel)}">⏰ Butoir ${escapeHtml(dl.weeksLabel)}</div>`;
+    });
+
+    dayShifts.forEach(s => {
+      const isP1 = s.parent === p1;
+      const isRest = s.type !== "Travail";
+      const cls = isRest ? "rest" : (isP1 ? "ben" : "noe");
+      const tag = s.parent.slice(0, 1).toUpperCase();
+      html += `<div class="cal-badge ${cls}" title="${escapeHtml(s.parent)} : ${escapeHtml(s.type)} ${s.start || ''}-${s.end || ''}">[${tag}] ${isRest ? escapeHtml(s.type) : `${s.start.slice(0,5)}–${s.end.slice(0,5)}`}</div>`;
+    });
+
+    daySlots.forEach(s => {
+      html += `<div class="cal-badge creche" title="Crèche : ${s.arrival}–${s.departure}">👶 ${s.arrival}–${s.departure}</div>`;
+      if (s.conflicts && s.conflicts.length) {
+        html += `<div class="cal-badge conflict" title="${escapeHtml(s.conflicts.join(', '))}">⚠️ Alerte horaire</div>`;
+      }
+    });
+
+    html += `</div>`;
+  }
+  $("calendarGrid").innerHTML = html;
+}
+
+function renderWeekGrid() {
+  const weekNum = getISOWeek(activeWeekStart);
+  const weekEnd = new Date(activeWeekStart.getFullYear(), activeWeekStart.getMonth(), activeWeekStart.getDate() + 6);
+  $("currentPeriodLabel").textContent = `Semaine S${weekNum} (${activeWeekStart.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} – ${weekEnd.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })})`;
+
+  const p1 = state.settings.parent1Name || "Benjamin";
+  const todayIso = isoDate(new Date());
+  let html = "";
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(activeWeekStart.getFullYear(), activeWeekStart.getMonth(), activeWeekStart.getDate() + i);
+    const currIso = isoDate(d);
+    const dayShifts = state.shifts.filter(s => s.date === currIso);
+    const daySlots = state.slots.filter(s => s.date === currIso && s.status !== "cancelled");
+    const dayDeadlines = state.deadlines.filter(dl => dl.deadlineDate === currIso);
+
+    html += `<div class="week-col ${currIso === todayIso ? 'today' : ''}">
+      <div class="week-col-head">
+        <span>${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</span>
+        <small>${d.toLocaleDateString("fr-FR", { month: "short" })}</small>
+      </div>`;
+
+    dayDeadlines.forEach(dl => {
+      html += `<div class="week-block deadline"><strong>⏰ Date butoir crèche</strong><br>${escapeHtml(dl.weeksLabel)}</div>`;
+    });
+
+    dayShifts.forEach(s => {
+      const isRest = s.type !== "Travail";
+      const cls = isRest ? "rest" : (s.parent === p1 ? "ben" : "noe");
+      html += `<div class="week-block ${cls}">
+        <strong>${escapeHtml(s.parent)}</strong> · ${escapeHtml(s.type)}<br>
+        ${s.start && s.end ? `${s.start} → ${s.end}` : "Journée complète"}
+        ${s.note ? `<br><small>${escapeHtml(s.note)}</small>` : ""}
+      </div>`;
+    });
+
+    daySlots.forEach(s => {
+      html += `<div class="week-block creche">
+        <strong>👶 Crèche (${slotStatusMeta(s.status).label})</strong><br>
+        ${s.arrival} → ${s.departure}<br>
+        <small>Dépôt : ${escapeHtml(s.dropoff)} · Récup : ${escapeHtml(s.pickup)}</small>
+      </div>`;
+      if (s.conflicts && s.conflicts.length) {
+        html += `<div class="week-block conflict">⚠️ ${escapeHtml(s.conflicts.join(" · "))}</div>`;
+      }
+    });
+
+    if (!dayDeadlines.length && !dayShifts.length && !daySlots.length) {
+      html += `<small class="muted" style="margin-top:8px">Aucun événement</small>`;
+    }
+    html += `</div>`;
+  }
+  $("weekGrid").innerHTML = html;
+}
+
+function renderDashboard() {
+  const monthShifts = state.shifts.filter(s => s.date.startsWith(activeCalendarMonth));
+  const monthSlots = state.slots.filter(s => s.date.startsWith(activeCalendarMonth) && s.status !== "cancelled");
+  const todoSlots = state.slots.filter(s => s.status === "todo" || s.status === "change");
+  const conflictSlots = monthSlots.filter(s => s.conflicts && s.conflicts.length > 0);
+
+  $("statShifts").textContent = monthShifts.length;
+  $("statSlots").textContent = monthSlots.length;
+  $("statTodo").textContent = todoSlots.length;
+  $("statConflicts").textContent = conflictSlots.length;
+
+  const alerts = [];
+
+  state.deadlines
+    .filter(d => d.status !== "done")
+    .sort((a, b) => a.deadlineDate.localeCompare(b.deadlineDate))
+    .slice(0, 3)
+    .forEach(dl => {
+      const diff = diffDaysFromToday(dl.deadlineDate);
+      const dateStr = new Date(dl.deadlineDate + "T12:00:00").toLocaleDateString("fr-FR");
+      if (diff < 0) {
+        alerts.push(`<div class="note bad">🚨 <strong>Échéance crèche dépassée (${dateStr})</strong> : réservation pour <strong>${escapeHtml(dl.weeksLabel)}</strong> en retard de ${Math.abs(diff)} jour(s).</div>`);
+      } else if (diff === 0) {
+        alerts.push(`<div class="note bad">⏰ <strong>Dernier jour aujourd'hui (${dateStr})</strong> pour valider la réservation <strong>${escapeHtml(dl.weeksLabel)}</strong> !</div>`);
+      } else if (diff <= 7) {
+        alerts.push(`<div class="note warning">🔔 <strong>Échéance crèche dans ${diff} jour(s) (${dateStr})</strong> : lot <strong>${escapeHtml(dl.weeksLabel)}</strong> à réserver.</div>`);
+      } else {
+        alerts.push(`<div class="note">📅 Prochaine échéance crèche le <strong>${dateStr}</strong> (dans ${diff} jours) pour <strong>${escapeHtml(dl.weeksLabel)}</strong>.</div>`);
+      }
+    });
+
+  if (!state.deadlines.length) {
+    alerts.push(`<div class="note warning">ℹ️ Aucun échéancier annuel configuré. Importez le fichier Excel de la crèche dans l'onglet <strong>Échéancier Annuel</strong>.</div>`);
+  }
+
+  if (conflictSlots.length) {
+    alerts.push(`<div class="note bad">⚠️ <strong>${conflictSlots.length} conflit(s) d'horaires crèche</strong> détecté(s) sur ${activeCalendarMonth} (dépassement ouverture/fermeture).</div>`);
+  }
+
+  $("alertsContainer").innerHTML = alerts.join("");
+}
+
+function downloadBlob(blob, filename) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function icsStamp(dateObj) {
+  return dateObj.getFullYear() +
+    String(dateObj.getMonth() + 1).padStart(2, "0") +
+    String(dateObj.getDate()).padStart(2, "0") + "T" +
+    String(dateObj.getHours()).padStart(2, "0") +
+    String(dateObj.getMinutes()).padStart(2, "0") + "00";
+}
+
+$("exportIcs").onclick = () => {
+  const active = state.slots.filter(s => s.status !== "cancelled");
+  if (!active.length) { notify("Aucun créneau de garde à exporter.", "warn"); return; }
+  const child = state.settings.childName || "Élise";
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Planning Creche//FR", "CALSCALE:GREGORIAN"];
+  active.forEach(s => {
+    const start = new Date(`${s.date}T${s.arrival}:00`);
+    const end = new Date(`${s.date}T${s.departure}:00`);
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:creche-${s.id}@planning-creche`,
+      `DTSTAMP:${icsStamp(new Date())}`,
+      `DTSTART:${icsStamp(start)}`,
+      `DTEND:${icsStamp(end)}`,
+      `SUMMARY:Crèche ${child} (${slotStatusMeta(s.status).label})`,
+      `DESCRIPTION:Dépôt : ${s.dropoff} | Récupération : ${s.pickup}`,
+      "END:VEVENT"
+    );
+  });
+  lines.push("END:VCALENDAR");
+  downloadBlob(new Blob([lines.join("
+")], { type: "text/calendar;charset=utf-8" }), "reservations-creche.ics");
+};
+
+$("exportWorkIcs").onclick = () => {
+  if (!state.shifts.length) { notify("Aucun poste à exporter.", "warn"); return; }
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Planning Creche//FR", "CALSCALE:GREGORIAN"];
+  state.shifts.forEach(s => {
+    if (s.start && s.end) {
+      const start = new Date(`${s.date}T${s.start}:00`);
+      const end = new Date(`${s.date}T${s.end}:00`);
+      if (end <= start) end.setDate(end.getDate() + 1);
+      lines.push(
+        "BEGIN:VEVENT",
+        `UID:shift-${s.id}@planning-creche`,
+        `DTSTAMP:${icsStamp(new Date())}`,
+        `DTSTART:${icsStamp(start)}`,
+        `DTEND:${icsStamp(end)}`,
+        `SUMMARY:${s.parent} - ${s.type}${s.note ? " (" + s.note + ")" : ""}`,
+        "END:VEVENT"
+      );
+    }
+  });
+  lines.push("END:VCALENDAR");
+  downloadBlob(new Blob([lines.join("
+")], { type: "text/calendar;charset=utf-8" }), "plannings-parents.ics");
+};
+
+$("exportJson").onclick = () => {
+  downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }), `planning-creche-backup-${isoDate(new Date())}.json`);
+};
+
+$("importJson").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!data || typeof data !== "object" || !Array.isArray(data.shifts)) {
+      throw new Error("Format invalide");
+    }
+    state = {
+      ...defaultState,
+      ...data,
+      settings: { ...defaultState.settings, ...(data.settings || {}) },
+      shifts: data.shifts || [],
+      slots: data.slots || [],
+      deadlines: data.deadlines || [],
+      importPresets: data.importPresets || []
+    };
+    persist();
+    loadSettingsUI();
+    notify("Sauvegarde restaurée avec succès.");
+  } catch {
+    notify("Fichier de sauvegarde JSON invalide.", "err");
+  }
+  e.target.value = "";
+};
+
+$("clearAll").onclick = () => {
+  if (confirm("Voulez-vous vraiment effacer toutes les données locales ?")) {
+    state = JSON.parse(JSON.stringify(defaultState));
+    persist();
+    loadSettingsUI();
+    notify("Toutes les données ont été réinitialisées.");
+  }
+};
+
+function renderAll() {
+  renderDashboard();
+  renderCalendar();
+  renderShifts();
+  renderSlots();
+  renderDeadlines();
+  renderImportPresets();
+}
+
+$("shiftDate").value = isoDate(today);
+loadSettingsUI();
+loadFirebaseUI();
+setCalendarView(currentCalendarView);
+renderAll();
+if (isFirebaseAuthenticated()) {
+  pullFromFirebase(true);
+}
+</script>
+</body>
+</html>
