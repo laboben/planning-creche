@@ -391,7 +391,7 @@ tr:last-child td{border-bottom:0}
       <h2>Synchronisation sécurisée par compte Firebase</h2>
       <p class="sub">Connectez-vous avec votre compte (e-mail + mot de passe) via Firebase Authentication et Firestore.</p>
 
-      <div class="fields" style="margin-top:10px">
+      <div class="fields hidden">
         <div>
           <label for="fbProjectId">ID du projet Firebase (Project ID)</label>
           <input id="fbProjectId" type="text" placeholder="Ex. mon-planning-creche">
@@ -406,7 +406,7 @@ tr:last-child td{border-bottom:0}
         </div>
       </div>
 
-      <div class="actions">
+      <div class="actions hidden">
         <button type="button" class="secondary" id="saveFbEndpoint">💾 Enregistrer la config Firebase</button>
         <button type="button" class="danger" id="disconnectFb">Réinitialiser la config</button>
       </div>
@@ -599,9 +599,9 @@ try {
   const rawCfg = JSON.parse(localStorage.getItem(FB_CONFIG_KEY) || "null");
   if (rawCfg && typeof rawCfg === "object") {
     fbConfig = {
-      projectId: String(rawCfg.projectId || FB_DEFAULTS.projectId).trim(),
-      apiKey: String(rawCfg.apiKey || FB_DEFAULTS.apiKey).trim(),
-      householdId: String(rawCfg.householdId || FB_DEFAULTS.householdId).trim()
+      projectId: FB_DEFAULTS.projectId,
+      apiKey: FB_DEFAULTS.apiKey,
+      householdId: FB_DEFAULTS.householdId
     };
   }
 } catch {}
