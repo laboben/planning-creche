@@ -2074,9 +2074,10 @@ $("exportWorkIcs").onclick = () => {
     }
   });
   lines.push("END:VCALENDAR");
-  downloadBlob(new Blob([lines.join("
-")], { type: "text/calendar;charset=utf-8" }), "plannings-parents.ics");
-};
+downloadBlob(
+  new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }),
+  "reservations-creche.ics"
+);
 
 $("exportJson").onclick = () => {
   downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }), `planning-creche-backup-${isoDate(new Date())}.json`);
