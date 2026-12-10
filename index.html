@@ -1,3 +1,8 @@
+
+
+
+Icône HTML
+index
 <!doctype html>
 <html lang="fr">
 <head>
@@ -5,7 +10,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#245c73">
 <title>Planning Crèche — Gestion Familiale</title>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 :root{
   --ink:#172b36;--muted:#637783;--line:#dce5e9;--bg:#f3f7f8;--card:#fff;
@@ -137,11 +141,11 @@ tr:last-child td{border-bottom:0}
 <main>
   <!-- Navigation principale -->
   <nav class="nav-tabs" aria-label="Navigation principale">
-    <button class="tab-btn active" id="btn-dashboard" onclick="switchTab('dashboard')">🗓️ Calendrier & Tableau de bord</button>
-    <button class="tab-btn" id="btn-plannings" onclick="switchTab('plannings')">💼 Plannings & Import</button>
-    <button class="tab-btn" id="btn-reservations" onclick="switchTab('reservations')">👶 Besoins & Réservations</button>
-    <button class="tab-btn" id="btn-deadlines" onclick="switchTab('deadlines')">⏰ Échéancier Annuel</button>
-    <button class="tab-btn" id="btn-settings" onclick="switchTab('settings')">⚙️ Paramètres & Sauvegarde</button>
+    <button type="button" class="tab-btn active" id="btn-dashboard" onclick="switchTab('dashboard')">🗓️ Calendrier & Tableau de bord</button>
+    <button type="button" class="tab-btn" id="btn-plannings" onclick="switchTab('plannings')">💼 Plannings & Import</button>
+    <button type="button" class="tab-btn" id="btn-reservations" onclick="switchTab('reservations')">👶 Besoins & Réservations</button>
+    <button type="button" class="tab-btn" id="btn-deadlines" onclick="switchTab('deadlines')">⏰ Échéancier Annuel</button>
+    <button type="button" class="tab-btn" id="btn-settings" onclick="switchTab('settings')">⚙️ Paramètres & Sauvegarde</button>
   </nav>
 
   <!-- ==================== ONGLET 1 : TABLEAU DE BORD & CALENDRIER ==================== -->
@@ -159,9 +163,9 @@ tr:last-child td{border-bottom:0}
       <div id="alertsContainer" style="display:grid;gap:8px;margin-top:12px"></div>
 
       <div class="actions">
-        <button onclick="switchTab('plannings')">+ Saisir / Importer un planning</button>
-        <button class="secondary" onclick="runAutoPlan()">⚡ Calculer les besoins du mois</button>
-        <button class="secondary" onclick="switchTab('deadlines')">⏰ Voir l'échéancier crèche</button>
+        <button type="button" onclick="switchTab('plannings')">+ Saisir / Importer un planning</button>
+        <button type="button" class="secondary" onclick="runAutoPlan()">⚡ Calculer les besoins du mois</button>
+        <button type="button" class="secondary" onclick="switchTab('deadlines')">⏰ Voir l'échéancier crèche</button>
       </div>
     </section>
 
@@ -169,16 +173,16 @@ tr:last-child td{border-bottom:0}
       <div class="section-head">
         <h2>Calendrier familial</h2>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <button class="secondary small" id="viewMonthBtn" onclick="setCalendarView('month')">Vue mensuelle</button>
-          <button class="secondary small" id="viewWeekBtn" onclick="setCalendarView('week')">Vue hebdomadaire</button>
+          <button type="button" class="secondary small" id="viewMonthBtn" onclick="setCalendarView('month')">Vue mensuelle</button>
+          <button type="button" class="secondary small" id="viewWeekBtn" onclick="setCalendarView('week')">Vue hebdomadaire</button>
           <input id="calendarMonthPicker" type="month" style="min-height:34px;width:auto" onchange="changeCalendarMonth(this.value)">
         </div>
       </div>
 
       <div class="calendar-nav" style="margin-top:10px">
-        <button class="secondary small" onclick="offsetPeriod(-1)">◀ Précédent</button>
+        <button type="button" class="secondary small" onclick="offsetPeriod(-1)">◀ Précédent</button>
         <strong id="currentPeriodLabel" style="font-size:1.02rem;text-transform:capitalize"></strong>
-        <button class="secondary small" onclick="offsetPeriod(1)">Suivant ▶</button>
+        <button type="button" class="secondary small" onclick="offsetPeriod(1)">Suivant ▶</button>
       </div>
 
       <!-- Légende codes couleurs -->
@@ -222,7 +226,7 @@ tr:last-child td{border-bottom:0}
         <div><label for="workplace">Lieu / commentaire</label><input id="workplace" placeholder="Ex. Hépatologie, M1, télétravail…"></div>
       </div>
       <p class="sub" style="margin-top:8px">Si l'heure de fin est inférieure ou égale à l'heure de début (ex. 21:00 → 06:45), le poste est automatiquement traité comme un poste de nuit se terminant le lendemain.</p>
-      <div class="actions"><button id="addShift">Ajouter le poste</button></div>
+      <div class="actions"><button type="button" id="addShift">Ajouter le poste</button></div>
     </section>
 
     <section class="card" style="margin-top:14px">
@@ -250,7 +254,7 @@ tr:last-child td{border-bottom:0}
           <strong>Correspondance des colonnes & aperçu</strong>
           <div style="display:flex;gap:6px">
             <input id="presetName" placeholder="Nom du format (ex. Planning CHU)" style="min-height:34px;width:210px">
-            <button class="secondary small" onclick="saveImportPreset()">Mémoriser ce format</button>
+            <button type="button" class="secondary small" onclick="saveImportPreset()">Mémoriser ce format</button>
           </div>
         </div>
         <div class="fields-4" style="margin-top:10px">
@@ -264,8 +268,8 @@ tr:last-child td{border-bottom:0}
         <div id="importStats" class="note" style="margin-top:10px"></div>
         <div class="table-wrap" id="importPreviewTable"></div>
         <div class="actions">
-          <button onclick="confirmPlanningImport()">Valider l'import (sans doublons)</button>
-          <button class="secondary" onclick="cancelPlanningImport()">Annuler</button>
+          <button type="button" onclick="confirmPlanningImport()">Valider l'import (sans doublons)</button>
+          <button type="button" class="secondary" onclick="cancelPlanningImport()">Annuler</button>
         </div>
       </div>
     </section>
@@ -293,10 +297,10 @@ tr:last-child td{border-bottom:0}
       <h2>Calcul automatique & gestion des réservations</h2>
       <p class="sub">Distingue le besoin théorique calculé, la réservation souhaitée et la confirmation de la crèche.</p>
       <div class="actions">
-        <button id="autoPlan">⚡ Calculer les besoins du mois affiché</button>
-        <button class="secondary" id="clearDrafts">Supprimer les propositions non réservées</button>
-        <button class="secondary" id="exportIcs">📅 Exporter les gardes (.ics)</button>
-        <button class="secondary" id="exportWorkIcs">💼 Exporter les postes (.ics)</button>
+        <button type="button" id="autoPlan">⚡ Calculer les besoins du mois affiché</button>
+        <button type="button" class="secondary" id="clearDrafts">Supprimer les propositions non réservées</button>
+        <button type="button" class="secondary" id="exportIcs">📅 Exporter les gardes (.ics)</button>
+        <button type="button" class="secondary" id="exportWorkIcs">💼 Exporter les postes (.ics)</button>
       </div>
       <div id="autoSummary" class="note hidden" style="margin-top:10px"></div>
     </section>
@@ -330,7 +334,7 @@ tr:last-child td{border-bottom:0}
           <input id="deadlineFile" type="file" accept=".xlsx,.xls,.csv,text/csv">
         </div>
         <div style="display:flex;align-items:flex-end">
-          <button class="secondary" style="width:100%" onclick="addManualDeadlinePrompt()">+ Ajouter une échéance manuelle</button>
+          <button type="button" class="secondary" style="width:100%" onclick="addManualDeadlinePrompt()">+ Ajouter une échéance manuelle</button>
         </div>
       </div>
 
@@ -351,8 +355,8 @@ tr:last-child td{border-bottom:0}
           </div>
         </div>
         <div class="actions">
-          <button onclick="saveManualDeadline()">Enregistrer l'échéance</button>
-          <button class="secondary" onclick="$('manualDeadlineForm').classList.add('hidden')">Fermer</button>
+          <button type="button" onclick="saveManualDeadline()">Enregistrer l'échéance</button>
+          <button type="button" class="secondary" onclick="$('manualDeadlineForm').classList.add('hidden')">Fermer</button>
         </div>
       </div>
 
@@ -387,7 +391,7 @@ tr:last-child td{border-bottom:0}
       </div>
 
       <div class="actions" style="margin-top:16px">
-        <button id="saveSettings">Enregistrer les paramètres</button>
+        <button type="button" id="saveSettings">Enregistrer les paramètres</button>
       </div>
     </section>
 
@@ -395,10 +399,10 @@ tr:last-child td{border-bottom:0}
       <h2>Sauvegarde & restauration complète (JSON)</h2>
       <p class="sub">Exportez l'intégralité de vos plannings, réservations, échéanciers et formats mémorisés.</p>
       <div class="actions">
-        <button class="secondary" id="exportJson">💾 Exporter une sauvegarde JSON</button>
+        <button type="button" class="secondary" id="exportJson">💾 Exporter une sauvegarde JSON</button>
         <label class="button secondary" for="importJson">📂 Importer une sauvegarde JSON</label>
         <input class="hidden" id="importJson" type="file" accept="application/json">
-        <button class="danger" id="clearAll">🗑️ Réinitialiser toutes les données</button>
+        <button type="button" class="danger" id="clearAll">🗑️ Réinitialiser toutes les données</button>
       </div>
     </section>
   </div>
@@ -410,6 +414,33 @@ const today = new Date();
 const isoDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const uuid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ==================== CHARGEMENT DYNAMIQUE DE SHEETJS (EXCEL/CSV) ==================== */
+let xlsxLoaderPromise = null;
+function ensureXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (xlsxLoaderPromise) return xlsxLoaderPromise;
+  xlsxLoaderPromise = new Promise((resolve, reject) => {
+    const urls = [
+      "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
+    ];
+    let idx = 0;
+    function tryLoad() {
+      if (idx >= urls.length) {
+        reject(new Error("Impossible de charger la bibliothèque Excel."));
+        return;
+      }
+      const s = document.createElement("script");
+      s.src = urls[idx++];
+      s.onload = () => window.XLSX ? resolve(window.XLSX) : tryLoad();
+      s.onerror = () => tryLoad();
+      document.head.appendChild(s);
+    }
+    tryLoad();
+  });
+  return xlsxLoaderPromise;
+}
 
 /* ==================== ÉTAT GLOBAL & MIGRATION ==================== */
 const defaultState = {
@@ -434,8 +465,8 @@ const defaultState = {
   },
   shifts: [],
   slots: [],
-  deadlines: [], // {id, year, deadlineDate, weeks: [1,2], weeksLabel: "S1 et S2", status: "prep"|"todo"|"done"}
-  importPresets: [] // {id, name, mapping: {date, start, end, type, parent, note}}
+  deadlines: [],
+  importPresets: []
 };
 
 let state;
@@ -454,7 +485,6 @@ try {
   state = JSON.parse(JSON.stringify(defaultState));
 }
 
-// Migration ancienne deadline unique vers échéancier si présente
 if (state.settings.deadline && !state.deadlines.some(d => d.deadlineDate === state.settings.deadline)) {
   state.deadlines.push({
     id: uuid(),
@@ -479,6 +509,7 @@ function persist() {
 let toastTimer;
 function notify(text, type = "info") {
   const el = $("toast");
+  if (!el) return;
   el.textContent = text;
   el.className = type === "warn" ? "warn" : type === "err" ? "err" : "";
   clearTimeout(toastTimer);
@@ -502,8 +533,8 @@ function getMondayOfWeek(dateObj) {
 }
 
 function minutesOf(t) {
-  if (!t || !t.includes(":")) return null;
-  const [h, m] = t.split(":").map(Number);
+  if (!t || !String(t).includes(":")) return null;
+  const [h, m] = String(t).split(":").map(Number);
   return isNaN(h) || isNaN(m) ? null : h * 60 + m;
 }
 
@@ -528,9 +559,11 @@ function diffDaysFromToday(targetIso) {
 function switchTab(tabId) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-  $(`tab-${tabId}`).classList.remove('hidden');
-  $(`btn-${tabId}`).classList.add('active');
-  if (tabId === 'dashboard') renderCalendar();
+  const target = $(`tab-${tabId}`);
+  const btn = $(`btn-${tabId}`);
+  if (target) target.classList.remove('hidden');
+  if (btn) btn.classList.add('active');
+  renderAll();
 }
 
 function setCalendarView(view) {
@@ -581,7 +614,7 @@ function syncParentSelects() {
 
   const fCur = $("shiftFilter").value;
   $("shiftFilter").innerHTML = `<option value="all">Tous les parents</option><option value="${escapeHtml(p1)}">${escapeHtml(p1)}</option><option value="${escapeHtml(p2)}">${escapeHtml(p2)}</option>`;
-  if ([ "all", p1, p2 ].includes(fCur)) $("shiftFilter").value = fCur;
+  if (["all", p1, p2].includes(fCur)) $("shiftFilter").value = fCur;
 }
 
 function loadSettingsUI() {
@@ -602,7 +635,6 @@ $("saveSettings").onclick = () => {
   state.settings.parent1Name = newP1;
   state.settings.parent2Name = newP2;
 
-  // Renommer dans les postes et créneaux existants si modifié
   if (oldP1 !== newP1 || oldP2 !== newP2) {
     state.shifts.forEach(s => {
       if (s.parent === oldP1) s.parent = newP1;
@@ -640,6 +672,7 @@ $("addShift").onclick = () => {
     end,
     note: $("workplace").value.trim()
   });
+  activeCalendarMonth = date.slice(0, 7);
   persist();
   notify("Poste enregistré.");
 };
@@ -665,9 +698,9 @@ function renderShifts() {
         <h3>${escapeHtml(s.parent)} · ${new Date(s.date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</h3>
         <p><strong>${escapeHtml(s.type)}</strong>${s.start && s.end ? ` · ${escapeHtml(s.start)} → ${escapeHtml(s.end)}${isNight ? " (lendemain)" : ""}` : ""}${s.note ? ` · ${escapeHtml(s.note)}` : ""}</p>
       </div>
-      <button class="danger small" onclick="deleteShift('${s.id}')">Supprimer</button>
+      <button type="button" class="danger small" onclick="deleteShift('${s.id}')">Supprimer</button>
     </article>`;
-  }).join("") : '<p class="muted">Aucun poste sur cette sélection.</p>';
+  }).join("") : `<p class="muted">Aucun poste sur ${mFilter === "current" ? activeCalendarMonth : "cette sélection"}.</p>`;
 }
 
 /* ==================== IMPORT EXCEL / CSV PLANNINGS ==================== */
@@ -680,14 +713,30 @@ function renderImportPresets() {
     state.importPresets.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
 }
 
+function parseCsvFallback(text) {
+  const sep = text.includes(";") ? ";" : ",";
+  return text.split(/
+?
+/).filter(l => l.trim() !== "").map(line =>
+    line.split(sep).map(cell => cell.replace(/^"|"$/g, "").trim())
+  );
+}
+
 $("planningFile").onchange = async e => {
   const file = e.target.files[0];
   if (!file) return;
   try {
-    const buf = await file.arrayBuffer();
-    const wb = XLSX.read(buf, { type: "array", cellDates: true });
-    const ws = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+    let rows = [];
+    if (file.name.toLowerCase().endsWith(".csv")) {
+      const txt = await file.text();
+      rows = parseCsvFallback(txt);
+    } else {
+      const XLSXLib = await ensureXLSX();
+      const buf = await file.arrayBuffer();
+      const wb = XLSXLib.read(buf, { type: "array", cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSXLib.utils.sheet_to_json(ws, { header: 1, defval: "" });
+    }
     if (rows.length < 2) {
       notify("Le fichier est vide ou ne contient pas d'en-têtes.", "err");
       return;
@@ -700,7 +749,7 @@ $("planningFile").onchange = async e => {
     $("importMappingBox").classList.remove("hidden");
     refreshImportPreview();
   } catch (err) {
-    notify("Erreur lors de la lecture du fichier Excel/CSV.", "err");
+    notify("Erreur lors de la lecture du fichier : " + err.message, "err");
   }
 };
 
@@ -874,6 +923,7 @@ function confirmPlanningImport() {
       note: r.note
     });
   });
+  activeCalendarMonth = parsed[0].date.slice(0, 7);
   cancelPlanningImport();
   persist();
   notify(`${parsed.length} poste(s) importé(s) avec succès.`);
@@ -944,7 +994,6 @@ function computeNeedForDate(date) {
   const w1 = workForDay(p1, date);
   const w2 = workForDay(p2, date);
 
-  // Aucun parent ne travaille
   if (!w1 && !w2) return null;
 
   let dropParent, pickupParent, rawArrival, rawDeparture;
@@ -952,10 +1001,8 @@ function computeNeedForDate(date) {
 
   if (w1 && w2) {
     const candidates = [{ name: p1, work: w1 }, { name: p2, work: w2 }];
-    // Parent qui dépose au plus tard (en tenant compte d'une éventuelle récupération post-nuit)
     const dropCandidates = candidates.map(x => {
       const rec = recoveryEnd(x.name, date, x.work);
-      // Si en récupération le matin, il dort et ne dépose pas avant la fin de sa récup
       const earliestDrop = rec > 0 ? rec + homeToNursery : 0;
       const latestDrop = x.work.start - commuteSetting(x.name, "toWork");
       return { ...x, latestDrop, earliestDrop };
@@ -964,7 +1011,6 @@ function computeNeedForDate(date) {
     dropParent = dropCandidates[0];
     rawArrival = dropParent.latestDrop;
 
-    // Parent qui récupère au plus tôt
     const pickupCandidates = candidates.map(x => {
       const endWithWork = x.work.end + buffer + commuteSetting(x.name, "toNursery");
       const endWithRec = recoveryEnd(x.name, date, x.work) + homeToNursery;
@@ -974,20 +1020,17 @@ function computeNeedForDate(date) {
     pickupParent = pickupCandidates[0];
     rawDeparture = pickupParent.earliestPickup;
   } else {
-    // Un seul parent travaille : le 2e est disponible (repos/congé), sauf s'il sort d'une nuit !
     const working = w1 ? { name: p1, work: w1 } : { name: p2, work: w2 };
     const offName = w1 ? p2 : p1;
-    const offNightWork = workForDay(offName, date); // vérifiera nightEnded de la veille
+    const offNightWork = workForDay(offName, date);
     const offRecEnd = recoveryEnd(offName, date, offNightWork);
 
     if (offRecEnd > 0) {
-      // Le parent "off" récupère d'une nuit : garde nécessaire pendant son repos
       dropParent = { name: working.name };
       pickupParent = { name: offName };
       rawArrival = Math.max(open, working.work.start - commuteSetting(working.name, "toWork"));
       rawDeparture = Math.min(offRecEnd + homeToNursery, working.work.end + buffer + commuteSetting(working.name, "toNursery"));
     } else {
-      // L'autre parent est pleinement disponible à la maison -> pas de besoin de crèche obligatoire
       return null;
     }
   }
@@ -1004,7 +1047,6 @@ function computeNeedForDate(date) {
     departure = arrival + minDur;
   }
   if (departure <= arrival) {
-    conflicts.push("Créneau incompatible avec les horaires de la crèche");
     return null;
   }
 
@@ -1032,7 +1074,7 @@ function runAutoPlan() {
   for (let d = 1; d <= daysInMonth; d++) {
     const dateObj = new Date(y, m - 1, d);
     const dow = dateObj.getDay();
-    if (dow === 0 || dow === 6) continue; // Crèche fermée le week-end
+    if (dow === 0 || dow === 6) continue;
     const date = isoDate(dateObj);
 
     if (state.slots.some(s => s.date === date)) {
@@ -1048,9 +1090,11 @@ function runAutoPlan() {
 
   persist();
   const box = $("autoSummary");
-  box.classList.remove("hidden");
-  box.textContent = `${created} proposition(s) de garde générée(s) sur ${activeCalendarMonth}${skipped ? ` (${skipped} jour(s) déjà existant(s) conservé(s))` : ""}.`;
-  notify(`${created} besoin(s) de garde calculé(s).`);
+  if (box) {
+    box.classList.remove("hidden");
+    box.textContent = `${created} proposition(s) de garde générée(s) sur ${activeCalendarMonth}${skipped ? ` (${skipped} jour(s) déjà existant(s) conservé(s))` : ""}.`;
+  }
+  notify(`${created} besoin(s) de garde calculé(s) sur ${activeCalendarMonth}.`);
 }
 
 $("autoPlan").onclick = runAutoPlan;
@@ -1132,9 +1176,9 @@ function renderSlots() {
       <div style="text-align:right">
         <span class="pill ${meta.cls}">${meta.label}</span>
         <div class="actions" style="justify-content:flex-end;margin-top:6px">
-          <button class="secondary small" onclick="cycleSlotStatus('${s.id}')">Statut</button>
-          <button class="secondary small" onclick="editSlotTimes('${s.id}')">Horaires</button>
-          <button class="danger small" onclick="deleteSlot('${s.id}')">X</button>
+          <button type="button" class="secondary small" onclick="cycleSlotStatus('${s.id}')">Statut</button>
+          <button type="button" class="secondary small" onclick="editSlotTimes('${s.id}')">Horaires</button>
+          <button type="button" class="danger small" onclick="deleteSlot('${s.id}')">X</button>
         </div>
       </div>
     </article>`;
@@ -1174,10 +1218,16 @@ $("deadlineFile").onchange = async e => {
   const file = e.target.files[0];
   if (!file) return;
   try {
-    const buf = await file.arrayBuffer();
-    const wb = XLSX.read(buf, { type: "array", cellDates: true });
-    const ws = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+    let rows = [];
+    if (file.name.toLowerCase().endsWith(".csv")) {
+      rows = parseCsvFallback(await file.text());
+    } else {
+      const XLSXLib = await ensureXLSX();
+      const buf = await file.arrayBuffer();
+      const wb = XLSXLib.read(buf, { type: "array", cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSXLib.utils.sheet_to_json(ws, { header: 1, defval: "" });
+    }
 
     let added = 0;
     for (let i = 0; i < rows.length; i++) {
@@ -1192,7 +1242,7 @@ $("deadlineFile").onchange = async e => {
           if (d) { foundDate = d; continue; }
         }
         const txt = String(cell || "").trim();
-        if (txt && /s\d+|\d{1,2}/i.test(txt) && !/202\d/.test(txt)) {
+        if (txt && /s\d+| \d{1,2} /i.test(txt) && !/202\d/.test(txt)) {
           const nums = (txt.match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= 53);
           if (nums.length) {
             foundWeeks = nums;
@@ -1224,8 +1274,8 @@ $("deadlineFile").onchange = async e => {
     e.target.value = "";
     persist();
     notify(added ? `${added} échéance(s) importée(s) depuis l'échéancier crèche.` : "Aucune nouvelle échéance reconnue dans ce fichier.", added ? "info" : "warn");
-  } catch {
-    notify("Impossible de lire le fichier d'échéancier.", "err");
+  } catch (err) {
+    notify("Impossible de lire le fichier d'échéancier : " + err.message, "err");
   }
 };
 
@@ -1246,9 +1296,9 @@ function deleteDeadline(id) {
 function renderDeadlines() {
   const years = [...new Set([new Date().getFullYear(), new Date().getFullYear() + 1, ...state.deadlines.map(d => d.year)])].sort();
   const sel = $("deadlineYearFilter");
-  const curYear = Number(sel.value) || years[0];
+  const curYear = sel.value || "all";
   sel.innerHTML = `<option value="all">Toutes les années</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
-  if ([ "all", ...years.map(String) ].includes(String(curYear))) sel.value = String(curYear);
+  if (["all", ...years.map(String)].includes(String(curYear))) sel.value = String(curYear);
 
   const filterVal = sel.value;
   const items = state.deadlines
@@ -1278,12 +1328,12 @@ function renderDeadlines() {
       <div style="text-align:right">
         <span class="pill ${badgeCls}">${badgeText}</span>
         <div class="actions" style="justify-content:flex-end;margin-top:6px">
-          <button class="secondary small" onclick="cycleDeadlineStatus('${dl.id}')">Changer statut</button>
-          <button class="danger small" onclick="deleteDeadline('${dl.id}')">X</button>
+          <button type="button" class="secondary small" onclick="cycleDeadlineStatus('${dl.id}')">Changer statut</button>
+          <button type="button" class="danger small" onclick="deleteDeadline('${dl.id}')">X</button>
         </div>
       </div>
     </article>`;
-  }).join("") : '<p class="muted">Aucune échéance enregistrée pour cette année.</p>';
+  }).join("") : '<p class="muted">Aucune échéance enregistrée.</p>';
 }
 
 /* ==================== CALENDRIER MENSUEL & HEBDOMADAIRE ==================== */
@@ -1420,7 +1470,6 @@ function renderDashboard() {
 
   const alerts = [];
 
-  // Alertes sur l'échéancier annuel (J-7, J-3, J, retard)
   state.deadlines
     .filter(d => d.status !== "done")
     .sort((a, b) => a.deadlineDate.localeCompare(b.deadlineDate))
@@ -1571,3 +1620,4 @@ renderAll();
 </script>
 </body>
 </html>
+Analyse…
