@@ -1764,10 +1764,18 @@ function exportDeadlinesIcs() {
     notify("Aucune échéance à exporter.", "warn");
     return;
   }
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Planning Creche//FR", "CALSCALE:GREGORIAN"];
+
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Planning Creche//FR",
+    "CALSCALE:GREGORIAN"
+  ];
+
   state.deadlines.forEach(dl => {
     const ymd = dl.deadlineDate.replace(/-/g, "");
     const nextYmd = addDaysIso(dl.deadlineDate, 1).replace(/-/g, "");
+
     lines.push(
       "BEGIN:VEVENT",
       `UID:deadline-${dl.id}@planning-creche`,
@@ -1779,9 +1787,13 @@ function exportDeadlinesIcs() {
       "END:VEVENT"
     );
   });
+
   lines.push("END:VCALENDAR");
-  downloadBlob(new Blob([lines.join("
-")], { type: "text/calendar;charset=utf-8" }), "echeances-creche.ics");
+
+  downloadBlob(
+    new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }),
+    "echeances-creche.ics"
+  );
 }
 
 function renderDeadlines() {
