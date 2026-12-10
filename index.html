@@ -2050,8 +2050,9 @@ $("exportIcs").onclick = () => {
     );
   });
   lines.push("END:VCALENDAR");
-  downloadBlob(new Blob([lines.join("
-")], { type: "text/calendar;charset=utf-8" }), "reservations-creche.ics");
+  downloadBlob(
+    new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }),
+    "reservations-creche.ics"
 };
 
 $("exportWorkIcs").onclick = () => {
