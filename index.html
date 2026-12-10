@@ -1135,12 +1135,12 @@ function parseCsvFallback(text) {
   const sep = text.includes(";") ? ";" : ",";
   return text
     .split(/\r?\n/)
-    .filter(l => l.trim() !== "")
-    .map(line =>
+    .filter((l) => l.trim() !== "")
+    .map((line) =>
       line
         .split(sep)
-        .map(cell => cell.replace(/^"|"$/g, "").trim())
-  );
+        .map((cell) => cell.trim().replace(/^"|"$/g, "").trim())
+    );
 }
 
 $("planningFile").onchange = async e => {
