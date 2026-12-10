@@ -1,1619 +1,496 @@
-
-
-
-Icône HTML
-index-v2
 <!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#245c73">
-<title>Planning Crèche — Gestion Familiale</title>
+<title>Planning Crèche — Calendrier & Paramètres</title>
 <style>
-:root{
-  --ink:#172b36;--muted:#637783;--line:#dce5e9;--bg:#f3f7f8;--card:#fff;
-  --brand:#245c73;--brand2:#dceff4;--warn:#fff1d6;--ok:#e1f5e9;--bad:#fde7e7;
-  --ben:#e8f4fc;--ben-ink:#19527a;--noe:#f3e8fc;--noe-ink:#5b197a;
-  --creche:#e1f5e9;--creche-ink:#1b5e39;--deadline:#fff1d6;--deadline-ink:#8a5300;
-  --rest:#edf1f3;--rest-ink:#4a5c66;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:var(--brand);color:#fff;padding:18px}
-header .wrap,main{max-width:1160px;margin:auto}
-h1{font-size:1.45rem;margin:0 0 4px}
-header p{margin:0;color:#dceaf0;font-size:.92rem}
+:root{--ink:#172b36;--muted:#637783;--line:#dce5e9;--bg:#f3f7f8;--card:#fff;--brand:#245c73;--brand2:#dceff4;--warn:#fff1d6;--ok:#e1f5e9;--bad:#fde7e7;--ben:#e8f4fc;--noe:#fce8f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--brand);color:#fff;padding:20px 18px}header .wrap,main{max-width:1100px;margin:auto}
+h1{font-size:1.5rem;margin:0 0 4px}header p{margin:0;color:#dceaf0}
 main{padding:16px;display:grid;gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 8px #153b4b08}
-h2{font-size:1.08rem;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.sub{color:var(--muted);font-size:.88rem;margin-top:-4px;margin-bottom:10px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.fields-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-label{display:block;font-size:.84rem;color:#405762;font-weight:650;margin-bottom:4px}
-input,select,textarea{font:inherit;width:100%;min-height:40px;border:1px solid #cbd8de;border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink)}
-button,.button{border:0;border-radius:10px;background:var(--brand);color:#fff;padding:9px 14px;font:inherit;font-size:.9rem;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-button.secondary,.button.secondary{background:var(--brand2);color:var(--brand)}
-button.danger{background:#f8e4e4;color:#8e2424}
-button.small{padding:5px 9px;font-size:.8rem;border-radius:7px}
+h2{font-size:1.08rem;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between}.sub{color:var(--muted);font-size:.9rem;margin-top:-5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{display:block;font-size:.86rem;color:#405762;font-weight:650;margin-bottom:5px}input,select,textarea{font:inherit;width:100%;min-height:42px;border:1px solid #cbd8de;border-radius:9px;padding:9px 10px;background:white;color:var(--ink)}
+button,.button{border:0;border-radius:10px;background:var(--brand);color:white;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button.secondary,.button.secondary{background:var(--brand2);color:var(--brand)}button.danger{background:#f8e4e4;color:#8e2424}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.note{padding:11px 12px;border-radius:10px;background:#edf5f7;color:#31515f;font-size:.9rem}
-.warning{background:var(--warn);color:#72501a}
-.good{background:var(--ok);color:#245a3b}
-.bad{background:var(--bad);color:#8e2424}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fafcfd}
-.stat strong{display:block;font-size:1.35rem}
-.stat span{font-size:.8rem;color:var(--muted)}
-.list{display:grid;gap:8px}
-.entry{border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:#fff}
-.entry h3{font-size:.96rem;margin:0 0 3px}
-.entry p{margin:2px 0;color:var(--muted);font-size:.86rem}
-.pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:.75rem;font-weight:700;background:#edf1f3}
-.pill.reserved{background:var(--ok);color:#245a3b}
-.pill.todo{background:var(--warn);color:#72501a}
-.pill.issue,.pill.overdue{background:var(--bad);color:#922e2e}
-.pill.prep{background:#e8f4fc;color:#19527a}
-small,.muted{color:var(--muted)}
-.hidden{display:none!important}
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.note{padding:11px 12px;border-radius:10px;background:#edf5f7;color:#31515f;font-size:.91rem}.warning{background:var(--warn);color:#72501a}.good{background:var(--ok);color:#245a3b}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{padding:12px;border:1px solid var(--line);border-radius:12px}.stat strong{display:block;font-size:1.35rem}.stat span{font-size:.82rem;color:var(--muted)}
+.list{display:grid;gap:9px}.entry{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.entry h3{font-size:1rem;margin:0 0 3px}.entry p{margin:2px 0;color:var(--muted);font-size:.9rem}
+.pill{display:inline-block;border-radius:999px;padding:4px 8px;font-size:.77rem;font-weight:700;background:#edf1f3}.pill.reserved{background:var(--ok);color:#245a3b}.pill.todo{background:var(--warn);color:#72501a}.pill.issue{background:var(--bad);color:#922e2e}
+small,.muted{color:var(--muted)}.hidden{display:none!important}.section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 
-/* Toast notification globale */
-#toast{position:fixed;bottom:18px;right:18px;max-width:380px;background:#172b36;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);font-size:.9rem;font-weight:600;z-index:9999;transition:opacity .25s,transform .25s}
-#toast.hidden{opacity:0;pointer-events:none;transform:translateY(10px);display:block!important}
-#toast.warn{background:#8a5300}
-#toast.err{background:#8e2424}
+/* Style de la vue calendrier mensuel */
+.calendar-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-header-day{text-align:center;font-weight:700;font-size:0.8rem;color:var(--muted);padding:4px 0}
+.cal-day{background:#fafbfc;border:1px solid var(--line);border-radius:10px;min-height:95px;padding:6px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.cal-day.today{border-color:var(--brand);background:#fff}
+.cal-day.other-month{opacity:0.35;background:#f0f4f6}
+.cal-date-num{font-weight:700;font-size:0.82rem;margin-bottom:2px}
+.cal-badge{font-size:0.7rem;padding:2px 5px;border-radius:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-badge.ben{background:var(--ben);color:#19527a}
+.cal-badge.noe{background:var(--noe);color:#7a1952}
+.cal-badge.creche{background:var(--ok);color:#1b5e39}
 
-/* Navigation par onglets */
-.nav-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px}
-.tab-btn{background:var(--brand2);color:var(--brand);border:0;padding:8px 13px;border-radius:9px;font-weight:650;cursor:pointer;font-size:.88rem}
+/* Navigation par onglets simples */
+.nav-tabs{display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tab-btn{background:var(--brand2);color:var(--brand);border:0;padding:8px 14px;border-radius:8px;font-weight:650;cursor:pointer}
 .tab-btn.active{background:var(--brand);color:#fff}
 
-/* Calendrier mensuel avec colonne semaine ISO */
-.calendar-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap}
-.calendar-grid{display:grid;grid-template-columns:46px repeat(7,minmax(0,1fr));gap:5px}
-.cal-header-day{text-align:center;font-weight:700;font-size:.78rem;color:var(--muted);padding:4px 0}
-.cal-week-num{display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--brand);background:#eaf2f5;border-radius:8px;padding:4px 2px;text-align:center}
-.cal-day{background:#fafbfc;border:1px solid var(--line);border-radius:10px;min-height:98px;padding:5px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
-.cal-day.today{border:2px solid var(--brand);background:#fff}
-.cal-day.other-month{opacity:.38;background:#f0f4f6}
-.cal-day.has-deadline{border-color:#e59a24;background:#fffdf8}
-.cal-day.has-conflict{border-color:#d9534f;background:#fff8f8}
-.cal-date-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
-.cal-date-num{font-weight:700;font-size:.8rem}
-.cal-badge{font-size:.69rem;padding:2px 5px;border-radius:5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cal-badge.ben{background:var(--ben);color:var(--ben-ink)}
-.cal-badge.noe{background:var(--noe);color:var(--noe-ink)}
-.cal-badge.rest{background:var(--rest);color:var(--rest-ink)}
-.cal-badge.creche{background:var(--creche);color:var(--creche-ink)}
-.cal-badge.deadline{background:var(--deadline);color:var(--deadline-ink)}
-.cal-badge.conflict{background:var(--bad);color:#922e2e}
-
-/* Vue hebdomadaire */
-.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-.week-col{border:1px solid var(--line);border-radius:12px;padding:8px;background:#fafbfc;display:flex;flex-direction:column;gap:6px;min-height:220px}
-.week-col.today{border:2px solid var(--brand);background:#fff}
-.week-col-head{font-weight:700;font-size:.84rem;border-bottom:1px solid var(--line);padding-bottom:5px;display:flex;justify-content:space-between}
-.week-block{padding:6px 7px;border-radius:7px;font-size:.76rem;line-height:1.3}
-.week-block.ben{background:var(--ben);color:var(--ben-ink)}
-.week-block.noe{background:var(--noe);color:var(--noe-ink)}
-.week-block.rest{background:var(--rest);color:var(--rest-ink)}
-.week-block.creche{background:var(--creche);color:var(--creche-ink)}
-.week-block.deadline{background:var(--deadline);color:var(--deadline-ink)}
-.week-block.conflict{background:var(--bad);color:#922e2e}
-
-/* Tableaux */
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:10px}
-table{width:100%;border-collapse:collapse;font-size:.85rem}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
-th{background:#f1f6f8;font-weight:700;color:#344c57}
-tr:last-child td{border-bottom:0}
-
-@media(max-width:900px){
-  .week-grid{grid-template-columns:1fr}
-  .calendar-grid{grid-template-columns:36px repeat(7,minmax(0,1fr));gap:3px}
-  .cal-day{min-height:76px;padding:3px}
-  .cal-badge{font-size:.63rem;padding:1px 3px}
-}
-@media(max-width:720px){
-  .grid,.fields,.fields-4{grid-template-columns:1fr 1fr}
-  .stats{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:460px){
-  .grid,.fields,.fields-4,.stats{grid-template-columns:1fr}
-  main{padding:10px}
-  .card{padding:12px}
-}
+@media(max-width:800px){.grid,.fields{grid-template-columns:1fr 1fr}.calendar-grid{grid-template-columns:repeat(1,1fr)}}
+@media(max-width:420px){.grid,.fields{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}main{padding:10px}.card{padding:13px}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <h1>Planning Crèche Partagé</h1>
-    <p id="headerSubtitle">Suivi familial · Plannings, besoins de garde & échéancier crèche</p>
+    <p>Vue Calendrier & Gestion Familiale</p>
   </div>
 </header>
 
-<div id="toast" class="hidden" role="status"></div>
-
 <main>
-  <!-- Navigation principale -->
-  <nav class="nav-tabs" aria-label="Navigation principale">
-    <button type="button" class="tab-btn active" id="btn-dashboard" onclick="switchTab('dashboard')">🗓️ Calendrier & Tableau de bord</button>
-    <button type="button" class="tab-btn" id="btn-plannings" onclick="switchTab('plannings')">💼 Plannings & Import</button>
-    <button type="button" class="tab-btn" id="btn-reservations" onclick="switchTab('reservations')">👶 Besoins & Réservations</button>
-    <button type="button" class="tab-btn" id="btn-deadlines" onclick="switchTab('deadlines')">⏰ Échéancier Annuel</button>
-    <button type="button" class="tab-btn" id="btn-settings" onclick="switchTab('settings')">⚙️ Paramètres & Sauvegarde</button>
-  </nav>
+  <!-- Navigation par onglets -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" id="btn-dashboard" onclick="switchTab('dashboard')">🗓️ Calendrier & MVP</button>
+    <button class="tab-btn" id="btn-settings" onclick="switchTab('settings')">⚙️ Paramètres & Règles</button>
+  </div>
 
-  <!-- ==================== ONGLET 1 : TABLEAU DE BORD & CALENDRIER ==================== -->
+  <!-- ONGLÉ 1 : DASHBOARD & CALENDRIER -->
   <div id="tab-dashboard" class="tab-content">
     <section class="card">
-      <h2>Tableau de bord familial</h2>
-      <p class="sub">Synthèse immédiate des gardes, échéances et anomalies détectées.</p>
+      <h2>Vue d'ensemble</h2>
+      <p class="sub">État global du mois en cours et alertes de réservation.</p>
       <div class="stats">
-        <div class="stat"><strong id="statShifts">0</strong><span>Postes sur le mois</span></div>
-        <div class="stat"><strong id="statSlots">0</strong><span>Jours de crèche prévus</span></div>
-        <div class="stat"><strong id="statTodo">0</strong><span>Réservations à traiter</span></div>
-        <div class="stat"><strong id="statConflicts">0</strong><span>Conflits / alertes</span></div>
+        <div class="stat"><strong id="statShifts">0</strong><span>Postes saisis</span></div>
+        <div class="stat"><strong id="statSlots">0</strong><span>Créneaux de crèche</span></div>
+        <div class="stat"><strong id="statTodo">0</strong><span>À réserver</span></div>
       </div>
-
-      <div id="alertsContainer" style="display:grid;gap:8px;margin-top:12px"></div>
-
-      <div class="actions">
-        <button type="button" onclick="switchTab('plannings')">+ Saisir / Importer un planning</button>
-        <button type="button" class="secondary" onclick="runAutoPlan()">⚡ Calculer les besoins du mois</button>
-        <button type="button" class="secondary" onclick="switchTab('deadlines')">⏰ Voir l'échéancier crèche</button>
-      </div>
+      <div id="deadlineNotice" class="note warning" style="margin-top:12px">Deadline non configurée.</div>
     </section>
 
-    <section class="card" style="margin-top:14px">
-      <div class="section-head">
-        <h2>Calendrier familial</h2>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <button type="button" class="secondary small" id="viewMonthBtn" onclick="setCalendarView('month')">Vue mensuelle</button>
-          <button type="button" class="secondary small" id="viewWeekBtn" onclick="setCalendarView('week')">Vue hebdomadaire</button>
-          <input id="calendarMonthPicker" type="month" style="min-height:34px;width:auto" onchange="changeCalendarMonth(this.value)">
-        </div>
-      </div>
-
-      <div class="calendar-nav" style="margin-top:10px">
-        <button type="button" class="secondary small" onclick="offsetPeriod(-1)">◀ Précédent</button>
-        <strong id="currentPeriodLabel" style="font-size:1.02rem;text-transform:capitalize"></strong>
-        <button type="button" class="secondary small" onclick="offsetPeriod(1)">Suivant ▶</button>
-      </div>
-
-      <!-- Légende codes couleurs -->
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:.75rem">
-        <span class="cal-badge ben" id="legendP1">Benjamin</span>
-        <span class="cal-badge noe" id="legendP2">Noémie</span>
-        <span class="cal-badge creche">Garde crèche</span>
-        <span class="cal-badge deadline">Échéance réservation</span>
-        <span class="cal-badge conflict">Conflit / dépassement</span>
-        <span class="cal-badge rest">Repos / Congé</span>
-      </div>
-
-      <div id="monthViewContainer">
-        <div class="calendar-grid" id="calendarGrid"></div>
-      </div>
-      <div id="weekViewContainer" class="hidden">
-        <div class="week-grid" id="weekGrid"></div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ==================== ONGLET 2 : PLANNINGS & IMPORT EXCEL/CSV ==================== -->
-  <div id="tab-plannings" class="tab-content hidden">
+    <!-- VUE CALENDRIER MENSUEL -->
     <section class="card">
-      <h2>Saisie manuelle d'un poste</h2>
-      <div class="fields">
-        <div><label for="parent">Parent</label><select id="parent"></select></div>
-        <div><label for="shiftDate">Date de début</label><input id="shiftDate" type="date"></div>
-        <div>
-          <label for="shiftType">Type de journée</label>
-          <select id="shiftType">
-            <option>Travail</option>
-            <option>Repos</option>
-            <option>Congé</option>
-            <option>Absence</option>
-            <option>Autre</option>
-          </select>
-        </div>
-        <div><label for="shiftStart">Heure de début</label><input id="shiftStart" type="time" value="08:00"></div>
-        <div><label for="shiftEnd">Heure de fin</label><input id="shiftEnd" type="time" value="16:00"></div>
-        <div><label for="workplace">Lieu / commentaire</label><input id="workplace" placeholder="Ex. Hépatologie, M1, télétravail…"></div>
-      </div>
-      <p class="sub" style="margin-top:8px">Si l'heure de fin est inférieure ou égale à l'heure de début (ex. 21:00 → 06:45), le poste est automatiquement traité comme un poste de nuit se terminant le lendemain.</p>
-      <div class="actions"><button type="button" id="addShift">Ajouter le poste</button></div>
-    </section>
-
-    <section class="card" style="margin-top:14px">
-      <h2>Import Excel (.xlsx, .xls) ou CSV</h2>
-      <p class="sub">Importez un planning sans écraser les données existantes, avec détection automatique des colonnes et des doublons.</p>
-      <div class="fields">
-        <div>
-          <label for="importParent">Parent par défaut (si absent du fichier)</label>
-          <select id="importParent"></select>
-        </div>
-        <div>
-          <label for="importPreset">Format mémorisé</label>
-          <select id="importPreset" onchange="applyImportPreset(this.value)">
-            <option value="auto">Détection automatique</option>
-          </select>
-        </div>
-        <div>
-          <label for="planningFile">Fichier Excel ou CSV</label>
-          <input id="planningFile" type="file" accept=".xlsx,.xls,.csv,text/csv">
-        </div>
-      </div>
-
-      <div id="importMappingBox" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fafcfd">
-        <div class="section-head">
-          <strong>Correspondance des colonnes & aperçu</strong>
-          <div style="display:flex;gap:6px">
-            <input id="presetName" placeholder="Nom du format (ex. Planning CHU)" style="min-height:34px;width:210px">
-            <button type="button" class="secondary small" onclick="saveImportPreset()">Mémoriser ce format</button>
-          </div>
-        </div>
-        <div class="fields-4" style="margin-top:10px">
-          <div><label>Colonne Date *</label><select id="mapDate" onchange="refreshImportPreview()"></select></div>
-          <div><label>Colonne Début</label><select id="mapStart" onchange="refreshImportPreview()"></select></div>
-          <div><label>Colonne Fin</label><select id="mapEnd" onchange="refreshImportPreview()"></select></div>
-          <div><label>Colonne Type</label><select id="mapType" onchange="refreshImportPreview()"></select></div>
-          <div><label>Colonne Parent (optionnel)</label><select id="mapParent" onchange="refreshImportPreview()"></select></div>
-          <div><label>Colonne Lieu/Note (optionnel)</label><select id="mapNote" onchange="refreshImportPreview()"></select></div>
-        </div>
-        <div id="importStats" class="note" style="margin-top:10px"></div>
-        <div class="table-wrap" id="importPreviewTable"></div>
-        <div class="actions">
-          <button type="button" onclick="confirmPlanningImport()">Valider l'import (sans doublons)</button>
-          <button type="button" class="secondary" onclick="cancelPlanningImport()">Annuler</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="card" style="margin-top:14px">
       <div class="section-head">
-        <h2 style="margin:0">Postes enregistrés</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <select id="shiftFilter" style="width:auto" onchange="renderShifts()">
-            <option value="all">Tous les parents</option>
-          </select>
-          <select id="shiftMonthFilter" style="width:auto" onchange="renderShifts()">
-            <option value="current">Mois affiché</option>
-            <option value="all">Tous les mois</option>
-          </select>
+        <h2>Calendrier Mensuel</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="calendarMonthPicker" type="month" style="min-height:36px;width:auto" onchange="changeCalendarMonth(this.value)">
         </div>
       </div>
+      <p class="sub">Visualisez les postes de Benjamin, de Noémie et les créneaux de crèche au même endroit.</p>
+
+      <div class="calendar-nav" style="margin-top:12px">
+        <button class="secondary" onclick="offsetMonth(-1)">◀ Mois précédent</button>
+        <strong id="currentMonthLabel" style="font-size:1.05rem"></strong>
+        <button class="secondary" onclick="offsetMonth(1)">Mois suivant ▶</button>
+      </div>
+
+      <div class="calendar-grid" id="calendarGrid">
+        <!-- Généré dynamiquement en JS -->
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Ajouter un poste de travail</h2>
+      <div class="fields">
+        <div><label for="parent">Parent</label><select id="parent"><option>Benjamin</option><option>Noémie</option></select></div>
+        <div><label for="shiftDate">Date de début</label><input id="shiftDate" type="date"></div>
+        <div><label for="shiftType">Type</label><select id="shiftType"><option>Travail</option><option>Repos</option><option>Congé</option><option>Autre</option></select></div>
+        <div><label for="shiftStart">Début</label><input id="shiftStart" type="time" value="08:00"></div>
+        <div><label for="shiftEnd">Fin</label><input id="shiftEnd" type="time" value="16:00"></div>
+        <div><label for="workplace">Lieu / remarque</label><input id="workplace" placeholder="Ex. service, site…"></div>
+      </div>
+      <p class="sub">Pour un poste de nuit (ex: 20:45 → 06:45), la fin est reportée au lendemain automatiquement.</p>
+      <div class="actions"><button id="addShift">Ajouter le poste</button></div>
+      <hr>
+      <div class="section-head"><h2 style="margin:0">Postes enregistrés</h2><select id="shiftFilter" style="width:auto"><option value="all">Tous les parents</option><option>Benjamin</option><option>Noémie</option></select></div>
       <div id="shiftList" class="list" style="margin-top:10px"></div>
     </section>
-  </div>
 
-  <!-- ==================== ONGLET 3 : BESOINS & RÉSERVATIONS ==================== -->
-  <div id="tab-reservations" class="tab-content hidden">
     <section class="card">
-      <h2>Calcul automatique & gestion des réservations</h2>
-      <p class="sub">Distingue le besoin théorique calculé, la réservation souhaitée et la confirmation de la crèche.</p>
-      <div class="actions">
-        <button type="button" id="autoPlan">⚡ Calculer les besoins du mois affiché</button>
-        <button type="button" class="secondary" id="clearDrafts">Supprimer les propositions non réservées</button>
-        <button type="button" class="secondary" id="exportIcs">📅 Exporter les gardes (.ics)</button>
-        <button type="button" class="secondary" id="exportWorkIcs">💼 Exporter les postes (.ics)</button>
-      </div>
+      <h2>Calcul automatique des besoins de garde</h2>
+      <p class="sub">Prend en compte vos postes, vos temps de trajet ET la marge de transmission pour calculer les créneaux.</p>
+      <div class="actions"><button id="autoPlan">Calculer les besoins du mois</button><button class="secondary" id="clearDrafts">Supprimer les propositions non réservées</button></div>
       <div id="autoSummary" class="note hidden" style="margin-top:10px"></div>
     </section>
 
-    <section class="card" style="margin-top:14px">
-      <div class="section-head">
-        <h2 style="margin:0">Créneaux de garde</h2>
-        <select id="slotFilter" style="width:auto" onchange="renderSlots()">
-          <option value="current">Mois affiché</option>
-          <option value="todo">À réserver / À modifier uniquement</option>
-          <option value="all">Tous les créneaux</option>
-        </select>
-      </div>
+    <section class="card">
+      <div class="section-head"><h2 style="margin:0">Liste & Export des Créneaux</h2><button class="secondary" id="exportIcs">Exporter en .ics</button></div>
       <div id="slotList" class="list" style="margin-top:12px"></div>
     </section>
   </div>
 
-  <!-- ==================== ONGLET 4 : ÉCHÉANCIER ANNUEL ==================== -->
-  <div id="tab-deadlines" class="tab-content hidden">
-    <section class="card">
-      <h2>Échéancier annuel des réservations crèche</h2>
-      <p class="sub">Importez le fichier Excel/CSV de la crèche (dates butoirs + lots de semaines ISO) ou ajoutez manuellement vos échéances.</p>
-
-      <div class="fields">
-        <div>
-          <label for="deadlineYearFilter">Année affichée</label>
-          <select id="deadlineYearFilter" onchange="renderDeadlines()"></select>
-        </div>
-        <div>
-          <label for="deadlineFile">Importer l'échéancier crèche (Excel / CSV)</label>
-          <input id="deadlineFile" type="file" accept=".xlsx,.xls,.csv,text/csv">
-        </div>
-        <div style="display:flex;align-items:flex-end">
-          <button type="button" class="secondary" style="width:100%" onclick="addManualDeadlinePrompt()">+ Ajouter une échéance manuelle</button>
-        </div>
-      </div>
-
-      <!-- Formulaire manuel rapide -->
-      <div id="manualDeadlineForm" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fafcfd">
-        <strong>Nouvelle échéance</strong>
-        <div class="fields-4" style="margin-top:8px">
-          <div><label>Année</label><input id="dlYear" type="number" value="2027"></div>
-          <div><label>Date butoir *</label><input id="dlDate" type="date"></div>
-          <div><label>Semaines ISO (ex: S1, S2)</label><input id="dlWeeks" placeholder="S1, S2"></div>
-          <div>
-            <label>Statut du lot</label>
-            <select id="dlStatus">
-              <option value="prep">À préparer</option>
-              <option value="todo">À réserver</option>
-              <option value="done">Réservation terminée</option>
-            </select>
-          </div>
-        </div>
-        <div class="actions">
-          <button type="button" onclick="saveManualDeadline()">Enregistrer l'échéance</button>
-          <button type="button" class="secondary" onclick="$('manualDeadlineForm').classList.add('hidden')">Fermer</button>
-        </div>
-      </div>
-
-      <div id="deadlinesList" class="list" style="margin-top:14px"></div>
-    </section>
-  </div>
-
-  <!-- ==================== ONGLET 5 : PARAMÈTRES & SAUVEGARDE ==================== -->
+  <!-- ONGLÉ 2 : PARAMÈTRES DÉDIÉS -->
   <div id="tab-settings" class="tab-content hidden">
     <section class="card">
-      <h2>Paramètres familiaux et règles de calcul</h2>
-      <div class="fields" style="margin-top:10px">
-        <div><label for="parent1Name">Nom Parent 1</label><input id="parent1Name" value="Benjamin"></div>
-        <div><label for="parent2Name">Nom Parent 2</label><input id="parent2Name" value="Noémie"></div>
-        <div><label for="childName">Prénom de l'enfant</label><input id="childName" value="Élise"></div>
+      <h2>Paramètres familiaux et contraintes de crèche</h2>
+      <p class="sub">Gérez ici les règles de la crèche, les temps de trajet individuels et la marge de transmission.</p>
+
+      <div class="fields" style="margin-top:14px">
+        <div><label for="deadline">Date limite de réservation</label><input id="deadline" type="date"></div>
+        <div><label for="deadlineTime">Heure limite (facultatif)</label><input id="deadlineTime" type="time"></div>
+        <div><label for="noticeDays">Rappel avant échéance (jours)</label><input id="noticeDays" type="number" min="0" max="60" value="3"></div>
+
+        <div><label for="homeToNursery">Domicile → crèche (min)</label><input id="homeToNursery" type="number" min="0" value="15"></div>
+        <div><label for="workToNursery">Travail → crèche (défaut)</label><input id="workToNursery" type="number" min="0" value="20"></div>
+
+        <div><label for="nurseryToWorkBenjamin">Crèche → trav. Benjamin (min)</label><input id="nurseryToWorkBenjamin" type="number" min="0" value="20"></div>
+        <div><label for="workToNurseryBenjamin">Trav. → crèche Benjamin (min)</label><input id="workToNurseryBenjamin" type="number" min="0" value="20"></div>
+
+        <div><label for="nurseryToWorkNoemie">Crèche → trav. Noémie (min)</label><input id="nurseryToWorkNoemie" type="number" min="0" value="20"></div>
+        <div><label for="workToNurseryNoemie">Trav. → crèche Noémie (min)</label><input id="workToNurseryNoemie" type="number" min="0" value="20"></div>
+
+        <div><label for="transmissionBuffer">Marge transmission fin de poste (min)</label><input id="transmissionBuffer" type="number" min="0" value="20"></div>
+
+        <div><label for="recoveryBenjamin">Récup. après nuit Benjamin (h)</label><input id="recoveryBenjamin" type="number" min="0" max="24" step="0.5" value="8"></div>
+        <div><label for="recoveryNoemie">Récup. après nuit Noémie (h)</label><input id="recoveryNoemie" type="number" min="0" max="24" step="0.5" value="8"></div>
 
         <div><label for="nurseryOpen">Ouverture crèche</label><input id="nurseryOpen" type="time" value="07:30"></div>
         <div><label for="nurseryClose">Fermeture crèche</label><input id="nurseryClose" type="time" value="18:30"></div>
-        <div><label for="minDuration">Durée minimale de garde (min)</label><input id="minDuration" type="number" min="0" value="60"></div>
-
-        <div><label for="homeToNursery">Domicile → crèche (min)</label><input id="homeToNursery" type="number" min="0" value="15"></div>
-        <div><label for="nurseryToWorkBenjamin">Crèche → trav. Parent 1 (min)</label><input id="nurseryToWorkBenjamin" type="number" min="0" value="20"></div>
-        <div><label for="workToNurseryBenjamin">Trav. → crèche Parent 1 (min)</label><input id="workToNurseryBenjamin" type="number" min="0" value="20"></div>
-
-        <div><label for="nurseryToWorkNoemie">Crèche → trav. Parent 2 (min)</label><input id="nurseryToWorkNoemie" type="number" min="0" value="20"></div>
-        <div><label for="workToNurseryNoemie">Trav. → crèche Parent 2 (min)</label><input id="workToNurseryNoemie" type="number" min="0" value="20"></div>
-        <div><label for="transmissionBuffer">Marge transmission fin poste (min)</label><input id="transmissionBuffer" type="number" min="0" value="20"></div>
-
-        <div><label for="recoveryBenjamin">Récup. après nuit Parent 1 (h)</label><input id="recoveryBenjamin" type="number" min="0" max="24" step="0.5" value="8"></div>
-        <div><label for="recoveryNoemie">Récup. après nuit Parent 2 (h)</label><input id="recoveryNoemie" type="number" min="0" max="24" step="0.5" value="8"></div>
-        <div><label for="defaultView">Vue calendrier par défaut</label><select id="defaultView"><option value="month">Mensuelle</option><option value="week">Hebdomadaire</option></select></div>
+        <div><label for="month">Mois principal de travail</label><input id="month" type="month"></div>
       </div>
 
-      <div class="actions" style="margin-top:16px">
-        <button type="button" id="saveSettings">Enregistrer les paramètres</button>
-      </div>
+      <div class="actions" style="margin-top:16px"><button id="saveSettings">Enregistrer les paramètres</button></div>
     </section>
 
-    <section class="card" style="margin-top:14px">
-      <h2>Sauvegarde & restauration complète (JSON)</h2>
-      <p class="sub">Exportez l'intégralité de vos plannings, réservations, échéanciers et formats mémorisés.</p>
+    <section class="card">
+      <h2>Export et sauvegarde des données</h2>
       <div class="actions">
-        <button type="button" class="secondary" id="exportJson">💾 Exporter une sauvegarde JSON</button>
-        <label class="button secondary" for="importJson">📂 Importer une sauvegarde JSON</label>
-        <input class="hidden" id="importJson" type="file" accept="application/json">
-        <button type="button" class="danger" id="clearAll">🗑️ Réinitialiser toutes les données</button>
+        <button class="secondary" id="exportJson">Exporter une sauvegarde JSON</button>
+        <label class="button secondary" for="importJson">Importer une sauvegarde JSON</label><input class="hidden" id="importJson" type="file" accept="application/json">
+        <button class="danger" id="clearAll">Effacer toutes les données locales</button>
       </div>
+      <p class="sub" style="margin-top:10px">Les données sont stockées uniquement sur cet appareil. Pensez à sauvegarder régulièrement.</p>
+      <div id="message" class="note hidden" role="status" style="margin-top:10px"></div>
     </section>
   </div>
+
+  <footer class="muted" style="padding:0 2px 20px;font-size:.82rem">Planning Crèche · Version MVP enrichie</footer>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 const today = new Date();
 const isoDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const uuid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-/* ==================== CHARGEMENT DYNAMIQUE DE SHEETJS (EXCEL/CSV) ==================== */
-let xlsxLoaderPromise = null;
-function ensureXLSX() {
-  if (window.XLSX) return Promise.resolve(window.XLSX);
-  if (xlsxLoaderPromise) return xlsxLoaderPromise;
-  xlsxLoaderPromise = new Promise((resolve, reject) => {
-    const urls = [
-      "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
-      "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
-    ];
-    let idx = 0;
-    function tryLoad() {
-      if (idx >= urls.length) {
-        reject(new Error("Impossible de charger la bibliothèque Excel."));
-        return;
-      }
-      const s = document.createElement("script");
-      s.src = urls[idx++];
-      s.onload = () => window.XLSX ? resolve(window.XLSX) : tryLoad();
-      s.onerror = () => tryLoad();
-      document.head.appendChild(s);
-    }
-    tryLoad();
-  });
-  return xlsxLoaderPromise;
-}
-
-/* ==================== ÉTAT GLOBAL & MIGRATION ==================== */
 const defaultState = {
-  version: 2,
-  settings: {
-    parent1Name: "Benjamin",
-    parent2Name: "Noémie",
-    childName: "Élise",
-    nurseryOpen: "07:30",
-    nurseryClose: "18:30",
-    minDuration: 60,
-    homeToNursery: 15,
-    nurseryToWorkBenjamin: 20,
-    workToNurseryBenjamin: 20,
-    nurseryToWorkNoemie: 20,
-    workToNurseryNoemie: 20,
-    transmissionBuffer: 20,
-    recoveryBenjamin: 8,
-    recoveryNoemie: 8,
-    defaultView: "month",
-    month: `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`
+  settings:{
+    deadline:"",deadlineTime:"",noticeDays:3,homeToNursery:15,workToNursery:20,
+    nurseryToWorkBenjamin:20,workToNurseryBenjamin:20,nurseryToWorkNoemie:20,workToNurseryNoemie:20,
+    transmissionBuffer:20,
+    recoveryBenjamin:8,recoveryNoemie:8,nurseryOpen:"07:30",nurseryClose:"18:30",
+    month:`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`
   },
-  shifts: [],
-  slots: [],
-  deadlines: [],
-  importPresets: []
+  shifts:[],
+  slots:[]
 };
 
 let state;
-try {
-  const raw = JSON.parse(localStorage.getItem("planningCrecheMVP") || "null");
-  state = raw ? {
-    ...defaultState,
-    ...raw,
-    settings: { ...defaultState.settings, ...(raw.settings || {}) },
-    shifts: Array.isArray(raw.shifts) ? raw.shifts : [],
-    slots: Array.isArray(raw.slots) ? raw.slots : [],
-    deadlines: Array.isArray(raw.deadlines) ? raw.deadlines : [],
-    importPresets: Array.isArray(raw.importPresets) ? raw.importPresets : []
-  } : JSON.parse(JSON.stringify(defaultState));
-} catch {
-  state = JSON.parse(JSON.stringify(defaultState));
+try { 
+  state = JSON.parse(localStorage.getItem("planningCrecheMVP") || "null") || defaultState; 
+} catch { 
+  state = JSON.parse(JSON.stringify(defaultState)); 
 }
 
-if (state.settings.deadline && !state.deadlines.some(d => d.deadlineDate === state.settings.deadline)) {
-  state.deadlines.push({
-    id: uuid(),
-    year: Number(state.settings.deadline.slice(0,4)),
-    deadlineDate: state.settings.deadline,
-    weeks: [],
-    weeksLabel: "Échéance migrée",
-    status: "todo"
-  });
-  delete state.settings.deadline;
-}
+state.settings = {...defaultState.settings, ...(state.settings||{})};
 
 let activeCalendarMonth = state.settings.month || `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
-let activeWeekStart = getMondayOfWeek(today);
-let currentCalendarView = state.settings.defaultView || "month";
 
-function persist() {
-  localStorage.setItem("planningCrecheMVP", JSON.stringify(state));
-  renderAll();
+function persist(){
+  localStorage.setItem("planningCrecheMVP",JSON.stringify(state));
+  render();
 }
 
-let toastTimer;
-function notify(text, type = "info") {
-  const el = $("toast");
-  if (!el) return;
-  el.textContent = text;
-  el.className = type === "warn" ? "warn" : type === "err" ? "err" : "";
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add("hidden"), 4000);
+function msg(t){
+  const m = $("message");
+  if(m){m.textContent=t;m.classList.remove("hidden");setTimeout(()=>m.classList.add("hidden"),4000);}
 }
 
-/* ==================== UTILITAIRES DATES & SEMAINES ISO ==================== */
-function getISOWeek(dateObj) {
-  const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
-  const dayNum = d.getUTCDay() || 7;
-  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-}
-
-function getMondayOfWeek(dateObj) {
-  const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-  const day = d.getDay();
-  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-  return new Date(d.setDate(diff));
-}
-
-function minutesOf(t) {
-  if (!t || !String(t).includes(":")) return null;
-  const [h, m] = String(t).split(":").map(Number);
-  return isNaN(h) || isNaN(m) ? null : h * 60 + m;
-}
-
-function timeOf(m) {
-  m = Math.max(0, Math.min(1439, Math.round(m)));
-  return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-}
-
-function addDaysIso(iso, delta) {
-  const d = new Date(iso + "T12:00:00");
-  d.setDate(d.getDate() + delta);
-  return isoDate(d);
-}
-
-function diffDaysFromToday(targetIso) {
-  const t0 = new Date(isoDate(new Date()) + "T12:00:00");
-  const t1 = new Date(targetIso + "T12:00:00");
-  return Math.round((t1 - t0) / 86400000);
-}
-
-/* ==================== NAVIGATION ==================== */
-function switchTab(tabId) {
+function switchTab(tabId){
   document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-  const target = $(`tab-${tabId}`);
-  const btn = $(`btn-${tabId}`);
-  if (target) target.classList.remove('hidden');
-  if (btn) btn.classList.add('active');
-  renderAll();
+  $(`tab-${tabId}`).classList.remove('hidden');
+  $(`btn-${tabId}`).classList.add('active');
+  if(tabId === 'dashboard') renderCalendar();
 }
 
-function setCalendarView(view) {
-  currentCalendarView = view;
-  $("viewMonthBtn").className = view === "month" ? "small" : "secondary small";
-  $("viewWeekBtn").className = view === "week" ? "small" : "secondary small";
-  $("monthViewContainer").classList.toggle("hidden", view !== "month");
-  $("weekViewContainer").classList.toggle("hidden", view !== "week");
+function loadSettings(){
+  for(const [k,v] of Object.entries(state.settings)){
+    if($(k)) $(k).value = v;
+  }
+  if($("calendarMonthPicker")) $("calendarMonthPicker").value = activeCalendarMonth;
+}
+
+function readSettings(){
+  for(const k of Object.keys(state.settings)){
+    if($(k)) state.settings[k] = $(k).value;
+  }
+  activeCalendarMonth = state.settings.month || activeCalendarMonth;
+  persist();
+  msg("Paramètres enregistrés avec succès.");
+}
+
+function duration(start,end){
+  if(!start||!end)return null;
+  let [sh,sm]=start.split(":").map(Number),[eh,em]=end.split(":").map(Number);
+  let m=eh*60+em-(sh*60+sm);
+  if(m<0)m+=1440;
+  return m;
+}
+
+function fmtDuration(m){
+  if(m==null)return "";
+  return `${Math.floor(m/60)} h${String(m%60).padStart(2,"0")}`;
+}
+
+function escapeHtml(s){
+  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
+}
+
+function statusText(s){return s==="reserved"?"Réservé":s==="change"?"À modifier":"À réserver"}
+function statusClass(s){return s==="reserved"?"reserved":s==="change"?"issue":"todo"}
+
+function render(){
+  $("statShifts").textContent=state.shifts.length;
+  $("statSlots").textContent=state.slots.length;
+  $("statTodo").textContent=state.slots.filter(s=>s.status!=="reserved").length;
+
+  const d=state.settings.deadline;
+  $("deadlineNotice").className="note "+(d?"warning":"warning");
+  $("deadlineNotice").textContent=d?`Date limite configurée : ${new Date(d+"T12:00:00").toLocaleDateString("fr-FR")}${state.settings.deadlineTime?" à "+state.settings.deadlineTime:""}.`:"Deadline non configurée : ajoutez la règle de la crèche dans l'onglet paramètres.";
+
+  const filter=$("shiftFilter").value;
+  const shifts=state.shifts.filter(s=>filter==="all"||s.parent===filter).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+
+  $("shiftList").innerHTML=shifts.length?shifts.map(s=>`<article class="entry"><div><h3>${escapeHtml(s.parent)} · ${new Date(s.date+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})}</h3><p>${escapeHtml(s.type)}${s.start&&s.end?" · "+escapeHtml(s.start)+"–"+escapeHtml(s.end):""}</p></div><div class="actions"><button class="danger" onclick="deleteShift('${s.id}')">Supprimer</button></div></article>`).join(""):'<p class="muted">Aucun poste saisi.</p>';
+
+  const slots=[...state.slots].sort((a,b)=>(a.date+a.arrival).localeCompare(b.date+b.arrival));
+  $("slotList").innerHTML=slots.length?slots.map(s=>`<article class="entry"><div><h3>${new Date(s.date+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} · ${escapeHtml(s.arrival)}–${escapeHtml(s.departure)}</h3><p>Dépôt : ${escapeHtml(s.dropoff)} · Récupération : ${escapeHtml(s.pickup)}</p></div><div><span class="pill ${statusClass(s.status)}">${statusText(s.status)}</span><div class="actions"><button class="secondary" onclick="cycleStatus('${s.id}')">Statut</button><button class="danger" onclick="deleteSlot('${s.id}')">X</button></div></div></article>`).join(""):'<p class="muted">Aucun créneau enregistré.</p>';
+
   renderCalendar();
 }
 
-function changeCalendarMonth(val) {
-  if (!val) return;
-  activeCalendarMonth = val;
-  const [y, m] = val.split("-").map(Number);
-  activeWeekStart = getMondayOfWeek(new Date(y, m - 1, 1));
-  renderAll();
-}
+/* Génération de la vue Calendrier Mensuel */
+function renderCalendar(){
+  const grid = $("calendarGrid");
+  if(!grid) return;
 
-function offsetPeriod(delta) {
-  if (currentCalendarView === "month") {
-    const [y, m] = activeCalendarMonth.split("-").map(Number);
-    const d = new Date(y, m - 1 + delta, 1);
-    activeCalendarMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    activeWeekStart = getMondayOfWeek(d);
-  } else {
-    activeWeekStart = new Date(activeWeekStart.getFullYear(), activeWeekStart.getMonth(), activeWeekStart.getDate() + delta * 7);
-    activeCalendarMonth = `${activeWeekStart.getFullYear()}-${String(activeWeekStart.getMonth() + 1).padStart(2, '0')}`;
-  }
-  renderAll();
-}
-
-/* ==================== PARAMÈTRES & NOMS DYNAMIQUES ==================== */
-function syncParentSelects() {
-  const p1 = state.settings.parent1Name || "Benjamin";
-  const p2 = state.settings.parent2Name || "Noémie";
-  const child = state.settings.childName || "Élise";
-
-  $("headerSubtitle").textContent = `Organisation familiale (${p1}, ${p2} & ${child})`;
-  $("legendP1").textContent = p1;
-  $("legendP2").textContent = p2;
-
-  [$("parent"), $("importParent")].forEach(sel => {
-    const cur = sel.value;
-    sel.innerHTML = `<option value="${escapeHtml(p1)}">${escapeHtml(p1)}</option><option value="${escapeHtml(p2)}">${escapeHtml(p2)}</option>`;
-    if (cur === p1 || cur === p2) sel.value = cur;
-  });
-
-  const fCur = $("shiftFilter").value;
-  $("shiftFilter").innerHTML = `<option value="all">Tous les parents</option><option value="${escapeHtml(p1)}">${escapeHtml(p1)}</option><option value="${escapeHtml(p2)}">${escapeHtml(p2)}</option>`;
-  if (["all", p1, p2].includes(fCur)) $("shiftFilter").value = fCur;
-}
-
-function loadSettingsUI() {
-  for (const [k, v] of Object.entries(state.settings)) {
-    if ($(k)) $(k).value = v;
-  }
-  syncParentSelects();
-}
-
-$("saveSettings").onclick = () => {
-  const oldP1 = state.settings.parent1Name;
-  const oldP2 = state.settings.parent2Name;
-  for (const k of Object.keys(state.settings)) {
-    if ($(k)) state.settings[k] = $(k).value;
-  }
-  const newP1 = state.settings.parent1Name.trim() || "Benjamin";
-  const newP2 = state.settings.parent2Name.trim() || "Noémie";
-  state.settings.parent1Name = newP1;
-  state.settings.parent2Name = newP2;
-
-  if (oldP1 !== newP1 || oldP2 !== newP2) {
-    state.shifts.forEach(s => {
-      if (s.parent === oldP1) s.parent = newP1;
-      else if (s.parent === oldP2) s.parent = newP2;
-    });
-    state.slots.forEach(s => {
-      if (s.dropoff === oldP1) s.dropoff = newP1;
-      else if (s.dropoff === oldP2) s.dropoff = newP2;
-      if (s.pickup === oldP1) s.pickup = newP1;
-      else if (s.pickup === oldP2) s.pickup = newP2;
-    });
-  }
-  syncParentSelects();
-  persist();
-  notify("Paramètres enregistrés.");
-};
-
-/* ==================== GESTION DES POSTES ==================== */
-$("addShift").onclick = () => {
-  const date = $("shiftDate").value;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    notify("Veuillez sélectionner une date valide.", "warn");
-    return;
-  }
-  const type = $("shiftType").value;
-  const start = type === "Travail" ? $("shiftStart").value : ($("shiftStart").value || "");
-  const end = type === "Travail" ? $("shiftEnd").value : ($("shiftEnd").value || "");
-
-  state.shifts.push({
-    id: uuid(),
-    parent: $("parent").value,
-    date,
-    type,
-    start,
-    end,
-    note: $("workplace").value.trim()
-  });
-  activeCalendarMonth = date.slice(0, 7);
-  persist();
-  notify("Poste enregistré.");
-};
-
-function deleteShift(id) {
-  state.shifts = state.shifts.filter(x => x.id !== id);
-  persist();
-  notify("Poste supprimé.");
-}
-
-function renderShifts() {
-  const pFilter = $("shiftFilter").value;
-  const mFilter = $("shiftMonthFilter").value;
-  const list = state.shifts
-    .filter(s => (pFilter === "all" || s.parent === pFilter))
-    .filter(s => (mFilter === "all" || s.date.startsWith(activeCalendarMonth)))
-    .sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")));
-
-  $("shiftList").innerHTML = list.length ? list.map(s => {
-    const isNight = s.type === "Travail" && s.start && s.end && minutesOf(s.end) <= minutesOf(s.start);
-    return `<article class="entry">
-      <div>
-        <h3>${escapeHtml(s.parent)} · ${new Date(s.date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</h3>
-        <p><strong>${escapeHtml(s.type)}</strong>${s.start && s.end ? ` · ${escapeHtml(s.start)} → ${escapeHtml(s.end)}${isNight ? " (lendemain)" : ""}` : ""}${s.note ? ` · ${escapeHtml(s.note)}` : ""}</p>
-      </div>
-      <button type="button" class="danger small" onclick="deleteShift('${s.id}')">Supprimer</button>
-    </article>`;
-  }).join("") : `<p class="muted">Aucun poste sur ${mFilter === "current" ? activeCalendarMonth : "cette sélection"}.</p>`;
-}
-
-/* ==================== IMPORT EXCEL / CSV PLANNINGS ==================== */
-let pendingImportRows = [];
-let pendingHeaders = [];
-
-function renderImportPresets() {
-  const sel = $("importPreset");
-  sel.innerHTML = `<option value="auto">Détection automatique</option>` +
-    state.importPresets.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
-}
-
-function parseCsvFallback(text) {
-  const sep = text.includes(";") ? ";" : ",";
-  return text.split(/\r?\n/).filter(l => l.trim() !== "").map(line =>
-    line.split(sep).map(cell => cell.replace(/^"|"$/g, "").trim())
-  );
-}
-
-$("planningFile").onchange = async e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    let rows = [];
-    if (file.name.toLowerCase().endsWith(".csv")) {
-      const txt = await file.text();
-      rows = parseCsvFallback(txt);
-    } else {
-      const XLSXLib = await ensureXLSX();
-      const buf = await file.arrayBuffer();
-      const wb = XLSXLib.read(buf, { type: "array", cellDates: true });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      rows = XLSXLib.utils.sheet_to_json(ws, { header: 1, defval: "" });
-    }
-    if (rows.length < 2) {
-      notify("Le fichier est vide ou ne contient pas d'en-têtes.", "err");
-      return;
-    }
-    pendingHeaders = rows[0].map((h, i) => String(h || `Colonne ${i + 1}`).trim());
-    pendingImportRows = rows.slice(1).filter(r => r.some(cell => String(cell).trim() !== ""));
-
-    populateMappingSelects();
-    autoDetectMapping();
-    $("importMappingBox").classList.remove("hidden");
-    refreshImportPreview();
-  } catch (err) {
-    notify("Erreur lors de la lecture du fichier : " + err.message, "err");
-  }
-};
-
-function populateMappingSelects() {
-  const opts = `<option value="-1">— Ignorer —</option>` +
-    pendingHeaders.map((h, i) => `<option value="${i}">${escapeHtml(h)}</option>`).join("");
-  ["mapDate", "mapStart", "mapEnd", "mapType", "mapParent", "mapNote"].forEach(id => {
-    $(id).innerHTML = opts;
-  });
-}
-
-function autoDetectMapping() {
-  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  pendingHeaders.forEach((h, i) => {
-    const n = norm(h);
-    if (n.includes("date") || n.includes("jour")) $("mapDate").value = i;
-    else if (n.includes("debut") || n.includes("start") || n.includes("arrivee")) $("mapStart").value = i;
-    else if (n.includes("fin") || n.includes("end") || n.includes("depart")) $("mapEnd").value = i;
-    else if (n.includes("type") || n.includes("poste") || n.includes("statut") || n.includes("code")) $("mapType").value = i;
-    else if (n.includes("parent") || n.includes("nom") || n.includes("agent")) $("mapParent").value = i;
-    else if (n.includes("lieu") || n.includes("note") || n.includes("remarque") || n.includes("service")) $("mapNote").value = i;
-  });
-}
-
-function saveImportPreset() {
-  const name = $("presetName").value.trim();
-  if (!name) {
-    notify("Indiquez un nom pour mémoriser ce format.", "warn");
-    return;
-  }
-  state.importPresets.push({
-    id: uuid(),
-    name,
-    mapping: {
-      date: $("mapDate").value,
-      start: $("mapStart").value,
-      end: $("mapEnd").value,
-      type: $("mapType").value,
-      parent: $("mapParent").value,
-      note: $("mapNote").value
-    }
-  });
-  persist();
-  renderImportPresets();
-  notify(`Format "${name}" mémorisé.`);
-}
-
-function applyImportPreset(presetId) {
-  if (presetId === "auto") {
-    autoDetectMapping();
-    refreshImportPreview();
-    return;
-  }
-  const p = state.importPresets.find(x => x.id === presetId);
-  if (!p) return;
-  $("mapDate").value = p.mapping.date;
-  $("mapStart").value = p.mapping.start;
-  $("mapEnd").value = p.mapping.end;
-  $("mapType").value = p.mapping.type;
-  $("mapParent").value = p.mapping.parent;
-  $("mapNote").value = p.mapping.note;
-  refreshImportPreview();
-}
-
-function parseExcelDate(val) {
-  if (val instanceof Date && !isNaN(val)) return isoDate(val);
-  if (typeof val === "number" && val > 20000) {
-    const d = new Date(Math.round((val - 25569) * 86400 * 1000));
-    return isoDate(d);
-  }
-  const s = String(val || "").trim();
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-  const fr = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
-  if (fr) {
-    const y = fr[3].length === 2 ? "20" + fr[3] : fr[3];
-    return `${y}-${fr[2].padStart(2, '0')}-${fr[1].padStart(2, '0')}`;
-  }
-  return null;
-}
-
-function parseExcelTime(val) {
-  if (val instanceof Date && !isNaN(val)) {
-    return `${String(val.getHours()).padStart(2,'0')}:${String(val.getMinutes()).padStart(2,'0')}`;
-  }
-  if (typeof val === "number" && val >= 0 && val < 1) {
-    const totalMins = Math.round(val * 1440);
-    return timeOf(totalMins);
-  }
-  const s = String(val || "").trim().toLowerCase().replace("h", ":");
-  const m = s.match(/^(\d{1,2}):(\d{1,2})/);
-  if (m) return `${m[1].padStart(2, '0')}:${m[2].padStart(2, '0')}`;
-  return "";
-}
-
-function normalizeShiftType(rawType, start, end) {
-  const t = String(rawType || "").trim().toLowerCase();
-  if (t.includes("repos") || t === "r" || t === "rh") return "Repos";
-  if (t.includes("conge") || t.includes("congé") || t === "ca" || t === "rtt") return "Congé";
-  if (t.includes("abs") || t.includes("maladie")) return "Absence";
-  if (start && end) return "Travail";
-  if (t) return "Travail";
-  return "Autre";
-}
-
-function buildParsedImportList() {
-  const iDate = Number($("mapDate").value);
-  const iStart = Number($("mapStart").value);
-  const iEnd = Number($("mapEnd").value);
-  const iType = Number($("mapType").value);
-  const iParent = Number($("mapParent").value);
-  const iNote = Number($("mapNote").value);
-  const defaultParent = $("importParent").value;
-
-  return pendingImportRows.map((row, idx) => {
-    const date = iDate >= 0 ? parseExcelDate(row[iDate]) : null;
-    const start = iStart >= 0 ? parseExcelTime(row[iStart]) : "";
-    const end = iEnd >= 0 ? parseExcelTime(row[iEnd]) : "";
-    const rawType = iType >= 0 ? row[iType] : "";
-    const type = normalizeShiftType(rawType, start, end);
-    const parentRaw = iParent >= 0 ? String(row[iParent] || "").trim() : "";
-    const parent = parentRaw || defaultParent;
-    const note = iNote >= 0 ? String(row[iNote] || "").trim() : (rawType && type === "Travail" ? String(rawType).trim() : "");
-
-    const isDuplicate = date && state.shifts.some(s =>
-      s.parent === parent && s.date === date && s.type === type && (s.start || "") === start && (s.end || "") === end
-    );
-
-    return { line: idx + 2, date, parent, type, start, end, note, valid: Boolean(date), isDuplicate };
-  });
-}
-
-function refreshImportPreview() {
-  const parsed = buildParsedImportList();
-  const validCount = parsed.filter(x => x.valid && !x.isDuplicate).length;
-  const dupCount = parsed.filter(x => x.isDuplicate).length;
-  const errCount = parsed.filter(x => !x.valid).length;
-
-  $("importStats").innerHTML = `<strong>${validCount}</strong> nouveau(x) poste(s) prêt(s) · <strong>${dupCount}</strong> doublon(s) ignoré(s) · <strong>${errCount}</strong> ligne(s) sans date valide.`;
-
-  const sample = parsed.slice(0, 12);
-  $("importPreviewTable").innerHTML = `<table>
-    <thead><tr><th>Ligne</th><th>Parent</th><th>Date</th><th>Type</th><th>Horaires</th><th>Note</th><th>État</th></tr></thead>
-    <tbody>
-      ${sample.map(r => `<tr>
-        <td>${r.line}</td>
-        <td>${escapeHtml(r.parent)}</td>
-        <td>${r.date || '<span style="color:#922e2e">Invalide</span>'}</td>
-        <td>${escapeHtml(r.type)}</td>
-        <td>${r.start && r.end ? `${r.start}–${r.end}` : "—"}</td>
-        <td>${escapeHtml(r.note)}</td>
-        <td>${!r.valid ? '<span class="pill issue">Erreur</span>' : r.isDuplicate ? '<span class="pill todo">Doublon</span>' : '<span class="pill reserved">OK</span>'}</td>
-      </tr>`).join("")}
-    </tbody>
-  </table>`;
-}
-
-function confirmPlanningImport() {
-  const parsed = buildParsedImportList().filter(x => x.valid && !x.isDuplicate);
-  if (!parsed.length) {
-    notify("Aucun nouveau poste valide à importer.", "warn");
-    return;
-  }
-  parsed.forEach(r => {
-    state.shifts.push({
-      id: uuid(),
-      parent: r.parent,
-      date: r.date,
-      type: r.type,
-      start: r.start,
-      end: r.end,
-      note: r.note
-    });
-  });
-  activeCalendarMonth = parsed[0].date.slice(0, 7);
-  cancelPlanningImport();
-  persist();
-  notify(`${parsed.length} poste(s) importé(s) avec succès.`);
-}
-
-function cancelPlanningImport() {
-  pendingImportRows = [];
-  pendingHeaders = [];
-  $("planningFile").value = "";
-  $("importMappingBox").classList.add("hidden");
-}
-
-/* ==================== MOTEUR DE CALCUL DES BESOINS DE GARDE ==================== */
-function workForDay(parent, date) {
-  const prev = addDaysIso(date, -1);
-  const intervals = [];
-  let nightEnded = false;
-
-  for (const s of state.shifts) {
-    if (s.parent !== parent || s.type !== "Travail" || !s.start || !s.end) continue;
-    const a = minutesOf(s.start), b = minutesOf(s.end);
-    if (a == null || b == null) continue;
-
-    if (s.date === date) {
-      if (b > a) intervals.push({ start: a, end: b, night: false });
-      else intervals.push({ start: a, end: 1440, night: true });
-    }
-    if (s.date === prev && b <= a) {
-      intervals.push({ start: 0, end: b, night: true });
-      nightEnded = true;
-    }
-  }
-  if (!intervals.length) return null;
-  return {
-    start: Math.min(...intervals.map(x => x.start)),
-    end: Math.max(...intervals.map(x => x.end)),
-    nightEnded
-  };
-}
-
-function commuteSetting(parent, direction) {
-  const isP1 = parent === (state.settings.parent1Name || "Benjamin");
-  const key = (direction === "toWork" ? "nurseryToWork" : "workToNursery") + (isP1 ? "Benjamin" : "Noemie");
-  return Math.max(0, Number(state.settings[key] ?? 20));
-}
-
-function recoveryEnd(parent, date, work) {
-  if (!work?.nightEnded) return 0;
-  const prevIso = addDaysIso(date, -1);
-  const night = state.shifts.find(s =>
-    s.parent === parent && s.type === "Travail" && s.date === prevIso && s.start && s.end && minutesOf(s.end) <= minutesOf(s.start)
-  );
-  if (!night) return 0;
-  const isP1 = parent === (state.settings.parent1Name || "Benjamin");
-  const recHours = Number(state.settings[isP1 ? "recoveryBenjamin" : "recoveryNoemie"]) || 0;
-  return minutesOf(night.end) + Math.max(0, recHours) * 60;
-}
-
-function computeNeedForDate(date) {
-  const p1 = state.settings.parent1Name || "Benjamin";
-  const p2 = state.settings.parent2Name || "Noémie";
-  const open = minutesOf(state.settings.nurseryOpen) ?? 450;
-  const close = minutesOf(state.settings.nurseryClose) ?? 1110;
-  const homeToNursery = Number(state.settings.homeToNursery) || 15;
-  const buffer = Number(state.settings.transmissionBuffer) || 20;
-  const minDur = Number(state.settings.minDuration) || 0;
-
-  const w1 = workForDay(p1, date);
-  const w2 = workForDay(p2, date);
-
-  if (!w1 && !w2) return null;
-
-  let dropParent, pickupParent, rawArrival, rawDeparture;
-  const conflicts = [];
-
-  if (w1 && w2) {
-    const candidates = [{ name: p1, work: w1 }, { name: p2, work: w2 }];
-    const dropCandidates = candidates.map(x => {
-      const rec = recoveryEnd(x.name, date, x.work);
-      const earliestDrop = rec > 0 ? rec + homeToNursery : 0;
-      const latestDrop = x.work.start - commuteSetting(x.name, "toWork");
-      return { ...x, latestDrop, earliestDrop };
-    }).sort((a, b) => b.latestDrop - a.latestDrop);
-
-    dropParent = dropCandidates[0];
-    rawArrival = dropParent.latestDrop;
-
-    const pickupCandidates = candidates.map(x => {
-      const endWithWork = x.work.end + buffer + commuteSetting(x.name, "toNursery");
-      const endWithRec = recoveryEnd(x.name, date, x.work) + homeToNursery;
-      return { ...x, earliestPickup: Math.max(endWithWork, endWithRec) };
-    }).sort((a, b) => a.earliestPickup - b.earliestPickup);
-
-    pickupParent = pickupCandidates[0];
-    rawDeparture = pickupParent.earliestPickup;
-  } else {
-    const working = w1 ? { name: p1, work: w1 } : { name: p2, work: w2 };
-    const offName = w1 ? p2 : p1;
-    const offNightWork = workForDay(offName, date);
-    const offRecEnd = recoveryEnd(offName, date, offNightWork);
-
-    if (offRecEnd > 0) {
-      dropParent = { name: working.name };
-      pickupParent = { name: offName };
-      rawArrival = Math.max(open, working.work.start - commuteSetting(working.name, "toWork"));
-      rawDeparture = Math.min(offRecEnd + homeToNursery, working.work.end + buffer + commuteSetting(working.name, "toNursery"));
-    } else {
-      return null;
-    }
-  }
-
-  if (rawDeparture <= rawArrival) return null;
-
-  if (rawArrival < open) conflicts.push(`Arrivée souhaitée (${timeOf(rawArrival)}) avant l'ouverture (${state.settings.nurseryOpen})`);
-  if (rawDeparture > close) conflicts.push(`Départ souhaité (${timeOf(rawDeparture)}) après la fermeture (${state.settings.nurseryClose})`);
-
-  const arrival = Math.max(open, rawArrival);
-  let departure = Math.min(close, rawDeparture);
-
-  if (departure - arrival < minDur && arrival + minDur <= close) {
-    departure = arrival + minDur;
-  }
-  if (departure <= arrival) {
-    return null;
-  }
-
-  return {
-    date,
-    theoreticalArrival: timeOf(arrival),
-    theoreticalDeparture: timeOf(departure),
-    arrival: timeOf(arrival),
-    departure: timeOf(departure),
-    confirmedArrival: "",
-    confirmedDeparture: "",
-    dropoff: dropParent.name,
-    pickup: pickupParent.name,
-    status: "todo",
-    conflicts,
-    autoGenerated: true
-  };
-}
-
-function runAutoPlan() {
   const [y, m] = activeCalendarMonth.split("-").map(Number);
-  const daysInMonth = new Date(y, m, 0).getDate();
-  let created = 0, skipped = 0;
+  const dateObj = new Date(y, m - 1, 1);
 
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dateObj = new Date(y, m - 1, d);
-    const dow = dateObj.getDay();
-    if (dow === 0 || dow === 6) continue;
-    const date = isoDate(dateObj);
-
-    if (state.slots.some(s => s.date === date)) {
-      skipped++;
-      continue;
-    }
-    const proposal = computeNeedForDate(date);
-    if (proposal) {
-      state.slots.push({ id: uuid(), ...proposal });
-      created++;
-    }
-  }
-
-  persist();
-  const box = $("autoSummary");
-  if (box) {
-    box.classList.remove("hidden");
-    box.textContent = `${created} proposition(s) de garde générée(s) sur ${activeCalendarMonth}${skipped ? ` (${skipped} jour(s) déjà existant(s) conservé(s))` : ""}.`;
-  }
-  notify(`${created} besoin(s) de garde calculé(s) sur ${activeCalendarMonth}.`);
-}
-
-$("autoPlan").onclick = runAutoPlan;
-
-$("clearDrafts").onclick = () => {
-  state.slots = state.slots.filter(s => !(s.autoGenerated && s.status === "todo"));
-  persist();
-  notify("Propositions non réservées supprimées.");
-};
-
-/* ==================== GESTION DES RÉSERVATIONS ==================== */
-function cycleSlotStatus(id) {
-  const s = state.slots.find(x => x.id === id);
-  if (!s) return;
-  const order = ["todo", "reserved", "change", "cancelled"];
-  s.status = order[(order.indexOf(s.status) + 1) % order.length];
-  if (s.status === "reserved" && !s.confirmedArrival) {
-    s.confirmedArrival = s.arrival;
-    s.confirmedDeparture = s.departure;
-  }
-  persist();
-}
-
-function editSlotTimes(id) {
-  const s = state.slots.find(x => x.id === id);
-  if (!s) return;
-  const newArr = prompt("Heure souhaitée d'arrivée (HH:MM) :", s.arrival);
-  if (!newArr) return;
-  const newDep = prompt("Heure souhaitée de départ (HH:MM) :", s.departure);
-  if (!newDep) return;
-  const confArr = prompt("Heure CONFIRMÉE par la crèche — arrivée (laisser vide si en attente) :", s.confirmedArrival || "");
-  const confDep = prompt("Heure CONFIRMÉE par la crèche — départ (laisser vide si en attente) :", s.confirmedDeparture || "");
-
-  s.arrival = newArr.trim();
-  s.departure = newDep.trim();
-  s.confirmedArrival = (confArr || "").trim();
-  s.confirmedDeparture = (confDep || "").trim();
-  s.autoGenerated = false;
-  persist();
-  notify("Créneau mis à jour.");
-}
-
-function deleteSlot(id) {
-  state.slots = state.slots.filter(x => x.id !== id);
-  persist();
-  notify("Créneau supprimé.");
-}
-
-function slotStatusMeta(st) {
-  if (st === "reserved") return { label: "Réservé", cls: "reserved" };
-  if (st === "change") return { label: "À modifier", cls: "issue" };
-  if (st === "cancelled") return { label: "Annulé", cls: "prep" };
-  return { label: "À réserver", cls: "todo" };
-}
-
-function renderSlots() {
-  const filter = $("slotFilter").value;
-  const list = state.slots
-    .filter(s => {
-      if (filter === "current") return s.date.startsWith(activeCalendarMonth);
-      if (filter === "todo") return s.status === "todo" || s.status === "change";
-      return true;
-    })
-    .sort((a, b) => a.date.localeCompare(b.date));
-
-  $("slotList").innerHTML = list.length ? list.map(s => {
-    const meta = slotStatusMeta(s.status);
-    const hasDiff = s.theoreticalArrival && (s.theoreticalArrival !== s.arrival || s.theoreticalDeparture !== s.departure);
-    const hasConfirmed = s.confirmedArrival && s.confirmedDeparture;
-
-    return `<article class="entry">
-      <div>
-        <h3>${new Date(s.date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} · Souhaité : ${escapeHtml(s.arrival)}–${escapeHtml(s.departure)}</h3>
-        <p>Dépôt : <strong>${escapeHtml(s.dropoff)}</strong> · Récupération : <strong>${escapeHtml(s.pickup)}</strong></p>
-        ${s.theoreticalArrival ? `<p><small>Besoin théorique calculé : ${escapeHtml(s.theoreticalArrival)}–${escapeHtml(s.theoreticalDeparture)}${hasDiff ? " (ajusté manuellement)" : ""}</small></p>` : ""}
-        ${hasConfirmed ? `<p style="color:#1b5e39"><strong>Confirmé crèche : ${escapeHtml(s.confirmedArrival)}–${escapeHtml(s.confirmedDeparture)}</strong></p>` : ""}
-        ${(s.conflicts && s.conflicts.length) ? `<p style="color:#922e2e">⚠️ ${escapeHtml(s.conflicts.join(" · "))}</p>` : ""}
-      </div>
-      <div style="text-align:right">
-        <span class="pill ${meta.cls}">${meta.label}</span>
-        <div class="actions" style="justify-content:flex-end;margin-top:6px">
-          <button type="button" class="secondary small" onclick="cycleSlotStatus('${s.id}')">Statut</button>
-          <button type="button" class="secondary small" onclick="editSlotTimes('${s.id}')">Horaires</button>
-          <button type="button" class="danger small" onclick="deleteSlot('${s.id}')">X</button>
-        </div>
-      </div>
-    </article>`;
-  }).join("") : '<p class="muted">Aucun créneau de garde pour ce filtre.</p>';
-}
-
-/* ==================== ÉCHÉANCIER ANNUEL & IMPORT EXCEL ==================== */
-function addManualDeadlinePrompt() {
-  $("manualDeadlineForm").classList.toggle("hidden");
-  $("dlYear").value = new Date().getFullYear() + 1;
-}
-
-function saveManualDeadline() {
-  const year = Number($("dlYear").value);
-  const deadlineDate = $("dlDate").value;
-  const weeksLabel = $("dlWeeks").value.trim();
-  const status = $("dlStatus").value;
-  if (!deadlineDate) {
-    notify("Veuillez renseigner la date butoir.", "warn");
-    return;
-  }
-  const weeks = (weeksLabel.match(/\d+/g) || []).map(Number);
-  state.deadlines.push({
-    id: uuid(),
-    year: year || Number(deadlineDate.slice(0, 4)),
-    deadlineDate,
-    weeks,
-    weeksLabel: weeksLabel || (weeks.length ? weeks.map(w => "S" + w).join(" et ") : "Lot crèche"),
-    status
-  });
-  $("manualDeadlineForm").classList.add("hidden");
-  persist();
-  notify("Échéance ajoutée.");
-}
-
-$("deadlineFile").onchange = async e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    let rows = [];
-    if (file.name.toLowerCase().endsWith(".csv")) {
-      rows = parseCsvFallback(await file.text());
-    } else {
-      const XLSXLib = await ensureXLSX();
-      const buf = await file.arrayBuffer();
-      const wb = XLSXLib.read(buf, { type: "array", cellDates: true });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      rows = XLSXLib.utils.sheet_to_json(ws, { header: 1, defval: "" });
-    }
-
-    let added = 0;
-    for (let i = 0; i < rows.length; i++) {
-      const row = rows[i];
-      let foundDate = null;
-      let foundWeeks = [];
-      let rawWeeksText = "";
-
-      for (const cell of row) {
-        if (!foundDate) {
-          const d = parseExcelDate(cell);
-          if (d) { foundDate = d; continue; }
-        }
-        const txt = String(cell || "").trim();
-        if (txt && /s\d+| \d{1,2} /i.test(txt) && !/202\d/.test(txt)) {
-          const nums = (txt.match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= 53);
-          if (nums.length) {
-            foundWeeks = nums;
-            rawWeeksText = txt;
-          }
-        }
-      }
-
-      if (foundDate && foundWeeks.length) {
-        const year = foundWeeks[0] <= 2 && foundDate.endsWith("-12-" + foundDate.slice(8))
-          ? Number(foundDate.slice(0, 4)) + 1
-          : Number(foundDate.slice(0, 4));
-
-        const exists = state.deadlines.some(d => d.deadlineDate === foundDate && d.weeksLabel === rawWeeksText);
-        if (!exists) {
-          state.deadlines.push({
-            id: uuid(),
-            year,
-            deadlineDate: foundDate,
-            weeks: foundWeeks,
-            weeksLabel: rawWeeksText,
-            status: "prep"
-          });
-          added++;
-        }
-      }
-    }
-
-    e.target.value = "";
-    persist();
-    notify(added ? `${added} échéance(s) importée(s) depuis l'échéancier crèche.` : "Aucune nouvelle échéance reconnue dans ce fichier.", added ? "info" : "warn");
-  } catch (err) {
-    notify("Impossible de lire le fichier d'échéancier : " + err.message, "err");
-  }
-};
-
-function cycleDeadlineStatus(id) {
-  const dl = state.deadlines.find(x => x.id === id);
-  if (!dl) return;
-  const order = ["prep", "todo", "done"];
-  dl.status = order[(order.indexOf(dl.status) + 1) % order.length];
-  persist();
-}
-
-function deleteDeadline(id) {
-  state.deadlines = state.deadlines.filter(x => x.id !== id);
-  persist();
-  notify("Échéance supprimée.");
-}
-
-function renderDeadlines() {
-  const years = [...new Set([new Date().getFullYear(), new Date().getFullYear() + 1, ...state.deadlines.map(d => d.year)])].sort();
-  const sel = $("deadlineYearFilter");
-  const curYear = sel.value || "all";
-  sel.innerHTML = `<option value="all">Toutes les années</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
-  if (["all", ...years.map(String)].includes(String(curYear))) sel.value = String(curYear);
-
-  const filterVal = sel.value;
-  const items = state.deadlines
-    .filter(d => filterVal === "all" || String(d.year) === filterVal)
-    .sort((a, b) => a.deadlineDate.localeCompare(b.deadlineDate));
-
-  $("deadlinesList").innerHTML = items.length ? items.map(dl => {
-    const daysLeft = diffDaysFromToday(dl.deadlineDate);
-    const isOverdue = dl.status !== "done" && daysLeft < 0;
-    let badgeCls = "prep", badgeText = "À préparer";
-    if (dl.status === "done") { badgeCls = "reserved"; badgeText = "Réservation terminée"; }
-    else if (isOverdue) { badgeCls = "overdue"; badgeText = `Échéance dépassée (${Math.abs(daysLeft)}j)`; }
-    else if (dl.status === "todo") { badgeCls = "todo"; badgeText = "À réserver"; }
-
-    let reminderHint = "";
-    if (dl.status !== "done" && daysLeft >= 0) {
-      if (daysLeft === 0) reminderHint = " · 🚨 Dernier jour aujourd'hui !";
-      else if (daysLeft <= 3) reminderHint = ` · ⚠️ Rappel J-${daysLeft}`;
-      else if (daysLeft <= 7) reminderHint = ` · 🔔 Rappel J-${daysLeft}`;
-    }
-
-    return `<article class="entry">
-      <div>
-        <h3>Date butoir : ${new Date(dl.deadlineDate + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" })} → ${escapeHtml(dl.weeksLabel)}</h3>
-        <p>Année ${dl.year}${reminderHint}</p>
-      </div>
-      <div style="text-align:right">
-        <span class="pill ${badgeCls}">${badgeText}</span>
-        <div class="actions" style="justify-content:flex-end;margin-top:6px">
-          <button type="button" class="secondary small" onclick="cycleDeadlineStatus('${dl.id}')">Changer statut</button>
-          <button type="button" class="danger small" onclick="deleteDeadline('${dl.id}')">X</button>
-        </div>
-      </div>
-    </article>`;
-  }).join("") : '<p class="muted">Aucune échéance enregistrée.</p>';
-}
-
-/* ==================== CALENDRIER MENSUEL & HEBDOMADAIRE ==================== */
-function renderCalendar() {
+  const options = { month: 'long', year: 'numeric' };
+  $("currentMonthLabel").textContent = dateObj.toLocaleDateString("fr-FR", options);
   $("calendarMonthPicker").value = activeCalendarMonth;
-  if (currentCalendarView === "month") renderMonthGrid();
-  else renderWeekGrid();
-}
 
-function renderMonthGrid() {
-  const [y, m] = activeCalendarMonth.split("-").map(Number);
-  const firstDay = new Date(y, m - 1, 1);
-  $("currentPeriodLabel").textContent = firstDay.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  let html = `
+    <div class="cal-header-day">Lun</div>
+    <div class="cal-header-day">Mar</div>
+    <div class="cal-header-day">Mer</div>
+    <div class="cal-header-day">Jeu</div>
+    <div class="cal-header-day">Ven</div>
+    <div class="cal-header-day">Sam</div>
+    <div class="cal-header-day">Dim</div>
+  `;
 
-  const p1 = state.settings.parent1Name || "Benjamin";
-  const headers = ["Sem.", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
-  let html = headers.map(h => `<div class="cal-header-day">${h}</div>`).join("");
-
-  const startOffset = (firstDay.getDay() + 6) % 7;
-  const gridStart = new Date(y, m - 1, 1 - startOffset);
+  const firstDayIndex = (dateObj.getDay() + 6) % 7;
   const daysInMonth = new Date(y, m, 0).getDate();
-  const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
-  const todayIso = isoDate(new Date());
+  const daysInPrevMonth = new Date(y, m - 1, 0).getDate();
 
-  for (let i = 0; i < totalCells; i++) {
-    const cellDate = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
-    if (i % 7 === 0) {
-      html += `<div class="cal-week-num">S${getISOWeek(cellDate)}</div>`;
-    }
-    const currIso = isoDate(cellDate);
-    const inMonth = cellDate.getMonth() === (m - 1);
+  for(let i = firstDayIndex; i > 0; i--){
+    const dayNum = daysInPrevMonth - i + 1;
+    html += `<div class="cal-day other-month"><div class="cal-date-num">${dayNum}</div></div>`;
+  }
+
+  const todayIso = isoDate(new Date());
+  for(let day = 1; day <= daysInMonth; day++){
+    const currIso = `${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
     const isToday = currIso === todayIso;
 
     const dayShifts = state.shifts.filter(s => s.date === currIso);
-    const daySlots = state.slots.filter(s => s.date === currIso && s.status !== "cancelled");
-    const dayDeadlines = state.deadlines.filter(d => d.deadlineDate === currIso);
-    const hasConflict = daySlots.some(s => s.conflicts && s.conflicts.length > 0);
+    const daySlots = state.slots.filter(s => s.date === currIso);
 
-    html += `<div class="cal-day ${!inMonth ? 'other-month' : ''} ${isToday ? 'today' : ''} ${dayDeadlines.length ? 'has-deadline' : ''} ${hasConflict ? 'has-conflict' : ''}">
-      <div class="cal-date-row">
-        <span class="cal-date-num">${cellDate.getDate()}</span>
-      </div>`;
-
-    dayDeadlines.forEach(dl => {
-      html += `<div class="cal-badge deadline" title="Échéance crèche : ${escapeHtml(dl.weeksLabel)}">⏰ Butoir ${escapeHtml(dl.weeksLabel)}</div>`;
-    });
+    html += `<div class="cal-day ${isToday ? 'today' : ''}">
+      <div class="cal-date-num">${day}</div>`;
 
     dayShifts.forEach(s => {
-      const isP1 = s.parent === p1;
-      const isRest = s.type !== "Travail";
-      const cls = isRest ? "rest" : (isP1 ? "ben" : "noe");
-      const tag = s.parent.slice(0, 1).toUpperCase();
-      html += `<div class="cal-badge ${cls}" title="${escapeHtml(s.parent)} : ${escapeHtml(s.type)} ${s.start || ''}-${s.end || ''}">[${tag}] ${isRest ? escapeHtml(s.type) : `${s.start.slice(0,5)}–${s.end.slice(0,5)}`}</div>`;
+      const shortParent = s.parent === "Benjamin" ? "B" : "N";
+      const cssClass = s.parent === "Benjamin" ? "ben" : "noe";
+      html += `<div class="cal-badge ${cssClass}" title="${s.parent}: ${s.type} ${s.start||''}">[${shortParent}] ${s.type} ${s.start?s.start.slice(0,5):''}</div>`;
     });
 
     daySlots.forEach(s => {
-      html += `<div class="cal-badge creche" title="Crèche : ${s.arrival}–${s.departure}">👶 ${s.arrival}–${s.departure}</div>`;
-      if (s.conflicts && s.conflicts.length) {
-        html += `<div class="cal-badge conflict" title="${escapeHtml(s.conflicts.join(', '))}">⚠️ Alerte horaire</div>`;
-      }
+      html += `<div class="cal-badge creche" title="Crèche: ${s.arrival}-${s.departure}">👶 ${s.arrival}</div>`;
     });
 
     html += `</div>`;
   }
-  $("calendarGrid").innerHTML = html;
+
+  grid.innerHTML = html;
 }
 
-function renderWeekGrid() {
-  const weekNum = getISOWeek(activeWeekStart);
-  const weekEnd = new Date(activeWeekStart.getFullYear(), activeWeekStart.getMonth(), activeWeekStart.getDate() + 6);
-  $("currentPeriodLabel").textContent = `Semaine S${weekNum} (${activeWeekStart.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} – ${weekEnd.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })})`;
-
-  const p1 = state.settings.parent1Name || "Benjamin";
-  const todayIso = isoDate(new Date());
-  let html = "";
-
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(activeWeekStart.getFullYear(), activeWeekStart.getMonth(), activeWeekStart.getDate() + i);
-    const currIso = isoDate(d);
-    const dayShifts = state.shifts.filter(s => s.date === currIso);
-    const daySlots = state.slots.filter(s => s.date === currIso && s.status !== "cancelled");
-    const dayDeadlines = state.deadlines.filter(dl => dl.deadlineDate === currIso);
-
-    html += `<div class="week-col ${currIso === todayIso ? 'today' : ''}">
-      <div class="week-col-head">
-        <span>${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</span>
-        <small>${d.toLocaleDateString("fr-FR", { month: "short" })}</small>
-      </div>`;
-
-    dayDeadlines.forEach(dl => {
-      html += `<div class="week-block deadline"><strong>⏰ Date butoir crèche</strong><br>${escapeHtml(dl.weeksLabel)}</div>`;
-    });
-
-    dayShifts.forEach(s => {
-      const isRest = s.type !== "Travail";
-      const cls = isRest ? "rest" : (s.parent === p1 ? "ben" : "noe");
-      html += `<div class="week-block ${cls}">
-        <strong>${escapeHtml(s.parent)}</strong> · ${escapeHtml(s.type)}<br>
-        ${s.start && s.end ? `${s.start} → ${s.end}` : "Journée complète"}
-        ${s.note ? `<br><small>${escapeHtml(s.note)}</small>` : ""}
-      </div>`;
-    });
-
-    daySlots.forEach(s => {
-      html += `<div class="week-block creche">
-        <strong>👶 Crèche (${slotStatusMeta(s.status).label})</strong><br>
-        ${s.arrival} → ${s.departure}<br>
-        <small>Dépôt : ${escapeHtml(s.dropoff)} · Récup : ${escapeHtml(s.pickup)}</small>
-      </div>`;
-      if (s.conflicts && s.conflicts.length) {
-        html += `<div class="week-block conflict">⚠️ ${escapeHtml(s.conflicts.join(" · "))}</div>`;
-      }
-    });
-
-    if (!dayDeadlines.length && !dayShifts.length && !daySlots.length) {
-      html += `<small class="muted" style="margin-top:8px">Aucun événement</small>`;
-    }
-    html += `</div>`;
-  }
-  $("weekGrid").innerHTML = html;
-}
-
-/* ==================== TABLEAU DE BORD & ALERTES ==================== */
-function renderDashboard() {
-  const monthShifts = state.shifts.filter(s => s.date.startsWith(activeCalendarMonth));
-  const monthSlots = state.slots.filter(s => s.date.startsWith(activeCalendarMonth) && s.status !== "cancelled");
-  const todoSlots = state.slots.filter(s => s.status === "todo" || s.status === "change");
-  const conflictSlots = monthSlots.filter(s => s.conflicts && s.conflicts.length > 0);
-
-  $("statShifts").textContent = monthShifts.length;
-  $("statSlots").textContent = monthSlots.length;
-  $("statTodo").textContent = todoSlots.length;
-  $("statConflicts").textContent = conflictSlots.length;
-
-  const alerts = [];
-
-  state.deadlines
-    .filter(d => d.status !== "done")
-    .sort((a, b) => a.deadlineDate.localeCompare(b.deadlineDate))
-    .slice(0, 3)
-    .forEach(dl => {
-      const diff = diffDaysFromToday(dl.deadlineDate);
-      const dateStr = new Date(dl.deadlineDate + "T12:00:00").toLocaleDateString("fr-FR");
-      if (diff < 0) {
-        alerts.push(`<div class="note bad">🚨 <strong>Échéance crèche dépassée (${dateStr})</strong> : réservation pour <strong>${escapeHtml(dl.weeksLabel)}</strong> en retard de ${Math.abs(diff)} jour(s).</div>`);
-      } else if (diff === 0) {
-        alerts.push(`<div class="note bad">⏰ <strong>Dernier jour aujourd'hui (${dateStr})</strong> pour valider la réservation <strong>${escapeHtml(dl.weeksLabel)}</strong> !</div>`);
-      } else if (diff <= 7) {
-        alerts.push(`<div class="note warning">🔔 <strong>Échéance crèche dans ${diff} jour(s) (${dateStr})</strong> : lot <strong>${escapeHtml(dl.weeksLabel)}</strong> à réserver.</div>`);
-      } else {
-        alerts.push(`<div class="note">📅 Prochaine échéance crèche le <strong>${dateStr}</strong> (dans ${diff} jours) pour <strong>${escapeHtml(dl.weeksLabel)}</strong>.</div>`);
-      }
-    });
-
-  if (!state.deadlines.length) {
-    alerts.push(`<div class="note warning">ℹ️ Aucun échéancier annuel configuré. Importez le fichier Excel de la crèche dans l'onglet <strong>Échéancier Annuel</strong>.</div>`);
-  }
-
-  if (conflictSlots.length) {
-    alerts.push(`<div class="note bad">⚠️ <strong>${conflictSlots.length} conflit(s) d'horaires crèche</strong> détecté(s) sur ${activeCalendarMonth} (dépassement ouverture/fermeture).</div>`);
-  }
-
-  $("alertsContainer").innerHTML = alerts.join("");
-}
-
-/* ==================== EXPORTS ICS & SAUVEGARDE JSON ==================== */
-function downloadBlob(blob, filename) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-}
-
-function icsStamp(dateObj) {
-  return dateObj.getFullYear() +
-    String(dateObj.getMonth() + 1).padStart(2, "0") +
-    String(dateObj.getDate()).padStart(2, "0") + "T" +
-    String(dateObj.getHours()).padStart(2, "0") +
-    String(dateObj.getMinutes()).padStart(2, "0") + "00";
-}
-
-$("exportIcs").onclick = () => {
-  const active = state.slots.filter(s => s.status !== "cancelled");
-  if (!active.length) { notify("Aucun créneau de garde à exporter.", "warn"); return; }
-  const child = state.settings.childName || "Élise";
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Planning Creche//FR", "CALSCALE:GREGORIAN"];
-  active.forEach(s => {
-    const start = new Date(`${s.date}T${s.arrival}:00`);
-    const end = new Date(`${s.date}T${s.departure}:00`);
-    lines.push(
-      "BEGIN:VEVENT",
-      `UID:creche-${s.id}@planning-creche`,
-      `DTSTAMP:${icsStamp(new Date())}`,
-      `DTSTART:${icsStamp(start)}`,
-      `DTEND:${icsStamp(end)}`,
-      `SUMMARY:Crèche ${child} (${slotStatusMeta(s.status).label})`,
-      `DESCRIPTION:Dépôt : ${s.dropoff} | Récupération : ${s.pickup}`,
-      "END:VEVENT"
-    );
-  });
-  lines.push("END:VCALENDAR");
-  downloadBlob(new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }), "reservations-creche.ics");
-};
-
-$("exportWorkIcs").onclick = () => {
-  if (!state.shifts.length) { notify("Aucun poste à exporter.", "warn"); return; }
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Planning Creche//FR", "CALSCALE:GREGORIAN"];
-  state.shifts.forEach(s => {
-    if (s.start && s.end) {
-      const start = new Date(`${s.date}T${s.start}:00`);
-      const end = new Date(`${s.date}T${s.end}:00`);
-      if (end <= start) end.setDate(end.getDate() + 1);
-      lines.push(
-        "BEGIN:VEVENT",
-        `UID:shift-${s.id}@planning-creche`,
-        `DTSTAMP:${icsStamp(new Date())}`,
-        `DTSTART:${icsStamp(start)}`,
-        `DTEND:${icsStamp(end)}`,
-        `SUMMARY:${s.parent} - ${s.type}${s.note ? " (" + s.note + ")" : ""}`,
-        "END:VEVENT"
-      );
-    }
-  });
-  lines.push("END:VCALENDAR");
-  downloadBlob(new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }), "plannings-parents.ics");
-};
-
-$("exportJson").onclick = () => {
-  downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }), `planning-creche-backup-${isoDate(new Date())}.json`);
-};
-
-$("importJson").onchange = async e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  try {
-    const data = JSON.parse(await f.text());
-    if (!data || typeof data !== "object" || !Array.isArray(data.shifts)) {
-      throw new Error("Format invalide");
-    }
-    state = {
-      ...defaultState,
-      ...data,
-      settings: { ...defaultState.settings, ...(data.settings || {}) },
-      shifts: data.shifts || [],
-      slots: data.slots || [],
-      deadlines: data.deadlines || [],
-      importPresets: data.importPresets || []
-    };
-    persist();
-    loadSettingsUI();
-    notify("Sauvegarde restaurée avec succès.");
-  } catch {
-    notify("Fichier de sauvegarde JSON invalide.", "err");
-  }
-  e.target.value = "";
-};
-
-$("clearAll").onclick = () => {
-  if (confirm("Voulez-vous vraiment effacer toutes les données locales ?")) {
-    state = JSON.parse(JSON.stringify(defaultState));
-    persist();
-    loadSettingsUI();
-    notify("Toutes les données ont été réinitialisées.");
-  }
-};
-
-/* ==================== INITIALISATION ==================== */
-function renderAll() {
-  renderDashboard();
+function changeCalendarMonth(val){
+  if(!val) return;
+  activeCalendarMonth = val;
   renderCalendar();
-  renderShifts();
-  renderSlots();
-  renderDeadlines();
-  renderImportPresets();
 }
 
-$("shiftDate").value = isoDate(today);
-loadSettingsUI();
-setCalendarView(currentCalendarView);
-renderAll();
+function offsetMonth(delta){
+  const [y, m] = activeCalendarMonth.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  activeCalendarMonth = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  renderCalendar();
+}
+
+function deleteShift(id){state.shifts=state.shifts.filter(x=>x.id!==id);persist();msg("Poste supprimé.")}
+function deleteSlot(id){state.slots=state.slots.filter(x=>x.id!==id);persist();msg("Créneau supprimé.")}
+function cycleStatus(id){const s=state.slots.find(x=>x.id===id);if(!s)return;s.status=s.status==="todo"?"reserved":s.status==="reserved"?"change":"todo";persist()}
+function uuid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function validDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)}
+
+$("saveSettings").onclick=readSettings;
+
+$("addShift").onclick=()=>{
+ const s={id:uuid(),parent:$("parent").value,date:$("shiftDate").value,type:$("shiftType").value,start:$("shiftStart").value,end:$("shiftEnd").value,note:$("workplace").value.trim()};
+ if(!validDate(s.date)){msg("Choisissez une date de poste.");return}
+ state.shifts.push(s);persist();msg("Poste ajouté.");
+};
+
+$("shiftFilter").onchange=render;
+
+function minutesOf(t){if(!t)return null;const [h,m]=t.split(":").map(Number);return h*60+m}
+function timeOf(m){m=Math.max(0,Math.min(1439,Math.round(m)));return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function workForDay(parent,date){
+ const d=new Date(date+"T12:00:00");d.setDate(d.getDate()-1);const prev=isoDate(d);
+ const intervals=[];let nightEnded=false;
+ for(const s of state.shifts){
+  if(s.parent!==parent||s.type!=="Travail"||!s.start||!s.end)continue;
+  const a=minutesOf(s.start),b=minutesOf(s.end);
+  if(s.date===date){
+   if(b>a) intervals.push({start:a,end:b,night:false});
+   else intervals.push({start:a,end:1440,night:true});
+  }
+  if(s.date===prev&&b<=a){intervals.push({start:0,end:b,night:true});nightEnded=true;}
+ }
+ if(!intervals.length)return null;
+ return {start:Math.min(...intervals.map(x=>x.start)),end:Math.max(...intervals.map(x=>x.end)),nightEnded};
+}
+function workdays(month){
+ const [y,m]=month.split("-").map(Number),last=new Date(y,m,0).getDate(),days=[];
+ for(let n=1;n<=last;n++){const d=new Date(y,m-1,n);if(d.getDay()!==0&&d.getDay()!==6)days.push(isoDate(d));}
+ return days;
+}
+function commuteSetting(parent,direction){
+ const key=(direction==="toWork"?"nurseryToWork":"workToNursery")+(parent==="Benjamin"?"Benjamin":"Noemie");
+ return Math.max(0,Number(state.settings[key] ?? state.settings.workToNursery ?? 20));
+}
+function recoveryEnd(parent,date,work){
+ if(!work?.nightEnded)return 0;
+ const prev=new Date(date+"T12:00:00");prev.setDate(prev.getDate()-1);const prevIso=isoDate(prev);
+ const night=state.shifts.find(s=>s.parent===parent&&s.type==="Travail"&&s.date===prevIso&&s.start&&s.end&&minutesOf(s.end)<=minutesOf(s.start));
+ if(!night)return 0;
+ return minutesOf(night.end)+Math.max(0,Number(state.settings[parent==="Benjamin"?"recoveryBenjamin":"recoveryNoemie"])||0)*60;
+}
+
+$("autoPlan").onclick=()=>{
+ const month=activeCalendarMonth;
+ const open=minutesOf(state.settings.nurseryOpen)??0,close=minutesOf(state.settings.nurseryClose)??1439;
+ const homeToNursery = Number(state.settings.homeToNursery) || 15;
+ const transmissionBuffer = Number(state.settings.transmissionBuffer) || 20;
+ let made=0,notNeeded=0;
+
+ for(const date of workdays(month)){
+  if(state.slots.some(s=>s.date===date))continue;
+  const b=workForDay("Benjamin",date),n=workForDay("Noémie",date);
+
+  if(!b && !n){notNeeded++;continue;}
+
+  let dropParent, pickupParent, rawArrival, rawDeparture;
+
+  if(b && n){
+    const candidates=[{name:"Benjamin",work:b},{name:"Noémie",work:n}];
+    const dropCandidates=candidates.map(x=>({...x,latestDrop:x.work.start-commuteSetting(x.name,"toWork")})).sort((x,y)=>y.latestDrop-x.latestDrop);
+    dropParent=dropCandidates[0];
+
+    // Ajout de la marge de transmission (transmissionBuffer) à l'heure de fin du poste récupérateur
+    const pickupCandidates=candidates.map(x=>({...x,earliestPickup:Math.max(x.work.end + transmissionBuffer + commuteSetting(x.name,"nurseryToWork"), recoveryEnd(x.name,date,x.work))})).sort((x,y)=>x.earliestPickup-y.earliestPickup);
+    pickupParent=pickupCandidates[0];
+
+    rawArrival=dropParent.latestDrop;
+    rawDeparture=pickupParent.earliestPickup;
+  } else {
+    const working = b ? {name:"Benjamin",work:b} : {name:"Noémie",work:n};
+    const offParent = b ? "Noémie" : "Benjamin";
+
+    dropParent = {name: offParent};
+    pickupParent = {name: offParent};
+
+    rawArrival = working.work.start - homeToNursery;
+    // Ajout également de la marge de transmission pour le parent seul
+    rawDeparture = working.work.end + transmissionBuffer + homeToNursery;
+  }
+
+  const arrival=Math.max(open,rawArrival);
+  const departure=Math.min(close,rawDeparture);
+
+  state.slots.push({
+    id:uuid(),
+    date,
+    arrival:timeOf(arrival),
+    departure:timeOf(departure),
+    dropoff: dropParent.name,
+    pickup: pickupParent.name,
+    status:"todo",
+    conflicts:[],
+    autoGenerated:true
+  });
+  made++;
+ }
+ persist();
+ msg(made+" proposition(s) automatique(s) générée(s) avec marge de transmission.");
+};
+
+$("clearDrafts").onclick=()=>{
+ state.slots=state.slots.filter(s=>!(s.autoGenerated&&s.status!=="reserved"));
+ persist();
+ msg("Propositions non réservées nettoyées.");
+};
+
+$("exportIcs").onclick=()=>{
+ const slots=state.slots;if(!slots.length){msg("Aucun créneau à exporter.");return}
+ const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Planning Creche MVP//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+ for(const s of slots){
+  let start=new Date(`${s.date}T${s.arrival}:00`), end=new Date(`${s.date}T${s.departure}:00`);
+  if(end<=start)end.setDate(end.getDate()+1);
+  const stamp=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"00";
+  lines.push("BEGIN:VEVENT","UID:"+s.id+"@planning-creche","DTSTAMP:"+stamp(new Date()),"DTSTART:"+stamp(start),"DTEND:"+stamp(end),"SUMMARY:Crèche - "+s.dropoff+"/"+s.pickup,"END:VEVENT");
+ }
+ lines.push("END:VCALENDAR");
+ download(new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}),"planning-creche.ics");
+};
+
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+
+$("exportJson").onclick=()=>download(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),"planning-creche-sauvegarde.json");
+$("importJson").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    state=JSON.parse(await f.text());
+    persist();loadSettings();msg("Import réussi.");
+  }catch{msg("Fichier JSON invalide.");}
+};
+$("clearAll").onclick=()=>{
+  if(confirm("Effacer toutes les données ?")){state=JSON.parse(JSON.stringify(defaultState));persist();loadSettings();msg("Données effacées.");}
+};
+
+$("shiftDate").value=isoDate(today);
+loadSettings();
+render();
 </script>
 </body>
 </html>
-Traité et analysé dans le code
