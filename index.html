@@ -593,14 +593,15 @@ let currentCalendarView = state.settings.defaultView || "month";
 const FB_CONFIG_KEY = "planningCrecheFirebaseConfig";
 const FB_SESSION_KEY = "planningCrecheFirebaseSession";
 
-let fbConfig = { projectId: "", apiKey: "", householdId: "" };
+const FB_DEFAULTS = { projectId: "planning-creche", apiKey: "AIzaSyDLiV4kGd-Gv6Cia03f2PxyoRaR9IGmHWg", householdId: "10062026" };
+let fbConfig = { ...FB_DEFAULTS };
 try {
   const rawCfg = JSON.parse(localStorage.getItem(FB_CONFIG_KEY) || "null");
   if (rawCfg && typeof rawCfg === "object") {
     fbConfig = {
-      projectId: String(rawCfg.projectId || "").trim(),
-      apiKey: String(rawCfg.apiKey || "").trim(),
-      householdId: String(rawCfg.householdId || "").trim()
+      projectId: String(rawCfg.projectId || FB_DEFAULTS.projectId).trim(),
+      apiKey: String(rawCfg.apiKey || FB_DEFAULTS.apiKey).trim(),
+      householdId: String(rawCfg.householdId || FB_DEFAULTS.householdId).trim()
     };
   }
 } catch {}
@@ -948,7 +949,7 @@ $("signOutFb").onclick = () => {
 };
 
 $("disconnectFb").onclick = () => {
-  fbConfig = { projectId: "", apiKey: "", householdId: "" };
+  fbConfig = { ...FB_DEFAULTS };
   localStorage.removeItem(FB_CONFIG_KEY);
   saveFirebaseSession(null);
   notify("Configuration Firebase réinitialisée.");
