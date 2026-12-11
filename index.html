@@ -250,7 +250,7 @@ tr:last-child td{border-bottom:0}
       <div class="actions"><button type="button" id="addShift">Ajouter le poste</button></div>
     </section>
 
-    <section class="card" style="margin-top:14px">
+    <section class="card hidden">
       <h2>Import Excel (.xlsx, .xls) ou CSV</h2>
       <p class="sub">Importez un planning sans écraser les données existantes, avec détection automatique des colonnes et des doublons.</p>
       <div class="fields">
@@ -394,6 +394,10 @@ tr:last-child td{border-bottom:0}
   </div>
 
   <div id="tab-settings" class="tab-content hidden">
+    <section class="card" style="margin-bottom:14px"><h2>Habillage / déshabillage</h2>
+      <label for="dressingMinutes">Minutes avant la prise de poste, et autant après la fin</label>
+      <input id="dressingMinutes" type="number" min="0" max="60" step="1" onchange="state.settings.dressingMinutes=Math.max(0,Number(this.value)||0);persist();notify('Enregistré. Recalculez les besoins du mois.')">
+    </section>
     <section class="card">
       <h2>Paramètres familiaux et règles de calcul</h2>
       <div class="fields" style="margin-top:10px">
@@ -1436,6 +1440,7 @@ function computeNeedForDate(date) {
   const homeToNursery = Number(state.settings.homeToNursery) || 15;
   const buffer = Number(state.settings.transmissionBuffer) || 20;
   const minDur = Number(state.settings.minDuration) || 0;
+  const dressing = Number(state.settings.dressingMinutes) || 0;
 
   const w1 = workForDay(p1, date);
   const w2 = workForDay(p2, date);
@@ -1450,7 +1455,7 @@ function computeNeedForDate(date) {
     const dropCandidates = candidates.map(x => {
       const rec = recoveryEnd(x.name, date, x.work);
       const earliestDrop = rec > 0 ? rec + homeToNursery : 0;
-      const latestDrop = x.work.start - commuteSetting(x.name, "toWork");
+      const latestDrop = x.work.start - dressing - commuteSetting(x.name, "toWork");
       return { ...x, latestDrop, earliestDrop };
     }).sort((a, b) => b.latestDrop - a.latestDrop);
 
@@ -1458,7 +1463,7 @@ function computeNeedForDate(date) {
     rawArrival = dropParent.latestDrop;
 
     const pickupCandidates = candidates.map(x => {
-      const endWithWork = x.work.end + buffer + commuteSetting(x.name, "toNursery");
+      const endWithWork = x.work.end + buffer + dressing + commuteSetting(x.name, "toNursery");
       const endWithRec = recoveryEnd(x.name, date, x.work) + homeToNursery;
       return { ...x, earliestPickup: Math.max(endWithWork, endWithRec) };
     }).sort((a, b) => a.earliestPickup - b.earliestPickup);
@@ -1474,8 +1479,8 @@ function computeNeedForDate(date) {
     if (offRecEnd > 0) {
       dropParent = { name: working.name };
       pickupParent = { name: offName };
-      rawArrival = Math.max(open, working.work.start - commuteSetting(working.name, "toWork"));
-      rawDeparture = Math.min(offRecEnd + homeToNursery, working.work.end + buffer + commuteSetting(working.name, "toNursery"));
+      rawArrival = Math.max(open, working.work.start - dressing - commuteSetting(working.name, "toWork"));
+      rawDeparture = Math.min(offRecEnd + homeToNursery, working.work.end + buffer + dressing + commuteSetting(working.name, "toNursery"));
     } else {
       return null;
     }
@@ -2363,8 +2368,8 @@ function deleteModel() {
 }
 
 const renderAllBeforeModels = renderAll;
-renderAll = function () { renderAllBeforeModels(); renderModels(); };
-renderModels();
+renderAll = function () { renderAllBeforeModels(); renderModels(); $("dressingMinutes").value = Number(state.settings.dressingMinutes) || 0; };
+renderAll();
 </script>
 </body>
 </html>
