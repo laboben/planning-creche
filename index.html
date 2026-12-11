@@ -223,7 +223,7 @@ tr:last-child td{border-bottom:0}
           <div><label for="mdStart">Début</label><input id="mdStart" type="time"></div>
           <div><label for="mdEnd">Fin</label><input id="mdEnd" type="time"></div>
         </div>
-        <div class="actions"><button type="button" onclick="saveModel()">Enregistrer le modèle</button><button type="button" class="danger" onclick="deleteModel()">Supprimer</button></div>
+        <div class="actions"><button type="button" onclick="saveModel()">Enregistrer le modèle</button><button type="button" class="danger" onclick="deleteModel()">Supprimer</button><button type="button" class="secondary" onclick="restoreModels()">Rétablir les 4 modèles d'origine</button></div>
       </details>
       <div class="fields" style="margin-top:10px"><div><label for="modelDays">Jours (ex. 3, 4, 10)</label><input id="modelDays"></div></div>
       <div class="actions"><button type="button" onclick="applyModel()">Appliquer à ces jours</button></div></section>
@@ -2328,7 +2328,7 @@ const DEFAULT_MODELS = [
 ];
 
 function renderModels() {
-  if (!Array.isArray(state.models)) state.models = DEFAULT_MODELS.map(m => ({ ...m }));
+  if (!Array.isArray(state.models) || !state.models.length) state.models = DEFAULT_MODELS.map(m => ({ ...m }));
   $("modelButtons").innerHTML = state.models.map(m =>
     `<button type="button" class="secondary" onclick="useModel('${escapeHtml(m.start)}','${escapeHtml(m.end)}'${m.who ? `,'${escapeHtml(m.who)}'` : ""})">${escapeHtml(m.name)} ${escapeHtml(m.start)}–${escapeHtml(m.end)}</button>`).join("");
   const current = $("mdPick").value;
@@ -2337,6 +2337,14 @@ function renderModels() {
   const who = $("mdWho").value;
   $("mdWho").innerHTML = `<option value="">Au choix</option><option value="parent1Name">${escapeHtml(state.settings.parent1Name)}</option><option value="parent2Name">${escapeHtml(state.settings.parent2Name)}</option>`;
   $("mdWho").value = who;
+}
+
+function restoreModels() {
+  const ids = new Set(DEFAULT_MODELS.map(m => m.id));
+  state.models = [...DEFAULT_MODELS.map(m => ({ ...m })), ...state.models.filter(m => !ids.has(m.id))];
+  persist();
+  fillModelForm();
+  notify("Modèles d'origine rétablis.");
 }
 
 function fillModelForm() {
