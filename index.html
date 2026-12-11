@@ -123,6 +123,16 @@ tr:last-child td{border-bottom:0}
   body{background:#fff;color:#000}
   .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
 }
+[data-date]{cursor:pointer}
+#quickAdd{border:1px solid var(--line);border-radius:14px;padding:16px;width:min(360px,92vw);color:var(--ink)}
+#quickAdd::backdrop{background:#0006}
+@media(max-width:720px){
+  header{padding:10px}header p{display:none}h1{font-size:1.1rem}
+  main{padding:8px}
+  .nav-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.tab-btn{white-space:nowrap}
+  #tab-dashboard .card{padding:10px}#tab-dashboard .note{padding:7px 9px;font-size:.82rem}
+  .stats{grid-template-columns:repeat(4,1fr);gap:5px}.stat{padding:6px}.stat span{font-size:.66rem}
+}
 </style>
 </head>
 <body>
@@ -148,7 +158,7 @@ tr:last-child td{border-bottom:0}
   </nav>
 
   <div id="tab-dashboard" class="tab-content">
-    <section class="card" style="margin-bottom:14px"><h2>Qui dépose, qui récupère ?</h2><div id="todayBox" class="list"></div><div id="checkBox" class="list" style="margin-top:8px"></div></section>
+    <section class="card" style="margin-bottom:14px"><h2>Qui dépose, qui récupère ?</h2><div id="todayBox" class="list"></div><div id="checkBox" class="list" style="margin-top:8px"></div><div id="alertsContainer" style="display:grid;gap:8px;margin-top:12px"></div></section>
     <section class="card">
       <h2>Tableau de bord familial</h2>
       <p class="sub">Synthèse immédiate des gardes, échéances et anomalies détectées.</p>
@@ -158,7 +168,7 @@ tr:last-child td{border-bottom:0}
         <div class="stat"><strong id="statTodo">0</strong><span>Réservations à traiter</span></div>
         <div class="stat"><strong id="statConflicts">0</strong><span>Conflits / alertes</span></div>
       </div>
-      <div id="alertsContainer" style="display:grid;gap:8px;margin-top:12px"></div>
+      
       <div class="actions">
         <button type="button" onclick="switchTab('plannings')">+ Saisir / Importer un planning</button>
         <button type="button" class="secondary" onclick="runAutoPlan()">⚡ Calculer les besoins du mois</button>
@@ -1878,7 +1888,7 @@ function renderMonthGrid() {
     const dayDeadlines = state.deadlines.filter(d => d.deadlineDate === currIso);
     const hasConflict = daySlots.some(s => s.conflicts && s.conflicts.length > 0);
 
-    html += `<div class="cal-day ${!inMonth ? 'other-month' : ''} ${isToday ? 'today' : ''} ${dayDeadlines.length ? 'has-deadline' : ''} ${hasConflict ? 'has-conflict' : ''}">
+    html += `<div data-date="${currIso}" class="cal-day ${!inMonth ? 'other-month' : ''} ${isToday ? 'today' : ''} ${dayDeadlines.length ? 'has-deadline' : ''} ${hasConflict ? 'has-conflict' : ''}">
       <div class="cal-date-row">
         <span class="cal-date-num">${cellDate.getDate()}</span>
       </div>`;
@@ -1923,7 +1933,7 @@ function renderWeekGrid() {
     const daySlots = state.slots.filter(s => s.date === currIso && s.status !== "cancelled");
     const dayDeadlines = state.deadlines.filter(dl => dl.deadlineDate === currIso);
 
-    html += `<div class="week-col ${currIso === todayIso ? 'today' : ''}">
+    html += `<div data-date="${currIso}" class="week-col ${currIso === todayIso ? 'today' : ''}">
       <div class="week-col-head">
         <span>${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</span>
         <small>${d.toLocaleDateString("fr-FR", { month: "short" })}</small>
@@ -2201,6 +2211,55 @@ function renderExtras() {
 const baseRenderAll = renderAll;
 renderAll = function () { baseRenderAll(); renderExtras(); };
 renderAll();
+</script>
+<dialog id="quickAdd">
+  <h2 id="quickTitle"></h2>
+  <label for="quickParent">Parent</label><select id="quickParent"></select>
+  <div class="actions" id="quickModels"></div>
+  <div id="quickList" class="list" style="margin-top:10px"></div>
+  <div class="actions"><button type="button" class="secondary" onclick="$('quickAdd').close()">Fermer</button></div>
+</dialog>
+<script>
+let quickDate = "";
+
+function drawQuickList() {
+  $("quickList").innerHTML = state.shifts.filter(x => x.date === quickDate).map(x =>
+    `<div class="entry"><span>${escapeHtml(x.parent)} ${escapeHtml(x.start || x.type)}${x.end ? "–" + escapeHtml(x.end) : ""}</span><button type="button" class="danger small" onclick="deleteShift('${x.id}');drawQuickList()">Supprimer</button></div>`).join("");
+}
+
+function quickShift(model) {
+  const parent = $("quickParent").value;
+  model.click();
+  if (!model.getAttribute("onclick").includes("Name")) $("parent").value = parent;
+  const who = $("parent").value;
+  if (state.shifts.some(x => x.date === quickDate && x.parent === who && x.start === $("shiftStart").value)) {
+    notify("Ce poste est déjà saisi.", "warn");
+    return;
+  }
+  $("shiftDate").value = quickDate;
+  $("addShift").click();
+  $("quickParent").value = who;
+  drawQuickList();
+}
+
+document.addEventListener("click", e => {
+  const cell = e.target.closest("[data-date]");
+  if (!cell) return;
+  quickDate = cell.dataset.date;
+  $("quickTitle").textContent = new Date(quickDate + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  $("quickParent").innerHTML = $("parent").innerHTML;
+  $("quickModels").innerHTML = "";
+  document.querySelectorAll('[onclick^="useModel"]').forEach(model => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "small";
+    b.textContent = model.textContent;
+    b.onclick = () => quickShift(model);
+    $("quickModels").appendChild(b);
+  });
+  drawQuickList();
+  $("quickAdd").showModal();
+});
 </script>
 </body>
 </html>
