@@ -148,6 +148,7 @@ tr:last-child td{border-bottom:0}
   </nav>
 
   <div id="tab-dashboard" class="tab-content">
+    <section class="card" style="margin-bottom:14px"><h2>Qui dépose, qui récupère ?</h2><div id="todayBox" class="list"></div><div id="checkBox" class="list" style="margin-top:8px"></div></section>
     <section class="card">
       <h2>Tableau de bord familial</h2>
       <p class="sub">Synthèse immédiate des gardes, échéances et anomalies détectées.</p>
@@ -200,6 +201,11 @@ tr:last-child td{border-bottom:0}
   </div>
 
   <div id="tab-plannings" class="tab-content hidden">
+    <section class="card" style="margin-bottom:14px"><h2>Postes types en série</h2>
+      <p class="sub">Choisissez le parent ci-dessous, un modèle, ajustez les heures, puis indiquez les jours du mois affiché.</p>
+      <div class="actions"><button type="button" class="secondary" onclick="useModel('07:00','19:00')">Jour 07h–19h</button><button type="button" class="secondary" onclick="useModel('19:00','07:00')">Nuit 19h–07h</button><button type="button" class="secondary" onclick="useModel('09:00','16:42','parent1Name')">Transverse Ben 09h–16h42</button><button type="button" class="secondary" onclick="useModel('07:00','15:00','parent2Name')">Transverse Noé 07h–15h</button></div>
+      <div class="fields" style="margin-top:10px"><div><label for="modelDays">Jours (ex. 3, 4, 10)</label><input id="modelDays"></div></div>
+      <div class="actions"><button type="button" onclick="applyModel()">Appliquer à ces jours</button></div></section>
     <section class="card">
       <h2>Saisie manuelle d'un poste</h2>
       <div class="fields">
@@ -286,6 +292,11 @@ tr:last-child td{border-bottom:0}
   </div>
 
   <div id="tab-reservations" class="tab-content hidden">
+    <section class="card" style="margin-bottom:14px"><h2>Fermetures, relais et coût</h2>
+      <div class="fields"><div><label for="closeFrom">Fermeture du</label><input id="closeFrom" type="date"></div><div><label for="closeTo">au (inclus)</label><input id="closeTo" type="date"></div><div><label for="hourlyRate">Tarif horaire (€)</label><input id="hourlyRate" type="number" step="0.01" min="0" onchange="state.settings.hourlyRate=Number(this.value);persist()"></div>
+      <div><label for="relayDate">Jour du relais</label><input id="relayDate" type="date"></div><div><label for="relayWho">Relais (vide = supprimer)</label><input id="relayWho" placeholder="Grands-parents, nounou…"></div></div>
+      <div class="actions"><button type="button" onclick="addClosure()">Ajouter la fermeture</button><button type="button" class="secondary" onclick="saveRelay()">Enregistrer le relais</button></div>
+      <p id="costBox" class="note"></p><div id="closureList" class="actions"></div></section>
     <section class="card">
       <h2>Calcul automatique & gestion des réservations</h2>
       <p class="sub">Distingue le besoin théorique calculé, la réservation souhaitée et la confirmation de la crèche.</p>
@@ -754,7 +765,7 @@ function mergeStates(base, local, remote) {
   for (const k of new Set([...Object.keys(local.settings || {}), ...Object.keys(remote.settings || {})])) {
     out.settings[k] = pick(base?.settings?.[k], local.settings?.[k], remote.settings?.[k]);
   }
-  for (const col of ["shifts", "slots", "deadlines", "importPresets"]) {
+  for (const col of ["shifts", "slots", "deadlines", "importPresets", "closures", "relays"]) {
     const map = list => new Map((list || []).map(x => [x.id, x]));
     const b = map(base?.[col]), l = map(local[col]), r = map(remote[col]);
     out[col] = [...new Set([...l.keys(), ...r.keys()])]
@@ -1492,7 +1503,7 @@ function runAutoPlan() {
     const date = isoDate(dateObj);
 
     const existingIdx = state.slots.findIndex(s => s.date === date);
-    const proposal = computeNeedForDate(date);
+    const proposal = (state.closures || []).some(c => c.id === date) ? null : computeNeedForDate(date);
 
     if (existingIdx !== -1) {
       const existing = state.slots[existingIdx];
@@ -2111,6 +2122,85 @@ renderAll();
 if (isFirebaseAuthenticated()) {
   pullFromFirebase(true);
 }
+</script>
+<script>
+function useModel(a, b, who) { if (who) $("parent").value = state.settings[who]; $("shiftStart").value = a; $("shiftEnd").value = b; $("shiftType").value = "Travail"; }
+
+function applyModel() {
+  const [y, m] = activeCalendarMonth.split("-").map(Number);
+  const max = new Date(y, m, 0).getDate();
+  const days = [...new Set(($("modelDays").value.match(/\d+/g) || []).map(Number))].filter(d => d >= 1 && d <= max);
+  let n = 0;
+  days.forEach(d => {
+    const date = `${activeCalendarMonth}-${String(d).padStart(2, "0")}`;
+    const before = state.shifts.length;
+    $("shiftDate").value = date;
+    if (!state.shifts.some(x => x.date === date && x.parent === $("parent").value && x.start === $("shiftStart").value)) $("addShift").click();
+    n += state.shifts.length - before;
+  });
+  notify(`${n} poste(s) ajouté(s) sur ${activeCalendarMonth}.`);
+}
+
+function addClosure() {
+  const from = $("closeFrom").value, to = $("closeTo").value || from;
+  if (!from || to < from) { notify("Vérifiez les dates de fermeture.", "warn"); return; }
+  state.closures = state.closures || [];
+  for (let d = from; d <= to; d = addDaysIso(d, 1)) {
+    if (!state.closures.some(c => c.id === d)) state.closures.push({ id: d });
+  }
+  state.slots = state.slots.filter(x => !(x.autoGenerated && x.status === "todo" && state.closures.some(c => c.id === x.date)));
+  persist();
+}
+
+function removeClosure(id) { state.closures = state.closures.filter(c => c.id !== id); persist(); }
+
+function saveRelay() {
+  const id = $("relayDate").value, who = $("relayWho").value.trim();
+  if (!id) { notify("Choisissez le jour du relais.", "warn"); return; }
+  state.relays = (state.relays || []).filter(r => r.id !== id);
+  if (who) state.relays.push({ id, who });
+  persist();
+}
+
+function renderExtras() {
+  const closed = new Set((state.closures || []).map(c => c.id));
+  const relay = d => (state.relays || []).find(r => r.id === d)?.who;
+  const fr = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const now = isoDate(new Date());
+  $("todayBox").innerHTML = [now, addDaysIso(now, 1)].map(d => {
+    const x = state.slots.find(v => v.date === d && v.status !== "cancelled");
+    const text = closed.has(d) ? "Crèche fermée" : x ? `Dépôt ${escapeHtml(x.arrival)} : <strong>${escapeHtml(x.dropoff)}</strong> · Récupération ${escapeHtml(x.departure)} : <strong>${escapeHtml(x.pickup)}</strong>` : "Aucune garde prévue";
+    return `<div class="note"><strong>${fr(d)}</strong> — ${text}${relay(d) ? ` · Relais : ${escapeHtml(relay(d))}` : ""}</div>`;
+  }).join("");
+
+  const issues = [];
+  state.slots.filter(x => x.date >= now && x.status !== "cancelled").sort((a, b) => a.date.localeCompare(b.date)).forEach(x => {
+    if (closed.has(x.date)) issues.push([x.date, relay(x.date) ? "" : "crèche fermée : réservation à annuler, relais à prévoir"]);
+    else if (x.conflicts?.length && !relay(x.date)) issues.push([x.date, "horaires hors ouverture, sans relais"]);
+    if (x.status === "reserved" && !closed.has(x.date)) {
+      const need = computeNeedForDate(x.date);
+      const a = x.confirmedArrival || x.arrival, b = x.confirmedDeparture || x.departure;
+      if (!need) issues.push([x.date, "réservé mais plus nécessaire"]);
+      else if (need.arrival !== a || need.departure !== b) issues.push([x.date, `réservé ${a}–${b}, besoin actuel ${need.arrival}–${need.departure}`]);
+    }
+  });
+  closed.forEach(d => {
+    const day = new Date(d + "T12:00:00").getDay();
+    if (d >= now && day % 6 && !relay(d) && computeNeedForDate(d) && !issues.some(i => i[0] === d && i[1])) issues.push([d, "crèche fermée, sans relais"]);
+  });
+  $("checkBox").innerHTML = issues.filter(i => i[1]).slice(0, 8).map(([d, t]) => `<div class="note warning">⚠️ ${fr(d)} : ${escapeHtml(t)}</div>`).join("");
+
+  const mins = state.slots.filter(x => x.date.startsWith(activeCalendarMonth) && x.status === "reserved")
+    .reduce((t, x) => t + Math.max(0, minutesOf(x.confirmedDeparture || x.departure) - minutesOf(x.confirmedArrival || x.arrival)), 0);
+  const rate = Number(state.settings.hourlyRate) || 0;
+  $("hourlyRate").value = rate || "";
+  $("costBox").textContent = `${activeCalendarMonth} : ${(mins / 60).toFixed(2)} h réservées · estimation ${(mins / 60 * rate).toFixed(2)} €`;
+  $("closureList").innerHTML = [...closed].filter(d => d >= now).sort().map(d => `<button type="button" class="secondary small" onclick="removeClosure('${d}')">Fermé ${fr(d)} ✕</button>`).join("");
+}
+
+const baseRenderAll = renderAll;
+renderAll = function () { baseRenderAll(); renderExtras(); };
+renderAll();
 </script>
 </body>
 </html>
