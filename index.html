@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<link rel="icon" type="image/png" href="/icon1.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#245c73">
-<link rel="apple-touch-icon" href="icon1.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icon1.png">
 <title>Planning Crèche — Gestion Familiale</title>
 <style>
 :root{
@@ -1138,7 +1138,7 @@ function renderShifts() {
         <h3>${escapeHtml(s.parent)} · ${new Date(s.date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</h3>
         <p><strong>${escapeHtml(s.type)}</strong>${s.start && s.end ? ` · ${escapeHtml(s.start)} → ${escapeHtml(s.end)}${isNight ? " (lendemain)" : ""}` : ""}${s.note ? ` · ${escapeHtml(s.note)}` : ""}</p>
       </div>
-      <button type="button" class="danger small" onclick="deleteShift('${s.id}')">Supprimer</button>
+      <div class="actions"><button type="button" class="secondary small" onclick="editShift('${s.id}')">Modifier</button><button type="button" class="danger small" onclick="deleteShift('${s.id}')">Supprimer</button></div>
     </article>`;
   }).join("") : `<p class="muted">Aucun poste sur ${mFilter === "current" ? activeCalendarMonth : "cette sélection"}.</p>`;
 }
@@ -2225,7 +2225,7 @@ let quickDate = "";
 
 function drawQuickList() {
   $("quickList").innerHTML = state.shifts.filter(x => x.date === quickDate).map(x =>
-    `<div class="entry"><span>${escapeHtml(x.parent)} ${escapeHtml(x.start || x.type)}${x.end ? "–" + escapeHtml(x.end) : ""}</span><button type="button" class="danger small" onclick="deleteShift('${x.id}');drawQuickList()">Supprimer</button></div>`).join("");
+    `<div class="entry"><span>${escapeHtml(x.parent)} ${escapeHtml(x.start || x.type)}${x.end ? "–" + escapeHtml(x.end) : ""}</span><span><button type="button" class="secondary small" onclick="editShift('${x.id}')">Modifier</button> <button type="button" class="danger small" onclick="deleteShift('${x.id}');drawQuickList()">Supprimer</button></span></div>`).join("");
 }
 
 function quickShift(model) {
@@ -2261,6 +2261,48 @@ document.addEventListener("click", e => {
   drawQuickList();
   $("quickAdd").showModal();
 });
+</script>
+<dialog id="editDialog" style="width:min(360px,92vw);border:1px solid var(--line);border-radius:14px">
+  <h2>Modifier le poste</h2>
+  <label for="edParent">Parent</label><select id="edParent"></select>
+  <label for="edDate">Date de début</label><input id="edDate" type="date">
+  <label for="edType">Type de journée</label><select id="edType"></select>
+  <label for="edStart">Heure de début</label><input id="edStart" type="time">
+  <label for="edEnd">Heure de fin</label><input id="edEnd" type="time">
+  <label for="edNote">Lieu / commentaire</label><input id="edNote">
+  <div class="actions"><button type="button" onclick="saveShiftEdit()">Enregistrer</button><button type="button" class="secondary" onclick="$('editDialog').close()">Annuler</button></div>
+</dialog>
+<script>
+let editingId = "";
+
+function editShift(id) {
+  const x = state.shifts.find(v => v.id === id);
+  if (!x) return;
+  editingId = id;
+  $("edParent").innerHTML = $("parent").innerHTML;
+  $("edType").innerHTML = $("shiftType").innerHTML;
+  $("edParent").value = x.parent;
+  $("edDate").value = x.date;
+  $("edType").value = x.type;
+  $("edStart").value = x.start || "";
+  $("edEnd").value = x.end || "";
+  $("edNote").value = x.note || "";
+  $("editDialog").showModal();
+}
+
+function saveShiftEdit() {
+  const x = state.shifts.find(v => v.id === editingId);
+  const type = $("edType").value, start = $("edStart").value, end = $("edEnd").value;
+  if (!x || !$("edDate").value || (type === "Travail" && (!start || !end))) {
+    notify("Renseignez la date et les heures du poste.", "warn");
+    return;
+  }
+  Object.assign(x, { parent: $("edParent").value, date: $("edDate").value, type, start, end, note: $("edNote").value.trim() });
+  persist();
+  drawQuickList();
+  $("editDialog").close();
+  notify("Poste modifié. Recalculez les besoins du mois.");
+}
 </script>
 </body>
 </html>
