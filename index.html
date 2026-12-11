@@ -214,7 +214,17 @@ tr:last-child td{border-bottom:0}
   <div id="tab-plannings" class="tab-content hidden">
     <section class="card" style="margin-bottom:14px"><h2>Postes types en série</h2>
       <p class="sub">Choisissez le parent ci-dessous, un modèle, ajustez les heures, puis indiquez les jours du mois affiché.</p>
-      <div class="actions"><button type="button" class="secondary" onclick="useModel('07:00','19:00')">Jour 07h–19h</button><button type="button" class="secondary" onclick="useModel('19:00','07:00')">Nuit 19h–07h</button><button type="button" class="secondary" onclick="useModel('09:00','16:42','parent1Name')">Transverse Ben 09h–16h42</button><button type="button" class="secondary" onclick="useModel('07:00','15:00','parent2Name')">Transverse Noé 07h–15h</button></div>
+      <div class="actions" id="modelButtons"></div>
+      <details style="margin-top:10px"><summary>Gérer les modèles</summary>
+        <div class="fields" style="margin-top:8px">
+          <div><label for="mdPick">Modèle</label><select id="mdPick" onchange="fillModelForm()"></select></div>
+          <div><label for="mdName">Nom</label><input id="mdName" maxlength="40"></div>
+          <div><label for="mdWho">Parent</label><select id="mdWho"></select></div>
+          <div><label for="mdStart">Début</label><input id="mdStart" type="time"></div>
+          <div><label for="mdEnd">Fin</label><input id="mdEnd" type="time"></div>
+        </div>
+        <div class="actions"><button type="button" onclick="saveModel()">Enregistrer le modèle</button><button type="button" class="danger" onclick="deleteModel()">Supprimer</button></div>
+      </details>
       <div class="fields" style="margin-top:10px"><div><label for="modelDays">Jours (ex. 3, 4, 10)</label><input id="modelDays"></div></div>
       <div class="actions"><button type="button" onclick="applyModel()">Appliquer à ces jours</button></div></section>
     <section class="card">
@@ -776,7 +786,7 @@ function mergeStates(base, local, remote) {
   for (const k of new Set([...Object.keys(local.settings || {}), ...Object.keys(remote.settings || {})])) {
     out.settings[k] = pick(base?.settings?.[k], local.settings?.[k], remote.settings?.[k]);
   }
-  for (const col of ["shifts", "slots", "deadlines", "importPresets", "closures", "relays"]) {
+  for (const col of ["shifts", "slots", "deadlines", "importPresets", "closures", "relays", "models"]) {
     const map = list => new Map((list || []).map(x => [x.id, x]));
     const b = map(base?.[col]), l = map(local[col]), r = map(remote[col]);
     out[col] = [...new Set([...l.keys(), ...r.keys()])]
@@ -2303,6 +2313,58 @@ function saveShiftEdit() {
   $("editDialog").close();
   notify("Poste modifié. Recalculez les besoins du mois.");
 }
+</script>
+<script>
+const DEFAULT_MODELS = [
+  { id: "m-jour", name: "Jour", start: "07:00", end: "19:00", who: "" },
+  { id: "m-nuit", name: "Nuit", start: "19:00", end: "07:00", who: "" },
+  { id: "m-ben", name: "Transverse Ben", start: "09:00", end: "16:42", who: "parent1Name" },
+  { id: "m-noe", name: "Transverse Noé", start: "07:00", end: "15:00", who: "parent2Name" }
+];
+
+function renderModels() {
+  if (!Array.isArray(state.models)) state.models = DEFAULT_MODELS.map(m => ({ ...m }));
+  $("modelButtons").innerHTML = state.models.map(m =>
+    `<button type="button" class="secondary" onclick="useModel('${escapeHtml(m.start)}','${escapeHtml(m.end)}'${m.who ? `,'${escapeHtml(m.who)}'` : ""})">${escapeHtml(m.name)} ${escapeHtml(m.start)}–${escapeHtml(m.end)}</button>`).join("");
+  const current = $("mdPick").value;
+  $("mdPick").innerHTML = `<option value="">+ Nouveau modèle</option>` + state.models.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join("");
+  $("mdPick").value = state.models.some(m => m.id === current) ? current : "";
+  const who = $("mdWho").value;
+  $("mdWho").innerHTML = `<option value="">Au choix</option><option value="parent1Name">${escapeHtml(state.settings.parent1Name)}</option><option value="parent2Name">${escapeHtml(state.settings.parent2Name)}</option>`;
+  $("mdWho").value = who;
+}
+
+function fillModelForm() {
+  const m = state.models.find(x => x.id === $("mdPick").value) || {};
+  $("mdName").value = m.name || "";
+  $("mdStart").value = m.start || "";
+  $("mdEnd").value = m.end || "";
+  $("mdWho").value = m.who || "";
+}
+
+function saveModel() {
+  const data = { name: $("mdName").value.trim(), start: $("mdStart").value, end: $("mdEnd").value, who: $("mdWho").value };
+  if (!data.name || !data.start || !data.end) { notify("Renseignez le nom et les heures du modèle.", "warn"); return; }
+  const m = state.models.find(x => x.id === $("mdPick").value);
+  const id = m ? m.id : uuid();
+  if (m) Object.assign(m, data);
+  else state.models.push({ id, ...data });
+  persist();
+  $("mdPick").value = id;
+  notify("Modèle enregistré.");
+}
+
+function deleteModel() {
+  const m = state.models.find(x => x.id === $("mdPick").value);
+  if (!m || !confirm(`Supprimer le modèle « ${m.name} » ?`)) return;
+  state.models = state.models.filter(x => x.id !== m.id);
+  persist();
+  fillModelForm();
+}
+
+const renderAllBeforeModels = renderAll;
+renderAll = function () { renderAllBeforeModels(); renderModels(); };
+renderModels();
 </script>
 </body>
 </html>
