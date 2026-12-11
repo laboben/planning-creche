@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#245c73">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Planning Crèche — Gestion Familiale</title>
 <style>
 :root{
@@ -309,6 +311,7 @@ tr:last-child td{border-bottom:0}
           <button type="button" class="secondary small" onclick="window.print()">🖨️ Imprimer / Synthèse</button>
         </div>
       </div>
+      <div class="actions" style="margin-bottom:10px"><button type="button" class="secondary" onclick="copyRecap()">📋 Copier le récapitulatif à réserver</button></div>
       <div id="slotList" class="list" style="margin-top:12px"></div>
     </section>
   </div>
@@ -325,6 +328,7 @@ tr:last-child td{border-bottom:0}
         <div>
           <label for="deadlineFile">Importer l'échéancier crèche (Excel / CSV)</label>
           <input id="deadlineFile" type="file" accept=".xlsx,.xls,.csv,text/csv">
+          <button type="button" class="secondary small" onclick="downloadCsvTemplate()">Télécharger un modèle CSV</button>
         </div>
         <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
           <button type="button" class="secondary" style="flex:1" onclick="addManualDeadlinePrompt()">+ Échéance manuelle</button>
@@ -740,66 +744,75 @@ function applyRemotePayload(remotePayload, remoteUpdatedAt) {
   renderAll();
 }
 
-async function pullFromFirebase(silent = true) {
-  if (!hasFirebaseEndpoint()) {
-    updateSyncBadge("☁️ Local uniquement", "local", "Mode local actif : renseignez le Project ID et la Web API Key Firebase, puis connectez-vous.");
-    return;
+const SYNC_BASE_KEY = "planningCrecheSyncBase";
+let syncAgain = false;
+
+function mergeStates(base, local, remote) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const pick = (b, l, r) => (b === undefined ? (r !== undefined ? r : l) : same(l, b) ? r : l);
+  const out = { ...remote, ...local, settings: {} };
+  for (const k of new Set([...Object.keys(local.settings || {}), ...Object.keys(remote.settings || {})])) {
+    out.settings[k] = pick(base?.settings?.[k], local.settings?.[k], remote.settings?.[k]);
   }
+  for (const col of ["shifts", "slots", "deadlines", "importPresets"]) {
+    const map = list => new Map((list || []).map(x => [x.id, x]));
+    const b = map(base?.[col]), l = map(local[col]), r = map(remote[col]);
+    out[col] = [...new Set([...l.keys(), ...r.keys()])]
+      .map(id => pick(b.get(id), l.get(id), r.get(id))).filter(Boolean);
+  }
+  return out;
+}
+
+async function syncWithFirebase(silent = true, attempt = 0) {
   if (!isFirebaseAuthenticated()) {
-    updateSyncBadge("🔒 Déconnecté", "warn", "Connectez-vous avec votre compte Firebase (e-mail / mot de passe) pour synchroniser.");
+    updateSyncBadge("🔒 Déconnecté", "warn", "Connectez-vous pour synchroniser.");
     return;
   }
   if (!navigator.onLine) {
-    updateSyncBadge("📵 Hors ligne", "warn", "Hors ligne : modifications enregistrées localement en attente de réseau.");
+    updateSyncBadge("📵 Hors ligne", "warn", "Modifications enregistrées sur cet appareil.");
     return;
   }
-  if (isSyncing) return;
+  if (isSyncing) { syncAgain = true; return; }
   isSyncing = true;
+  let retry = false;
   updateSyncBadge("🔄 Synchro…", "warn");
-
   try {
     await refreshFirebaseTokenIfNeeded();
-    const res = await fetch(getFirestoreDocUrl(), {
-      method: "GET",
-      headers: {
-        "Authorization": "Bearer " + fbSession.idToken
+    const auth = { "Authorization": "Bearer " + fbSession.idToken };
+    const res = await fetch(getFirestoreDocUrl(), { headers: auth, cache: "no-store" });
+    if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
+    const doc = res.ok ? await res.json() : null;
+    const text = doc?.fields?.payloadJson?.stringValue;
+    const remote = text ? JSON.parse(text) : null;
+    const baseKey = SYNC_BASE_KEY + ":" + getFirestoreDocUrl();
+    if (remote) {
+      state = mergeStates(JSON.parse(localStorage.getItem(baseKey) || "null"), state, remote);
+      saveLocalState(false);
+      loadSettingsUI();
+      renderAll();
+    }
+    const sent = JSON.stringify(state);
+    if (sent !== text) {
+      const condition = doc ? `currentDocument.updateTime=${encodeURIComponent(doc.updateTime)}` : "currentDocument.exists=false";
+      const url = `${getFirestoreDocUrl()}?updateMask.fieldPaths=payloadJson&updateMask.fieldPaths=updatedAt&updateMask.fieldPaths=ownerUid&${condition}`;
+      const put = await fetch(url, {
+        method: "PATCH",
+        headers: { ...auth, "Content-Type": "application/json" },
+        body: JSON.stringify({ fields: {
+          payloadJson: { stringValue: sent },
+          updatedAt: { stringValue: new Date().toISOString() },
+          ownerUid: { stringValue: fbSession.localId || "" }
+        } })
+      });
+      if (!put.ok) {
+        retry = [400, 409, 412].includes(put.status) && attempt < 3;
+        if (!retry) throw new Error(`HTTP ${put.status}`);
       }
-    });
-    if (res.status === 404) {
-      isSyncing = false;
-      await pushToFirebase(silent);
-      return;
     }
-    if (res.status === 401 || res.status === 403) {
-      throw new Error(`Accès refusé (${res.status}). Vérifiez vos Firestore Security Rules et votre connexion.`);
-    }
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-    const doc = await res.json();
-    const payloadStr = doc?.fields?.payloadJson?.stringValue;
-    const remoteUpdatedAt = doc?.fields?.updatedAt?.stringValue || "";
-    if (payloadStr) {
-      const remotePayload = JSON.parse(payloadStr);
-      const remoteTime = Date.parse(remoteUpdatedAt || remotePayload.updatedAt || 0) || 0;
-      const localTime = Date.parse(state.updatedAt || 0) || 0;
-
-      if (remoteTime > localTime) {
-        applyRemotePayload(remotePayload, remoteUpdatedAt);
-        updateSyncBadge("✅ Synchronisé", "ok", `Synchronisé avec Firestore (${fbSession.email || ""}) à ${new Date(remoteTime).toLocaleTimeString("fr-FR")}.`);
-        if (!silent) notify("Données mises à jour depuis Firebase Firestore.");
-      } else if (localTime > remoteTime) {
-        isSyncing = false;
-        await pushToFirebase(silent);
-        return;
-      } else {
-        updateSyncBadge("✅ Synchronisé", "ok", `À jour avec Firebase Firestore (${fbSession.email || ""}).`);
-        if (!silent) notify("Déjà synchronisé.");
-      }
-    } else {
-      isSyncing = false;
-      await pushToFirebase(silent);
-      return;
+    if (!retry) {
+      localStorage.setItem(baseKey, sent);
+      updateSyncBadge("✅ Synchronisé", "ok", `Synchronisé à ${new Date().toLocaleTimeString("fr-FR")}.`);
+      if (!silent) notify("Planning synchronisé.");
     }
   } catch (err) {
     updateSyncBadge("⚠️ Erreur synchro", "err", `Erreur de synchronisation (${err.message}).`);
@@ -807,50 +820,35 @@ async function pullFromFirebase(silent = true) {
   } finally {
     isSyncing = false;
   }
+  if (retry) return syncWithFirebase(silent, attempt + 1);
+  if (syncAgain) { syncAgain = false; return syncWithFirebase(true); }
 }
 
-async function pushToFirebase(silent = true) {
-  if (!isFirebaseAuthenticated()) return;
-  if (!navigator.onLine) {
-    updateSyncBadge("📵 Hors ligne", "warn", "Hors ligne : en attente de connexion pour envoyer les modifications.");
-    return;
-  }
-  if (isSyncing) return;
-  isSyncing = true;
-  updateSyncBadge("⬆️ Envoi…", "warn");
+const pullFromFirebase = syncWithFirebase;
+const pushToFirebase = syncWithFirebase;
 
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && isFirebaseAuthenticated()) syncWithFirebase(true);
+});
+
+function downloadCsvTemplate() {
+  const csv = "\uFEFFDate butoir;Semaines\r\n15/01/2027;S6 et S7\r\n29/01/2027;S8 et S9\r\n";
+  downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), "modele-echeances.csv");
+}
+
+async function copyRecap() {
+  const from = isoDate(new Date());
+  const list = state.slots
+    .filter(s => (s.status === "todo" || s.status === "change") && s.date >= from)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (!list.length) { notify("Aucun créneau à réserver.", "warn"); return; }
+  const lines = list.map(s => `- ${new Date(s.date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} : ${s.arrival} à ${s.departure}${s.status === "change" ? " (modification)" : ""}`);
+  const text = `Bonjour,\n\nVoici les créneaux souhaités pour ${state.settings.childName} :\n\n${lines.join("\n")}\n\nMerci,`;
   try {
-    await refreshFirebaseTokenIfNeeded();
-    const nowIso = new Date().toISOString();
-    state.updatedAt = nowIso;
-    saveLocalState(false);
-
-    const url = `${getFirestoreDocUrl()}?updateMask.fieldPaths=payloadJson&updateMask.fieldPaths=updatedAt&updateMask.fieldPaths=ownerUid`;
-    const body = {
-      fields: {
-        payloadJson: { stringValue: JSON.stringify(state) },
-        updatedAt: { stringValue: nowIso },
-        ownerUid: { stringValue: fbSession.localId || "" }
-      }
-    };
-    const res = await fetch(url, {
-      method: "PATCH",
-      headers: {
-        "Authorization": "Bearer " + fbSession.idToken,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(body)
-    });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-    updateSyncBadge("✅ Synchronisé", "ok", `Enregistré sur Firebase Firestore (${fbSession.email || ""}) à ${new Date(nowIso).toLocaleTimeString("fr-FR")}.`);
-    if (!silent) notify("Planning synchronisé sur Firebase Firestore.");
-  } catch (err) {
-    updateSyncBadge("⚠️ Erreur envoi", "err", `Échec de l'envoi (${err.message}). Vérifiez vos règles Firestore.`);
-    if (!silent) notify("Erreur d'envoi : " + err.message, "err");
-  } finally {
-    isSyncing = false;
+    await navigator.clipboard.writeText(text);
+    notify("Récapitulatif copié : collez-le dans votre e-mail.");
+  } catch {
+    notify("Copie impossible sur ce navigateur.", "err");
   }
 }
 
@@ -1689,9 +1687,7 @@ $("deadlineFile").onchange = async e => {
       }
 
       if (foundDate && foundWeeks.length) {
-        const year = foundWeeks[0] <= 2 && foundDate.endsWith("-12-" + foundDate.slice(8))
-          ? Number(foundDate.slice(0, 4)) + 1
-          : Number(foundDate.slice(0, 4));
+        const year = Number(foundDate.slice(0, 4)) + (foundDate.slice(5, 7) === "12" && foundWeeks[0] <= 26 ? 1 : 0);
 
         const exists = state.deadlines.some(d => d.deadlineDate === foundDate && d.weeksLabel === rawWeeksText);
         if (!exists) {
