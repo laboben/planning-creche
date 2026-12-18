@@ -264,6 +264,26 @@ dialog[open]{animation:pop .18s ease-out}
   .week-block{font-size:.88rem;padding:9px 11px}
 }
 
+/* ===== Collapsible sections ===== */
+details.fold{padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+details.fold>summary{list-style:none;padding:16px 20px;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--ink);font-weight:700;font-size:1.05rem;cursor:pointer;border-radius:var(--r-lg)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;margin-left:auto;flex:0 0 auto}
+details.fold[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+details.fold>summary:hover{background:var(--surface2)}
+.fold-hint{font-weight:500;font-size:.82rem;color:var(--muted);order:3;flex-basis:100%}
+.fold-cost{font-weight:700;font-size:.88rem;color:var(--brand2-ink);font-variant-numeric:tabular-nums}
+@media (min-width:601px){.fold-hint{order:0;flex-basis:auto;margin-left:10px;margin-right:auto}}
+.fold-body{padding:0 20px 20px;border-top:1px solid var(--line);padding-top:16px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:9px;vertical-align:baseline;flex:0 0 auto}
+.dot-p1{background:#2272a8}.dot-p2{background:#7b3fa8}
+.fold-title{display:inline-flex;align-items:center}
+.fold-title>span[aria-hidden]{margin-right:8px}
+details.fold-inner{margin-top:12px}
+details.fold-inner>summary{font-size:.9rem}
+details.fold-inner .actions{margin-top:10px}
+@media (max-width:720px){details.fold>summary{padding:14px}.fold-body{padding:14px}}
+
 /* ===== Touch devices ===== */
 @media (hover:none){
   button:hover,.button:hover{filter:none}
@@ -461,20 +481,25 @@ dialog[open]{animation:pop .18s ease-out}
   </div>
 
   <div id="tab-reservations" class="tab-content hidden">
-    <section class="card" style="margin-bottom:14px"><h2>Fermetures, relais et coût</h2>
+    <details class="card fold" id="closuresFold"><summary><span class="fold-title">Fermetures, relais et coût</span><span class="fold-hint fold-cost" id="costSummary" aria-live="polite">Estimation mensuelle…</span></summary><div class="fold-body">
       <div class="fields"><div><label for="closeFrom">Fermeture du</label><input id="closeFrom" type="date"></div><div><label for="closeTo">au (inclus)</label><input id="closeTo" type="date"></div><div><label for="hourlyRate">Tarif horaire (€)</label><input id="hourlyRate" type="number" step="0.01" min="0" onchange="state.settings.hourlyRate=Number(this.value);persist()"></div>
       <div><label for="relayDate">Jour du relais</label><input id="relayDate" type="date"></div><div><label for="relayWho">Relais (vide = supprimer)</label><input id="relayWho" placeholder="Grands-parents, nounou…"></div></div>
       <div class="actions"><button type="button" onclick="addClosure()">Ajouter la fermeture</button><button type="button" class="secondary" onclick="saveRelay()">Enregistrer le relais</button></div>
-      <p id="costBox" class="note"></p><div id="closureList" class="actions"></div></section>
+      <p id="costBox" class="note"></p><div id="closureList" class="actions"></div></div></details>
     <section class="card">
       <h2>Calcul automatique & gestion des réservations</h2>
       <p class="sub">Distingue le besoin théorique calculé, la réservation souhaitée et la confirmation de la crèche.</p>
       <div class="actions">
         <button type="button" id="autoPlan">⚡ Calculer les besoins du mois affiché</button>
         <button type="button" class="secondary" id="clearDrafts">Supprimer les propositions non réservées</button>
-        <button type="button" class="secondary" id="exportIcs">📅 Exporter les gardes (.ics)</button>
-        <button type="button" class="secondary" id="exportWorkIcs">💼 Exporter les postes (.ics)</button>
       </div>
+      <details class="fold-inner">
+        <summary>📅 Exporter vers mon agenda (.ics)</summary>
+        <div class="actions">
+          <button type="button" class="secondary" id="exportIcs">📅 Exporter les gardes (.ics)</button>
+          <button type="button" class="secondary" id="exportWorkIcs">💼 Exporter les postes (.ics)</button>
+        </div>
+      </details>
       <div id="autoSummary" class="note hidden" style="margin-top:10px"></div>
     </section>
 
@@ -552,22 +577,38 @@ dialog[open]{animation:pop .18s ease-out}
         <div><label for="parent1Name">Nom Parent 1</label><input id="parent1Name" value="Benjamin"></div>
         <div><label for="parent2Name">Nom Parent 2</label><input id="parent2Name" value="Noémie"></div>
         <div><label for="childName">Prénom de l'enfant</label><input id="childName" value="Élise"></div>
-
-        <div><label for="nurseryOpen">Ouverture crèche</label><input id="nurseryOpen" type="time" value="07:30"></div>
-        <div><label for="nurseryClose">Fermeture crèche</label><input id="nurseryClose" type="time" value="18:30"></div>
-        <div><label for="minDuration">Durée minimale de garde (min)</label><input id="minDuration" type="number" min="0" value="60"></div>
-
-        <div><label for="homeToNursery">Domicile → crèche (min)</label><input id="homeToNursery" type="number" min="0" value="15"></div>
-        <div><label for="nurseryToWorkBenjamin">Crèche → trav. Parent 1 (min)</label><input id="nurseryToWorkBenjamin" type="number" min="0" value="20"></div>
-        <div><label for="workToNurseryBenjamin">Trav. → crèche Parent 1 (min)</label><input id="workToNurseryBenjamin" type="number" min="0" value="20"></div>
-
-        <div><label for="nurseryToWorkNoemie">Crèche → trav. Parent 2 (min)</label><input id="nurseryToWorkNoemie" type="number" min="0" value="20"></div>
-        <div><label for="workToNurseryNoemie">Trav. → crèche Parent 2 (min)</label><input id="workToNurseryNoemie" type="number" min="0" value="20"></div>
-        <div><label for="transmissionBuffer">Marge transmission fin poste (min)</label><input id="transmissionBuffer" type="number" min="0" value="20"></div>
-
-        <div><label for="recoveryBenjamin">Récup. après nuit Parent 1 (h)</label><input id="recoveryBenjamin" type="number" min="0" max="24" step="0.5" value="8"></div>
-        <div><label for="recoveryNoemie">Récup. après nuit Parent 2 (h)</label><input id="recoveryNoemie" type="number" min="0" max="24" step="0.5" value="8"></div>
         <div><label for="defaultView">Vue calendrier par défaut</label><select id="defaultView"><option value="month">Mensuelle</option><option value="week">Hebdomadaire</option></select></div>
+      </div>
+
+      <div class="list" style="margin-top:16px">
+        <details class="fold">
+          <summary><span class="fold-title"><span aria-hidden="true">👶</span> Crèche</span><span class="fold-hint">Horaires, durée minimale, trajet, transmission</span></summary>
+          <div class="fold-body"><div class="fields">
+            <div><label for="nurseryOpen">Ouverture crèche</label><input id="nurseryOpen" type="time" value="07:30"></div>
+            <div><label for="nurseryClose">Fermeture crèche</label><input id="nurseryClose" type="time" value="18:30"></div>
+            <div><label for="minDuration">Durée minimale de garde (min)</label><input id="minDuration" type="number" min="0" value="60"></div>
+            <div><label for="homeToNursery">Domicile → crèche (min)</label><input id="homeToNursery" type="number" min="0" value="15"></div>
+            <div><label for="transmissionBuffer">Marge transmission fin poste (min)</label><input id="transmissionBuffer" type="number" min="0" value="20"></div>
+          </div></div>
+        </details>
+
+        <details class="fold">
+          <summary><span class="fold-title"><i class="dot dot-p1" aria-hidden="true"></i><span id="foldP1Title">Parent 1</span></span><span class="fold-hint">Trajets et récupération après nuit</span></summary>
+          <div class="fold-body"><div class="fields">
+            <div><label for="nurseryToWorkBenjamin">Crèche → travail (min)</label><input id="nurseryToWorkBenjamin" type="number" min="0" value="20"></div>
+            <div><label for="workToNurseryBenjamin">Travail → crèche (min)</label><input id="workToNurseryBenjamin" type="number" min="0" value="20"></div>
+            <div><label for="recoveryBenjamin">Récupération après nuit (h)</label><input id="recoveryBenjamin" type="number" min="0" max="24" step="0.5" value="8"></div>
+          </div></div>
+        </details>
+
+        <details class="fold">
+          <summary><span class="fold-title"><i class="dot dot-p2" aria-hidden="true"></i><span id="foldP2Title">Parent 2</span></span><span class="fold-hint">Trajets et récupération après nuit</span></summary>
+          <div class="fold-body"><div class="fields">
+            <div><label for="nurseryToWorkNoemie">Crèche → travail (min)</label><input id="nurseryToWorkNoemie" type="number" min="0" value="20"></div>
+            <div><label for="workToNurseryNoemie">Travail → crèche (min)</label><input id="workToNurseryNoemie" type="number" min="0" value="20"></div>
+            <div><label for="recoveryNoemie">Récupération après nuit (h)</label><input id="recoveryNoemie" type="number" min="0" max="24" step="0.5" value="8"></div>
+          </div></div>
+        </details>
       </div>
 
       <div class="actions" style="margin-top:16px">
@@ -1220,11 +1261,20 @@ function syncParentSelects() {
   if (["all", p1, p2].includes(fCur)) $("shiftFilter").value = fCur;
 }
 
+function refreshParentFoldTitles() {
+  const t1 = $("foldP1Title"), t2 = $("foldP2Title");
+  if (t1) t1.textContent = ($("parent1Name").value || "").trim() || "Benjamin";
+  if (t2) t2.textContent = ($("parent2Name").value || "").trim() || "Noémie";
+}
+$("parent1Name").addEventListener("input", refreshParentFoldTitles);
+$("parent2Name").addEventListener("input", refreshParentFoldTitles);
+
 function loadSettingsUI() {
   for (const [k, v] of Object.entries(state.settings)) {
     if ($(k)) $(k).value = v;
   }
   syncParentSelects();
+  refreshParentFoldTitles();
 }
 
 $("saveSettings").onclick = () => {
@@ -2371,6 +2421,12 @@ function renderExtras() {
   const rate = Number(state.settings.hourlyRate) || 0;
   $("hourlyRate").value = rate || "";
   $("costBox").textContent = `${activeCalendarMonth} : ${(mins / 60).toFixed(2)} h réservées · estimation ${(mins / 60 * rate).toFixed(2)} €`;
+  const fmt2 = n => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const monthRaw = new Date(activeCalendarMonth + "-01T12:00:00").toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  const monthLabel = monthRaw.charAt(0).toUpperCase() + monthRaw.slice(1);
+  $("costSummary").textContent = rate
+    ? `${monthLabel} · ${fmt2(mins / 60)} h réservées · ≈ ${fmt2(mins / 60 * rate)} €`
+    : `${monthLabel} · ${fmt2(mins / 60)} h réservées · tarif horaire à renseigner`;
   $("closureList").innerHTML = [...closed].filter(d => d >= now).sort().map(d => `<button type="button" class="secondary small" onclick="removeClosure('${d}')">Fermé ${fr(d)} ✕</button>`).join("");
 }
 
