@@ -1,0 +1,38 @@
+/* Formulaires, boutons, messages et pastilles de statut — Planning Crèche */
+/* ===== Forms ===== */
+label{display:block;font-size:.82rem;color:var(--muted);font-weight:650;margin-bottom:5px}
+input,select,textarea{font:inherit;width:100%;min-height:42px;border:1px solid var(--line-strong);border-radius:var(--r-md);padding:8px 12px;background:var(--surface);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--brand) 50%,var(--line-strong))}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}
+input::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+input,select,textarea{min-width:0;max-width:100%}
+input[type=date],input[type=time],input[type=month],input[type=datetime-local],input[type=week]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:42px;line-height:1.3;text-align:left;background-clip:padding-box}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value,input[type=datetime-local]::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0;min-height:1.3em}
+input[type=file]{padding:7px 10px;font-size:.88rem}
+input[type=file]::file-selector-button{border:0;background:var(--brand2);color:var(--brand2-ink);border-radius:8px;padding:6px 12px;margin-right:10px;font:inherit;font-weight:650;cursor:pointer}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0;accent-color:var(--brand)}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2393a9b4' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+details{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px;background:var(--surface2)}
+summary{cursor:pointer;font-weight:650;color:var(--brand2-ink);min-height:28px;display:flex;align-items:center}
+
+/* ===== Buttons ===== */
+button,.button{border:0;border-radius:var(--r-md);background:var(--brand);color:var(--brand-ink);padding:10px 16px;min-height:42px;font:inherit;font-size:.9rem;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:filter .15s,transform .08s,background .15s;-webkit-tap-highlight-color:transparent}
+button:hover,.button:hover{filter:brightness(1.08)}
+button:active,.button:active{transform:scale(.97)}
+button.secondary,.button.secondary{background:var(--brand2);color:var(--brand2-ink)}
+button.danger{background:var(--danger-bg);color:var(--danger-ink)}
+button.small{padding:5px 12px;min-height:34px;font-size:.82rem;border-radius:10px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* ===== Messages & pills ===== */
+.note{padding:11px 14px;border-radius:var(--r-md);background:var(--surface3);color:var(--ink);font-size:.9rem;border:1px solid var(--line)}
+.warning{background:var(--warn);color:var(--warn-ink);border-color:transparent}
+.good{background:var(--ok);color:var(--ok-ink);border-color:transparent}
+.bad{background:var(--bad);color:var(--bad-ink);border-color:transparent}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.75rem;font-weight:700;background:var(--rest);color:var(--rest-ink)}
+.pill.reserved{background:var(--ok);color:var(--ok-ink)}
+.pill.todo{background:var(--warn);color:var(--warn-ink)}
+.pill.issue,.pill.overdue{background:var(--bad);color:var(--bad-ink)}
+.pill.prep{background:var(--prep);color:var(--prep-ink)}
+[style*="color:#922e2e"]{color:var(--bad-ink)!important}

@@ -1,0 +1,19 @@
+/* Tableaux, notifications (toast) et boîtes de dialogue — Planning Crèche */
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-md);margin-top:10px;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--surface3);font-weight:700;color:var(--muted);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+
+/* ===== Toast & dialogs ===== */
+#toast{position:fixed;bottom:calc(20px + var(--safe-b));left:50%;translate:-50% 0;width:max-content;max-width:min(420px,calc(100vw - 32px));background:#172b36;color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.3);font-size:.9rem;font-weight:600;z-index:9999;transition:opacity .25s,transform .25s}
+#toast.hidden{opacity:0;pointer-events:none;transform:translateY(12px);display:block!important}
+#toast.warn{background:#8a5300}
+#toast.err{background:#8e2424}
+dialog{border:1px solid var(--line);border-radius:20px;padding:20px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.35);max-height:90dvh;overflow:auto}
+dialog::backdrop{background:rgba(8,20,26,.55);backdrop-filter:blur(3px)}
+#quickAdd,#editDialog{width:min(420px,94vw)!important}
+dialog[open]{animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+#importMappingBox,#manualDeadlineForm{background:var(--surface2)!important;border-color:var(--line)!important}

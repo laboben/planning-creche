@@ -1,0 +1,32 @@
+/* Variables de design (couleurs, rayons, ombres) et thème sombre — Planning Crèche */
+/* ===== Design tokens ===== */
+:root{
+  color-scheme:light dark;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --bg:#eef3f5;--surface:#ffffff;--surface2:#f6f9fa;--surface3:#eaf1f4;
+  --ink:#14262f;--muted:#5b7079;--line:#dfe8ec;--line-strong:#c6d5db;
+  --brand:#1f5d76;--brand-ink:#ffffff;--brand2:#dcedf3;--brand2-ink:#1f5d76;--header:#17485c;
+  --warn:#fff1d6;--warn-ink:#7a5212;--ok:#e1f5e9;--ok-ink:#1f5c3a;--bad:#fde7e7;--bad-ink:#9a2c2c;
+  --ben:#e3f1fb;--ben-ink:#17527b;--noe:#f1e7fb;--noe-ink:#5a1f7d;
+  --creche:#ddf3e6;--creche-ink:#1b5e39;--deadline:#fff0d2;--deadline-ink:#7d4c00;
+  --rest:#e9eef1;--rest-ink:#4a5d67;--prep:#e3f1fb;--prep-ink:#17527b;
+  --danger-bg:#fae3e3;--danger-ink:#8e2424;
+  --shadow:0 1px 2px rgba(18,52,66,.06),0 6px 20px -8px rgba(18,52,66,.14);
+  --r-sm:8px;--r-md:12px;--r-lg:18px;
+  --tap:44px;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+  --nav-h:64px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e171c;--surface:#15232b;--surface2:#1a2a33;--surface3:#203440;
+    --ink:#e7eff3;--muted:#93a9b4;--line:#263841;--line-strong:#35505c;
+    --brand:#2f86a6;--brand-ink:#ffffff;--brand2:#1f3b48;--brand2-ink:#a8dcef;--header:#112a35;
+    --warn:#3f3210;--warn-ink:#f1d089;--ok:#163626;--ok-ink:#92d7ad;--bad:#47201f;--bad-ink:#f2a8a8;
+    --ben:#15364b;--ben-ink:#9fd2f3;--noe:#2f2045;--noe-ink:#dcb9f6;
+    --creche:#14372a;--creche-ink:#93d6ad;--deadline:#40300d;--deadline-ink:#f1c779;
+    --rest:#222f36;--rest-ink:#a9bcc6;--prep:#15364b;--prep-ink:#9fd2f3;
+    --danger-bg:#46201f;--danger-ink:#f2a8a8;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -10px rgba(0,0,0,.55);
+  }
+}

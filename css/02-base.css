@@ -1,0 +1,34 @@
+/* Base, en-tête et mise en page générale — Planning Crèche */
+/* ===== Base ===== */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;min-height:100dvh}
+h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 70%,#fff);outline-offset:2px;border-radius:6px}
+::selection{background:color-mix(in srgb,var(--brand) 30%,transparent)}
+
+/* ===== Header ===== */
+header{background:var(--header);color:#fff;padding:calc(14px + var(--safe-t)) max(18px,env(safe-area-inset-right)) 14px max(18px,env(safe-area-inset-left))}
+header .wrap,main{max-width:1240px;margin:auto}
+h1{font-size:clamp(1.15rem,1rem + 1vw,1.6rem);margin:0;font-weight:750}
+header p{margin:2px 0 0;color:#bcd6e0;font-size:.9rem}
+#syncStatusPill{border:1px solid rgba(255,255,255,.25);font-weight:600;padding:6px 12px;transition:filter .15s}
+#syncStatusPill:hover{filter:brightness(1.12)}
+
+/* ===== Layout ===== */
+main{padding:16px max(16px,env(safe-area-inset-right)) calc(24px + var(--safe-b)) max(16px,env(safe-area-inset-left));display:grid;gap:16px}
+.tab-content{display:grid;gap:16px;align-content:start}
+.tab-content>.card{margin:0!important}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow)}
+h2{font-size:1.1rem;font-weight:700;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sub{color:var(--muted);font-size:.9rem;margin:-6px 0 14px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.fields-4{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
+.fields>*,.fields-4>*,.grid>*,.dl-toolbar>*,.dl-btns>*{min-width:0}
+.list{display:grid;gap:8px}
+.hidden{display:none!important}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.section-head h2{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+small,.muted{color:var(--muted)}

@@ -1,0 +1,11 @@
+/* Appareils tactiles et réduction des animations — Planning Crèche */
+/* ===== Touch devices ===== */
+@media (hover:none){
+  button:hover,.button:hover{filter:none}
+  .cal-day:hover{border-color:var(--line)}
+}
+
+/* ===== Reduced motion ===== */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}

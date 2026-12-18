@@ -1,0 +1,76 @@
+/* Menus dépliants, échéancier, créneaux de garde (cartes) — Planning Crèche */
+/* ===== Collapsible sections ===== */
+details.fold{padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+details.fold>summary{list-style:none;padding:16px 20px;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--ink);font-weight:700;font-size:1.05rem;cursor:pointer;border-radius:var(--r-lg)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;margin-left:auto;flex:0 0 auto}
+details.fold[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+details.fold>summary:hover{background:var(--surface2)}
+.fold-hint{font-weight:500;font-size:.82rem;color:var(--muted);order:3;flex-basis:100%}
+.fold-cost{font-weight:700;font-size:.88rem;color:var(--brand2-ink);font-variant-numeric:tabular-nums}
+@media (min-width:601px){.fold-hint{order:0;flex-basis:auto;margin-left:10px;margin-right:auto}}
+.fold-body{padding:0 20px 20px;border-top:1px solid var(--line);padding-top:16px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:9px;vertical-align:baseline;flex:0 0 auto}
+.dot-p1{background:#2272a8}.dot-p2{background:#7b3fa8}
+.fold-title{display:inline-flex;align-items:center}
+.fold-title>span[aria-hidden]{margin-right:8px}
+details.fold-inner{margin-top:12px}
+details.fold-inner>summary{font-size:.9rem}
+details.fold-inner .actions{margin-top:10px}
+@media (max-width:720px){details.fold>summary{padding:14px}.fold-body{padding:14px}}
+
+/* ===== Deadlines tab: balanced toolbar + cards ===== */
+.dl-toolbar{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:12px 16px;align-items:end}
+.dl-btns{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.dl-file input[type=file]{min-width:0}
+#deadlinesList,#slotList{grid-template-columns:minmax(0,1fr)}
+.entry.dl-entry{grid-template-columns:68px minmax(0,1fr) auto;gap:8px 16px;padding:14px 16px;border-left:4px solid var(--line-strong);align-items:center}
+.dl-entry.st-overdue{border-left-color:#d9534f}
+.dl-entry.st-todo{border-left-color:#e59a24}
+.dl-entry.st-reserved{border-left-color:#2f9a62}
+.dl-entry.st-prep{border-left-color:#4a90c2}
+.dl-entry.st-issue{border-left-color:#d9534f}
+.dl-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;width:68px;padding:8px 0;border-radius:12px;background:var(--surface3);line-height:1.1}
+.dl-tile strong{font-size:1.55rem;font-variant-numeric:tabular-nums}
+.dl-dow,.dl-mon{font-size:.64rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.dl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px 12px;flex-wrap:wrap}
+.dl-head h3{margin:0;font-size:.97rem}
+.dl-lbl{display:block;font-size:.66rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:1px}
+.dl-weeks{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 6px}
+.wk.wk-period{background:var(--deadline);color:var(--deadline-ink);font-variant-numeric:tabular-nums}
+.wk.ben{background:var(--ben);color:var(--ben-ink)}
+.wk.noe{background:var(--noe);color:var(--noe-ink)}
+.entry p.txt-ok{color:var(--ok-ink)}.entry p.txt-warn{color:var(--warn-ink)}.entry p.txt-bad{color:var(--bad-ink)}
+.slot-toolbar{display:grid;grid-template-columns:minmax(180px,320px) minmax(0,1fr);gap:12px 16px;align-items:end;margin-bottom:14px}
+.slot-toolbar>*{min-width:0}
+.slot-toolbar .dl-btns{grid-column:auto}
+.wk{font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--brand2);color:var(--brand2-ink)}
+.dl-actions{margin:0!important;flex-wrap:nowrap;justify-content:flex-end}
+.dl-actions button{white-space:nowrap}
+@media (min-width:1000px){
+  #deadlinesList,#slotList{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .entry.dl-entry{grid-template-columns:68px minmax(0,1fr);grid-template-rows:1fr auto;align-items:start}
+  .dl-actions{grid-column:1/-1;justify-content:flex-start;align-self:end}
+}
+@media (max-width:720px){
+  .dl-toolbar,.slot-toolbar{grid-template-columns:minmax(0,1fr)}
+  .dl-btns{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dl-btns>button:first-child{grid-column:1/-1}
+  .slot-toolbar .dl-btns{grid-template-columns:minmax(0,1fr)}
+  .slot-toolbar .dl-btns>button:first-child{grid-column:auto}
+  .entry.dl-entry{grid-template-columns:58px minmax(0,1fr);padding:12px;gap:8px 12px;align-items:start}
+  .dl-tile{width:58px;padding:6px 0}
+  .dl-tile strong{font-size:1.3rem}
+  .entry>.dl-actions{grid-column:1/-1;justify-self:stretch;justify-content:stretch}
+  .dl-actions button{flex:1 1 0;padding-left:6px;padding-right:6px}
+  .entry .dl-actions>.danger{flex:0 0 56px}
+}
+
+/* ===== Entries (créneaux, postes): clean alignment on narrow screens ===== */
+@media (max-width:720px){
+  .entry{grid-template-columns:minmax(0,1fr);gap:8px}
+  .entry>div:last-child:not(.dl-actions){text-align:left!important}
+  .entry>div:last-child:not(.dl-actions) .actions{justify-content:flex-start!important}
+  .entry .actions>button{flex:1 1 0;min-width:0}
+}
+.entry h3,.entry p{overflow-wrap:anywhere}

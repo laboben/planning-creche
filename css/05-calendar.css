@@ -1,0 +1,36 @@
+/* Calendrier mensuel/hebdomadaire et pastilles — Planning Crèche */
+/* ===== Calendar ===== */
+.calendar-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.calendar-grid{display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr));gap:6px}
+.cal-header-day{text-align:center;font-weight:700;font-size:.78rem;color:var(--muted);padding:4px 0}
+.cal-week-num{display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--brand2-ink);background:var(--brand2);border-radius:var(--r-sm);padding:4px 2px;text-align:center}
+.cal-day{background:var(--surface2);border:1px solid var(--line);border-radius:10px;min-height:104px;padding:6px;display:flex;flex-direction:column;gap:3px;overflow:hidden;transition:border-color .15s,background .15s}
+.cal-day:hover{border-color:var(--brand)}
+.cal-day.today{border:2px solid var(--brand);background:var(--surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}
+.cal-day.other-month{opacity:.4;background:transparent}
+.cal-day.has-deadline{border-color:#e59a24;background:color-mix(in srgb,var(--deadline) 40%,var(--surface))}
+.cal-day.has-conflict{border-color:#d9534f;background:color-mix(in srgb,var(--bad) 55%,var(--surface))}
+.cal-date-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.cal-date-num{font-weight:700;font-size:.82rem}
+.cal-day.today .cal-date-num{background:var(--brand);color:var(--brand-ink);border-radius:999px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.cal-badge{font-size:.69rem;padding:2px 6px;border-radius:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-badge.ben{background:var(--ben);color:var(--ben-ink)}
+.cal-badge.noe{background:var(--noe);color:var(--noe-ink)}
+.cal-badge.rest{background:var(--rest);color:var(--rest-ink)}
+.cal-badge.creche{background:var(--creche);color:var(--creche-ink)}
+.cal-badge.deadline{background:var(--deadline);color:var(--deadline-ink)}
+.cal-badge.conflict{background:var(--bad);color:var(--bad-ink)}
+.cal-badge.closed{background:var(--rest);color:var(--rest-ink);border:1px dashed var(--line-strong)}
+.cal-day.closed-day{background:repeating-linear-gradient(135deg,var(--surface2) 0 8px,var(--rest) 8px 9px)}
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.week-col{border:1px solid var(--line);border-radius:var(--r-md);padding:10px;background:var(--surface2);display:flex;flex-direction:column;gap:6px;min-height:220px}
+.week-col.today{border:2px solid var(--brand);background:var(--surface)}
+.week-col-head{font-weight:700;font-size:.84rem;border-bottom:1px solid var(--line);padding-bottom:6px;display:flex;justify-content:space-between}
+.week-block{padding:7px 8px;border-radius:8px;font-size:.78rem;line-height:1.35}
+.week-block.ben{background:var(--ben);color:var(--ben-ink)}
+.week-block.noe{background:var(--noe);color:var(--noe-ink)}
+.week-block.rest{background:var(--rest);color:var(--rest-ink)}
+.week-block.creche{background:var(--creche);color:var(--creche-ink)}
+.week-block.deadline{background:var(--deadline);color:var(--deadline-ink)}
+.week-block.conflict{background:var(--bad);color:var(--bad-ink)}
+[data-date]{cursor:pointer}
