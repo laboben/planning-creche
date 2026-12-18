@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#17485c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#112a35" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icon1.png">
+<title>Planning Crèche — Gestion Familiale</title>
+<link rel="stylesheet" href="css/01-tokens.css?v=1">
+<link rel="stylesheet" href="css/02-base.css?v=1">
+<link rel="stylesheet" href="css/03-forms.css?v=1">
+<link rel="stylesheet" href="css/04-components.css?v=1">
+<link rel="stylesheet" href="css/05-calendar.css?v=1">
+<link rel="stylesheet" href="css/06-overlays.css?v=1">
+<link rel="stylesheet" href="css/07-responsive.css?v=1">
+<link rel="stylesheet" href="css/08-sections.css?v=1">
+<link rel="stylesheet" href="css/09-accessibility.css?v=1">
+<link rel="stylesheet" href="css/10-print.css?v=1">
+</head>
+<body>
+<header>
+  <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div>
+      <h1>Planning Crèche Partagé</h1>
+      <p id="headerSubtitle">Suivi familial · Plannings, besoins de garde & échéancier crèche</p>
+    </div>
+    <span id="syncStatusPill" class="pill" style="background:#ffffff22;color:#fff;cursor:pointer" onclick="switchTab('settings')" title="État de la synchronisation cloud">☁️ Local uniquement</span>
+  </div>
+</header>
+
+<div id="toast" class="hidden" role="status"></div>
+
+<main>
+  <nav class="nav-tabs" aria-label="Navigation principale">
+    <button type="button" class="tab-btn active" id="btn-dashboard" onclick="switchTab('dashboard')"><span class="ico" aria-hidden="true">🗓️</span><span class="lbl-long">Calendrier & Tableau de bord</span><span class="lbl-short">Calendrier</span></button>
+    <button type="button" class="tab-btn" id="btn-plannings" onclick="switchTab('plannings')"><span class="ico" aria-hidden="true">💼</span><span class="lbl-long">Plannings & Import</span><span class="lbl-short">Plannings</span></button>
+    <button type="button" class="tab-btn" id="btn-reservations" onclick="switchTab('reservations')"><span class="ico" aria-hidden="true">👶</span><span class="lbl-long">Besoins & Réservations</span><span class="lbl-short">Crèche</span></button>
+    <button type="button" class="tab-btn" id="btn-deadlines" onclick="switchTab('deadlines')"><span class="ico" aria-hidden="true">⏰</span><span class="lbl-long">Échéancier Annuel</span><span class="lbl-short">Échéances</span></button>
+    <button type="button" class="tab-btn" id="btn-settings" onclick="switchTab('settings')"><span class="ico" aria-hidden="true">⚙️</span><span class="lbl-long">Paramètres & Sauvegarde</span><span class="lbl-short">Réglages</span></button>
+  </nav>
+
+  <div id="tab-dashboard" class="tab-content">
+    <section class="card" style="margin-bottom:14px"><h2>Qui dépose, qui récupère ?</h2><div id="todayBox" class="list"></div><div id="checkBox" class="list" style="margin-top:8px"></div><div id="alertsContainer" style="display:grid;gap:8px;margin-top:12px"></div></section>
+    <section class="card">
+      <h2>Tableau de bord familial</h2>
+      <p class="sub">Synthèse immédiate des gardes, échéances et anomalies détectées.</p>
+      <div class="stats">
+        <div class="stat"><strong id="statShifts">0</strong><span>Postes sur le mois</span></div>
+        <div class="stat"><strong id="statSlots">0</strong><span>Jours de crèche prévus</span></div>
+        <div class="stat"><strong id="statTodo">0</strong><span>Réservations à traiter</span></div>
+        <div class="stat"><strong id="statConflicts">0</strong><span>Conflits / alertes</span></div>
+      </div>
+      
+      <div class="actions">
+        <button type="button" onclick="switchTab('plannings')">+ Saisir / Importer un planning</button>
+        <button type="button" class="secondary" onclick="runAutoPlan()">⚡ Calculer les besoins du mois</button>
+        <button type="button" class="secondary" onclick="switchTab('deadlines')">⏰ Voir l'échéancier crèche</button>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <div class="section-head">
+        <h2>Calendrier familial</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="secondary small" id="viewMonthBtn" onclick="setCalendarView('month')">Vue mensuelle</button>
+          <button type="button" class="secondary small" id="viewWeekBtn" onclick="setCalendarView('week')">Vue hebdomadaire</button>
+          <input id="calendarMonthPicker" type="month" style="min-height:34px;width:auto" onchange="changeCalendarMonth(this.value)">
+        </div>
+      </div>
+
+      <div class="calendar-nav" style="margin-top:10px">
+        <button type="button" class="secondary small" onclick="offsetPeriod(-1)">◀ Précédent</button>
+        <strong id="currentPeriodLabel" style="font-size:1.02rem;text-transform:capitalize"></strong>
+        <button type="button" class="secondary small" onclick="offsetPeriod(1)">Suivant ▶</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:.75rem">
+        <span class="cal-badge ben" id="legendP1">Benjamin</span>
+        <span class="cal-badge noe" id="legendP2">Noémie</span>
+        <span class="cal-badge creche">Garde crèche</span>
+        <span class="cal-badge deadline">Échéance réservation</span>
+        <span class="cal-badge conflict">Conflit / dépassement</span>
+        <span class="cal-badge rest">Repos / Congé</span> <span class="cal-badge closed">🚫 Crèche fermée</span>
+      </div>
+
+      <div id="monthViewContainer">
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+      <div id="weekViewContainer" class="hidden">
+        <div class="week-grid" id="weekGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="tab-plannings" class="tab-content hidden">
+    <section class="card" style="margin-bottom:14px"><h2>Postes types en série</h2>
+      <p class="sub">Choisissez le parent ci-dessous, un modèle, ajustez les heures, puis indiquez les jours du mois affiché.</p>
+      <div class="actions" id="modelButtons"></div>
+      <details style="margin-top:10px"><summary>Gérer les modèles</summary>
+        <div class="fields" style="margin-top:8px">
+          <div><label for="mdPick">Modèle</label><select id="mdPick" onchange="fillModelForm()"></select></div>
+          <div><label for="mdName">Nom</label><input id="mdName" maxlength="40"></div>
+          <div><label for="mdWho">Parent</label><select id="mdWho"></select></div>
+          <div><label for="mdStart">Début</label><input id="mdStart" type="time"></div>
+          <div><label for="mdEnd">Fin</label><input id="mdEnd" type="time"></div>
+        </div>
+        <div class="actions"><button type="button" onclick="saveModel()">Enregistrer le modèle</button><button type="button" class="danger" onclick="deleteModel()">Supprimer</button><button type="button" class="secondary" onclick="restoreModels()">Rétablir les 4 modèles d'origine</button></div>
+      </details>
+      <div class="fields" style="margin-top:10px"><div><label for="modelDays">Jours (ex. 3, 4, 10)</label><input id="modelDays"></div></div>
+      <div class="actions"><button type="button" onclick="applyModel()">Appliquer à ces jours</button></div></section>
+    <section class="card">
+      <h2>Saisie manuelle d'un poste</h2>
+      <div class="fields">
+        <div><label for="parent">Parent</label><select id="parent"></select></div>
+        <div><label for="shiftDate">Date de début</label><input id="shiftDate" type="date"></div>
+        <div>
+          <label for="shiftType">Type de journée</label>
+          <select id="shiftType">
+            <option>Travail</option>
+            <option>Repos</option>
+            <option>Congé</option>
+            <option>Absence</option>
+            <option>Autre</option>
+          </select>
+        </div>
+        <div><label for="shiftStart">Heure de début</label><input id="shiftStart" type="time" value="08:00"></div>
+        <div><label for="shiftEnd">Heure de fin</label><input id="shiftEnd" type="time" value="16:00"></div>
+        <div><label for="workplace">Lieu / commentaire</label><input id="workplace" placeholder="Ex. Hépatologie, M1, télétravail…"></div>
+      </div>
+      <p class="sub" style="margin-top:8px">Si l'heure de fin est inférieure ou égale à l'heure de début (ex. 21:00 → 06:45), le poste est automatiquement traité comme un poste de nuit se terminant le lendemain.</p>
+      <div class="actions"><button type="button" id="addShift">Ajouter le poste</button></div>
+    </section>
+
+    <section class="card hidden">
+      <h2>Import Excel (.xlsx, .xls) ou CSV</h2>
+      <p class="sub">Importez un planning sans écraser les données existantes, avec détection automatique des colonnes et des doublons.</p>
+      <div class="fields">
+        <div>
+          <label for="importParent">Parent par défaut (si absent du fichier)</label>
+          <select id="importParent"></select>
+        </div>
+        <div>
+          <label for="importPreset">Format mémorisé</label>
+          <select id="importPreset" onchange="applyImportPreset(this.value)">
+            <option value="auto">Détection automatique</option>
+          </select>
+        </div>
+        <div>
+          <label for="planningFile">Fichier Excel ou CSV</label>
+          <input id="planningFile" type="file" accept=".xlsx,.xls,.csv,text/csv">
+        </div>
+      </div>
+
+      <div id="importMappingBox" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)">
+        <div class="section-head">
+          <strong>Correspondance des colonnes & aperçu</strong>
+          <div style="display:flex;gap:6px">
+            <input id="presetName" placeholder="Nom du format (ex. Planning CHU)" style="min-height:34px;width:210px">
+            <button type="button" class="secondary small" onclick="saveImportPreset()">Mémoriser ce format</button>
+          </div>
+        </div>
+        <div class="fields-4" style="margin-top:10px">
+          <div><label>Colonne Date *</label><select id="mapDate" onchange="refreshImportPreview()"></select></div>
+          <div><label>Colonne Début</label><select id="mapStart" onchange="refreshImportPreview()"></select></div>
+          <div><label>Colonne Fin</label><select id="mapEnd" onchange="refreshImportPreview()"></select></div>
+          <div><label>Colonne Type</label><select id="mapType" onchange="refreshImportPreview()"></select></div>
+          <div><label>Colonne Parent (optionnel)</label><select id="mapParent" onchange="refreshImportPreview()"></select></div>
+          <div><label>Colonne Lieu/Note (optionnel)</label><select id="mapNote" onchange="refreshImportPreview()"></select></div>
+        </div>
+        <div id="importStats" class="note" style="margin-top:10px"></div>
+        <div class="table-wrap" id="importPreviewTable"></div>
+        <div class="actions">
+          <button type="button" onclick="confirmPlanningImport()">Valider l'import (sans doublons)</button>
+          <button type="button" class="secondary" onclick="cancelPlanningImport()">Annuler</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <div class="section-head">
+        <h2 style="margin:0">Postes enregistrés</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="shiftFilter" style="width:auto" onchange="renderShifts()">
+            <option value="all">Tous les parents</option>
+          </select>
+          <select id="shiftMonthFilter" style="width:auto" onchange="renderShifts()">
+            <option value="current">Mois affiché</option>
+            <option value="all">Tous les mois</option>
+          </select>
+        </div>
+      </div>
+      <div id="shiftList" class="list" style="margin-top:10px"></div>
+    </section>
+  </div>
+
+  <div id="tab-reservations" class="tab-content hidden">
+    <details class="card fold" id="closuresFold"><summary><span class="fold-title">Fermetures, relais et coût</span><span class="fold-hint fold-cost" id="costSummary" aria-live="polite">Estimation mensuelle…</span></summary><div class="fold-body">
+      <div class="fields"><div><label for="closeFrom">Fermeture du</label><input id="closeFrom" type="date"></div><div><label for="closeTo">au (inclus)</label><input id="closeTo" type="date"></div><div><label for="hourlyRate">Tarif horaire (€)</label><input id="hourlyRate" type="number" step="0.01" min="0" onchange="state.settings.hourlyRate=Number(this.value);persist()"></div>
+      <div><label for="relayDate">Jour du relais</label><input id="relayDate" type="date"></div><div><label for="relayWho">Relais (vide = supprimer)</label><input id="relayWho" placeholder="Grands-parents, nounou…"></div></div>
+      <div class="actions"><button type="button" onclick="addClosure()">Ajouter la fermeture</button><button type="button" class="secondary" onclick="saveRelay()">Enregistrer le relais</button></div>
+      <p id="costBox" class="note"></p><div id="closureList" class="actions"></div></div></details>
+    <section class="card">
+      <h2>Calcul automatique & gestion des réservations</h2>
+      <p class="sub">Distingue le besoin théorique calculé, la réservation souhaitée et la confirmation de la crèche.</p>
+      <div class="actions">
+        <button type="button" id="autoPlan">⚡ Calculer les besoins du mois affiché</button>
+        <button type="button" class="secondary" id="clearDrafts">Supprimer les propositions non réservées</button>
+      </div>
+      <details class="fold-inner">
+        <summary>📅 Exporter vers mon agenda (.ics)</summary>
+        <div class="actions">
+          <button type="button" class="secondary" id="exportIcs">📅 Exporter les gardes (.ics)</button>
+          <button type="button" class="secondary" id="exportWorkIcs">💼 Exporter les postes (.ics)</button>
+        </div>
+      </details>
+      <div id="autoSummary" class="note hidden" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>Créneaux de garde</h2>
+      <div class="slot-toolbar">
+        <div class="dl-year">
+          <label for="slotFilter">Afficher</label>
+          <select id="slotFilter" onchange="renderSlots()">
+            <option value="current">Mois affiché</option>
+            <option value="todo">À réserver / À modifier uniquement</option>
+            <option value="conflict">Conflits / écarts uniquement</option>
+            <option value="all">Tous les créneaux</option>
+          </select>
+        </div>
+        <div class="dl-btns">
+          <button type="button" class="secondary" onclick="copyRecap()">📋 Copier le récapitulatif à réserver</button>
+          <button type="button" class="secondary" onclick="printSynthesis()">🖨️ Imprimer / Synthèse</button>
+        </div>
+      </div>
+      <div id="slotList" class="list"></div>
+    </section>
+  </div>
+
+  <div id="tab-deadlines" class="tab-content hidden">
+    <section class="card">
+      <h2>Échéancier annuel des réservations crèche</h2>
+      <p class="sub">Importez le fichier Excel/CSV de la crèche (dates butoirs + lots de semaines ISO) ou ajoutez manuellement vos échéances.</p>
+      <div class="dl-toolbar">
+        <div class="dl-year">
+          <label for="deadlineYearFilter">Année affichée</label>
+          <select id="deadlineYearFilter" onchange="renderDeadlines()"></select>
+        </div>
+        <div class="dl-file">
+          <label for="deadlineFile">Importer l'échéancier crèche (Excel / CSV)</label>
+          <input id="deadlineFile" type="file" accept=".xlsx,.xls,.csv,text/csv">
+        </div>
+        <div class="dl-btns">
+          <button type="button" onclick="addManualDeadlinePrompt()">+ Échéance manuelle</button>
+          <button type="button" class="secondary" onclick="exportDeadlinesIcs()">📅 ICS échéances</button>
+          <button type="button" class="secondary" onclick="downloadCsvTemplate()">⬇️ Modèle CSV</button>
+        </div>
+      </div>
+
+      <div id="manualDeadlineForm" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)">
+        <strong>Nouvelle échéance</strong>
+        <div class="fields-4" style="margin-top:8px">
+          <div><label>Année</label><input id="dlYear" type="number" value="2027"></div>
+          <div><label>Date butoir *</label><input id="dlDate" type="date"></div>
+          <div><label>Semaines ISO (ex: S1, S2)</label><input id="dlWeeks" placeholder="S1, S2"></div>
+          <div>
+            <label>Statut du lot</label>
+            <select id="dlStatus">
+              <option value="prep">À préparer</option>
+              <option value="todo">À réserver</option>
+              <option value="done">Réservation terminée</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" onclick="saveManualDeadline()">Enregistrer l'échéance</button>
+          <button type="button" class="secondary" onclick="$('manualDeadlineForm').classList.add('hidden')">Fermer</button>
+        </div>
+      </div>
+
+      <div id="deadlinesList" class="list" style="margin-top:14px"></div>
+    </section>
+  </div>
+
+  <div id="tab-settings" class="tab-content hidden">
+    <section class="card" style="margin-bottom:14px"><h2>Habillage / déshabillage</h2>
+      <label for="dressingMinutes">Minutes avant la prise de poste, et autant après la fin</label>
+      <input id="dressingMinutes" type="number" min="0" max="60" step="1" onchange="state.settings.dressingMinutes=Math.max(0,Number(this.value)||0);persist();notify('Enregistré. Recalculez les besoins du mois.')">
+    </section>
+    <section class="card">
+      <h2>Paramètres familiaux et règles de calcul</h2>
+      <div class="fields" style="margin-top:10px">
+        <div><label for="parent1Name">Nom Parent 1</label><input id="parent1Name" value="Benjamin"></div>
+        <div><label for="parent2Name">Nom Parent 2</label><input id="parent2Name" value="Noémie"></div>
+        <div><label for="childName">Prénom de l'enfant</label><input id="childName" value="Élise"></div>
+        <div><label for="defaultView">Vue calendrier par défaut</label><select id="defaultView"><option value="month">Mensuelle</option><option value="week">Hebdomadaire</option></select></div>
+      </div>
+
+      <div class="list" style="margin-top:16px">
+        <details class="fold">
+          <summary><span class="fold-title"><span aria-hidden="true">👶</span> Crèche</span><span class="fold-hint">Horaires, durée minimale, trajet, transmission</span></summary>
+          <div class="fold-body"><div class="fields">
+            <div><label for="nurseryOpen">Ouverture crèche</label><input id="nurseryOpen" type="time" value="07:30"></div>
+            <div><label for="nurseryClose">Fermeture crèche</label><input id="nurseryClose" type="time" value="18:30"></div>
+            <div><label for="minDuration">Durée minimale de garde (min)</label><input id="minDuration" type="number" min="0" value="60"></div>
+            <div><label for="homeToNursery">Domicile → crèche (min)</label><input id="homeToNursery" type="number" min="0" value="15"></div>
+            <div><label for="transmissionBuffer">Marge transmission fin poste (min)</label><input id="transmissionBuffer" type="number" min="0" value="20"></div>
+          </div></div>
+        </details>
+
+        <details class="fold">
+          <summary><span class="fold-title"><i class="dot dot-p1" aria-hidden="true"></i><span id="foldP1Title">Parent 1</span></span><span class="fold-hint">Trajets et récupération après nuit</span></summary>
+          <div class="fold-body"><div class="fields">
+            <div><label for="nurseryToWorkBenjamin">Crèche → travail (min)</label><input id="nurseryToWorkBenjamin" type="number" min="0" value="20"></div>
+            <div><label for="workToNurseryBenjamin">Travail → crèche (min)</label><input id="workToNurseryBenjamin" type="number" min="0" value="20"></div>
+            <div><label for="recoveryBenjamin">Récupération après nuit (h)</label><input id="recoveryBenjamin" type="number" min="0" max="24" step="0.5" value="8"></div>
+          </div></div>
+        </details>
+
+        <details class="fold">
+          <summary><span class="fold-title"><i class="dot dot-p2" aria-hidden="true"></i><span id="foldP2Title">Parent 2</span></span><span class="fold-hint">Trajets et récupération après nuit</span></summary>
+          <div class="fold-body"><div class="fields">
+            <div><label for="nurseryToWorkNoemie">Crèche → travail (min)</label><input id="nurseryToWorkNoemie" type="number" min="0" value="20"></div>
+            <div><label for="workToNurseryNoemie">Travail → crèche (min)</label><input id="workToNurseryNoemie" type="number" min="0" value="20"></div>
+            <div><label for="recoveryNoemie">Récupération après nuit (h)</label><input id="recoveryNoemie" type="number" min="0" max="24" step="0.5" value="8"></div>
+          </div></div>
+        </details>
+      </div>
+
+      <div class="actions" style="margin-top:16px">
+        <button type="button" id="saveSettings">Enregistrer les paramètres</button>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>Synchronisation sécurisée par compte Firebase</h2>
+      <p class="sub">Connectez-vous avec votre compte (e-mail + mot de passe) via Firebase Authentication et Firestore.</p>
+
+      <div class="fields hidden">
+        <div>
+          <label for="fbProjectId">ID du projet Firebase (Project ID)</label>
+          <input id="fbProjectId" type="text" placeholder="Ex. mon-planning-creche">
+        </div>
+        <div>
+          <label for="fbApiKey">Clé Web API Firebase (Web API Key)</label>
+          <input id="fbApiKey" type="password" placeholder="AIzaSy...">
+        </div>
+        <div>
+          <label for="fbHouseholdId">Code / ID du foyer partagé</label>
+          <input id="fbHouseholdId" type="text" placeholder="Ex. foyer-famille-99a4">
+        </div>
+      </div>
+
+      <div class="actions hidden">
+        <button type="button" class="secondary" id="saveFbEndpoint">💾 Enregistrer la config Firebase</button>
+        <button type="button" class="danger" id="disconnectFb">Réinitialiser la config</button>
+      </div>
+
+      <hr>
+
+      <div id="authLoggedOutBox">
+        <strong>Connexion au compte Firebase</strong>
+        <div class="fields" style="margin-top:8px">
+          <div>
+            <label for="fbEmail">Adresse e-mail</label>
+            <input id="fbEmail" type="email" autocomplete="email" placeholder="parent@exemple.fr">
+          </div>
+          <div>
+            <label for="fbPassword">Mot de passe</label>
+            <input id="fbPassword" type="password" autocomplete="current-password" placeholder="••••••••">
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+            <button type="button" id="signInFb" style="flex:1">🔐 Se connecter</button>
+            <button type="button" class="secondary" id="signUpFb">Créer un compte</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="authLoggedInBox" class="hidden">
+        <div class="section-head">
+          <div>
+            <strong>Compte connecté :</strong> <span id="fbUserEmail"></span>
+            <br><small class="muted" id="fbUserIdLabel"></small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="secondary small" id="syncNowFb">☁️ Synchroniser maintenant</button>
+            <button type="button" class="danger small" id="signOutFb">Se déconnecter</button>
+          </div>
+        </div>
+      </div>
+
+      <p id="syncDetailNote" class="note" style="margin-top:12px">Mode local actif : renseignez le Project ID, la Web API Key Firebase et connectez-vous avec votre compte.</p>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>Sauvegarde & restauration complète (JSON)</h2>
+      <p class="sub">Exportez l'intégralité de vos plannings, réservations, échéanciers et formats mémorisés.</p>
+      <div class="actions">
+        <button type="button" class="secondary" id="exportJson">💾 Exporter une sauvegarde JSON</button>
+        <label class="button secondary" for="importJson">📂 Importer une sauvegarde JSON</label>
+        <input class="hidden" id="importJson" type="file" accept="application/json">
+        <button type="button" class="danger" id="clearAll">🗑️ Réinitialiser toutes les données</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="printSheet" aria-hidden="true"></div>
+
+<dialog id="quickAdd">
+  <h2 id="quickTitle"></h2>
+  <label for="quickParent">Parent</label><select id="quickParent"></select>
+  <div class="actions" id="quickModels"></div>
+  <div id="quickList" class="list" style="margin-top:10px"></div>
+  <div class="actions"><button type="button" class="secondary" onclick="$('quickAdd').close()">Fermer</button></div>
+</dialog>
+
+<dialog id="editDialog" style="width:min(360px,92vw);border:1px solid var(--line);border-radius:14px">
+  <h2>Modifier le poste</h2>
+  <label for="edParent">Parent</label><select id="edParent"></select>
+  <label for="edDate">Date de début</label><input id="edDate" type="date">
+  <label for="edType">Type de journée</label><select id="edType"></select>
+  <label for="edStart">Heure de début</label><input id="edStart" type="time">
+  <label for="edEnd">Heure de fin</label><input id="edEnd" type="time">
+  <label for="edNote">Lieu / commentaire</label><input id="edNote">
+  <div class="actions"><button type="button" onclick="saveShiftEdit()">Enregistrer</button><button type="button" class="secondary" onclick="$('editDialog').close()">Annuler</button></div>
+</dialog>
+
+<script src="js/01-utils.js?v=1"></script>
+<script src="js/02-dates.js?v=1"></script>
+<script src="js/03-state.js?v=1"></script>
+<script src="js/04-sync-firebase.js?v=1"></script>
+<script src="js/05-firebase-ui.js?v=1"></script>
+<script src="js/06-navigation.js?v=1"></script>
+<script src="js/07-settings.js?v=1"></script>
+<script src="js/08-shifts.js?v=1"></script>
+<script src="js/09-import-planning.js?v=1"></script>
+<script src="js/10-holidays.js?v=1"></script>
+<script src="js/11-needs.js?v=1"></script>
+<script src="js/12-slots.js?v=1"></script>
+<script src="js/13-deadlines.js?v=1"></script>
+<script src="js/14-calendar.js?v=1"></script>
+<script src="js/15-exports.js?v=1"></script>
+<script src="js/16-closures-relays.js?v=1"></script>
+<script src="js/17-models.js?v=1"></script>
+<script src="js/18-quick-add.js?v=1"></script>
+<script src="js/19-shift-edit.js?v=1"></script>
+<script src="js/20-print.js?v=1"></script>
+<script src="js/21-app.js?v=1"></script>
+</body>
+</html>
