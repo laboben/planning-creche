@@ -237,13 +237,31 @@ dialog[open]{animation:pop .18s ease-out}
   .fields,.fields-4,.grid{grid-template-columns:1fr}
   .entry{grid-template-columns:1fr}
   .entry>*:last-child{justify-self:start}
-  /* month grid: colour bars instead of unreadable micro-text, tap a day for details */
-  .calendar-grid{grid-template-columns:28px repeat(7,minmax(0,1fr));gap:3px}
-  .cal-day{min-height:62px;padding:3px;gap:2px;border-radius:8px}
+}
+
+/* ===== Phone: month grid kept, with solid compact pastilles (exact times on two lines) ===== */
+.cal-items{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cal-dow{display:none}
+.t-short{display:none}
+@media (max-width:600px){
+  :root{--p-ben:#2272a8;--p-noe:#7b3fa8;--p-creche:#23895a;--p-deadline:#f0a21a;--p-conflict:#cf4340;--p-rest:#6b7f8a}
+  .cal-badge.ben{background:var(--p-ben);color:#fff}
+  .cal-badge.noe{background:var(--p-noe);color:#fff}
+  .cal-badge.creche{background:var(--p-creche);color:#fff}
+  .cal-badge.deadline{background:var(--p-deadline);color:#2b1900}
+  .cal-badge.conflict{background:var(--p-conflict);color:#fff}
+  .cal-badge.rest{background:var(--p-rest);color:#fff}
+  .calendar-grid{grid-template-columns:24px repeat(7,minmax(0,1fr));gap:3px}
+  .cal-header-day{font-size:.66rem}
+  .cal-week-num{font-size:.6rem;border-radius:6px;padding:2px 0}
+  .cal-day{min-height:74px;padding:3px 2px;gap:2px;border-radius:8px}
+  .cal-date-row{margin:0 0 1px 2px}
   .cal-date-num{font-size:.74rem}
-  .cal-badge{font-size:0;height:6px;padding:0;border-radius:3px;display:block}
-  .cal-week-num{font-size:.62rem;border-radius:6px}
-  .cal-header-day{font-size:.68rem}
+  .cal-day.today .cal-date-num{min-width:18px;height:18px;font-size:.68rem;padding:0 3px}
+  .calendar-grid .cal-badge{font-size:.6rem;line-height:1.12;padding:3px 1px;border-radius:5px;font-weight:750;text-align:center;white-space:normal;overflow:hidden;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .calendar-grid .t-full{display:none}
+  .calendar-grid .t-short{display:block}
+  .week-block{font-size:.88rem;padding:9px 11px}
 }
 
 /* ===== Touch devices ===== */
@@ -2034,13 +2052,15 @@ function renderMonthGrid() {
     const dayDeadlines = state.deadlines.filter(d => d.deadlineDate === currIso);
     const hasConflict = daySlots.some(s => s.conflicts && s.conflicts.length > 0);
 
-    html += `<div data-date="${currIso}" class="cal-day ${!inMonth ? 'other-month' : ''} ${isToday ? 'today' : ''} ${dayDeadlines.length ? 'has-deadline' : ''} ${hasConflict ? 'has-conflict' : ''}">
+    const isEmptyDay = !dayDeadlines.length && !dayShifts.length && !daySlots.length;
+    const dow = cellDate.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
+    html += `<div data-date="${currIso}" class="cal-day ${!inMonth ? 'other-month' : ''} ${isToday ? 'today' : ''} ${dayDeadlines.length ? 'has-deadline' : ''} ${hasConflict ? 'has-conflict' : ''} ${isEmptyDay ? 'is-empty' : ''}">
       <div class="cal-date-row">
-        <span class="cal-date-num">${cellDate.getDate()}</span>
-      </div>`;
+        <span class="cal-dow">${dow}</span><span class="cal-date-num">${cellDate.getDate()}</span>
+      </div><div class="cal-items">`;
 
     dayDeadlines.forEach(dl => {
-      html += `<div class="cal-badge deadline" title="Échéance crèche : ${escapeHtml(dl.weeksLabel)}">⏰ Butoir ${escapeHtml(dl.weeksLabel)}</div>`;
+      html += `<div class="cal-badge deadline" title="Échéance crèche : ${escapeHtml(dl.weeksLabel)}"><span class="t-full">⏰ Butoir ${escapeHtml(dl.weeksLabel)}</span><span class="t-short">⏰<br>${escapeHtml(dl.weeksLabel)}</span></div>`;
     });
 
     dayShifts.forEach(s => {
@@ -2048,17 +2068,17 @@ function renderMonthGrid() {
       const isRest = s.type !== "Travail";
       const cls = isRest ? "rest" : (isP1 ? "ben" : "noe");
       const tag = s.parent.slice(0, 1).toUpperCase();
-      html += `<div class="cal-badge ${cls}" title="${escapeHtml(s.parent)} : ${escapeHtml(s.type)} ${s.start || ''}-${s.end || ''}">[${tag}] ${isRest ? escapeHtml(s.type) : `${s.start.slice(0,5)}–${s.end.slice(0,5)}`}</div>`;
+      html += `<div class="cal-badge ${cls}" title="${escapeHtml(s.parent)} : ${escapeHtml(s.type)} ${s.start || ''}-${s.end || ''}"><span class="t-full">[${tag}] ${isRest ? escapeHtml(s.type) : `${s.start.slice(0,5)}–${s.end.slice(0,5)}`}</span><span class="t-short">${isRest ? escapeHtml(s.type) : `${s.start.slice(0,5)}<br>${s.end.slice(0,5)}`}</span></div>`;
     });
 
     daySlots.forEach(s => {
-      html += `<div class="cal-badge creche" title="Crèche : ${s.arrival}–${s.departure}">👶 ${s.arrival}–${s.departure}</div>`;
+      html += `<div class="cal-badge creche" title="Crèche : ${s.arrival}–${s.departure}"><span class="t-full">👶 ${s.arrival}–${s.departure}</span><span class="t-short">👶${s.arrival}<br>${s.departure}</span></div>`;
       if (s.conflicts && s.conflicts.length) {
-        html += `<div class="cal-badge conflict" title="${escapeHtml(s.conflicts.join(', '))}">⚠️ Alerte horaire</div>`;
+        html += `<div class="cal-badge conflict" title="${escapeHtml(s.conflicts.join(', '))}"><span class="t-full">⚠️ Alerte horaire</span><span class="t-short">⚠️</span></div>`;
       }
     });
 
-    html += `</div>`;
+    html += `</div></div>`;
   }
   $("calendarGrid").innerHTML = html;
 }
