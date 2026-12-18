@@ -154,6 +154,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .cal-badge.creche{background:var(--creche);color:var(--creche-ink)}
 .cal-badge.deadline{background:var(--deadline);color:var(--deadline-ink)}
 .cal-badge.conflict{background:var(--bad);color:var(--bad-ink)}
+.cal-badge.closed{background:var(--rest);color:var(--rest-ink);border:1px dashed var(--line-strong)}
+.cal-day.closed-day{background:repeating-linear-gradient(135deg,var(--surface2) 0 8px,var(--rest) 8px 9px)}
 .week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .week-col{border:1px solid var(--line);border-radius:var(--r-md);padding:10px;background:var(--surface2);display:flex;flex-direction:column;gap:6px;min-height:220px}
 .week-col.today{border:2px solid var(--brand);background:var(--surface)}
@@ -255,6 +257,7 @@ dialog[open]{animation:pop .18s ease-out}
   .cal-badge.deadline{background:var(--p-deadline);color:#2b1900}
   .cal-badge.conflict{background:var(--p-conflict);color:#fff}
   .cal-badge.rest{background:var(--p-rest);color:#fff}
+  .cal-badge.closed{background:#3d4f59;color:#fff;border-color:transparent}
   .calendar-grid{grid-template-columns:24px repeat(7,minmax(0,1fr));gap:3px}
   .cal-header-day{font-size:.66rem}
   .cal-week-num{font-size:.6rem;border-radius:6px;padding:2px 0}
@@ -426,7 +429,7 @@ details.fold-inner .actions{margin-top:10px}
         <span class="cal-badge creche">Garde crèche</span>
         <span class="cal-badge deadline">Échéance réservation</span>
         <span class="cal-badge conflict">Conflit / dépassement</span>
-        <span class="cal-badge rest">Repos / Congé</span>
+        <span class="cal-badge rest">Repos / Congé</span> <span class="cal-badge closed">🚫 Crèche fermée</span>
       </div>
 
       <div id="monthViewContainer">
@@ -1692,6 +1695,48 @@ function recoveryEnd(parent, date, work) {
   return minutesOf(night.end) + Math.max(0, recHours) * 60;
 }
 
+// ===== Jours fériés français & jours de fermeture de la crèche =====
+const _holidayCache = {};
+function frenchHolidays(year) {
+  if (_holidayCache[year]) return _holidayCache[year];
+  // Pâques (algorithme de Meeus/Jones/Butcher)
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  const easter = Date.UTC(year, month - 1, day, 12);
+  const plus = n => new Date(easter + n * 86400000).toISOString().slice(0, 10);
+  const fixed = (mm, dd) => `${year}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
+  const map = {};
+  map[fixed(1, 1)] = "Jour de l'An";
+  map[plus(1)] = "Lundi de Pâques";
+  map[fixed(5, 1)] = "Fête du Travail";
+  map[fixed(5, 8)] = "Victoire 1945";
+  map[plus(39)] = "Ascension";
+  map[plus(50)] = "Lundi de Pentecôte";
+  map[fixed(7, 14)] = "Fête nationale";
+  map[fixed(8, 15)] = "Assomption";
+  map[fixed(11, 1)] = "Toussaint";
+  map[fixed(11, 11)] = "Armistice 1918";
+  map[fixed(12, 25)] = "Noël";
+  _holidayCache[year] = map;
+  return map;
+}
+function holidayName(iso) {
+  return frenchHolidays(Number(String(iso).slice(0, 4)))[iso] || null;
+}
+// Raison de fermeture de la crèche pour une date (null si ouverte)
+function closureReason(iso) {
+  const dow = new Date(iso + "T12:00:00").getDay();
+  if (dow === 0 || dow === 6) return "week-end";
+  const h = holidayName(iso);
+  if (h) return h;
+  if ((state.closures || []).some(c => c.id === iso)) return "fermeture exceptionnelle";
+  return null;
+}
+
 function computeNeedForDate(date) {
   const p1 = state.settings.parent1Name || "Benjamin";
   const p2 = state.settings.parent2Name || "Noémie";
@@ -1789,7 +1834,7 @@ function runAutoPlan() {
     const date = isoDate(dateObj);
 
     const existingIdx = state.slots.findIndex(s => s.date === date);
-    const proposal = (state.closures || []).some(c => c.id === date) ? null : computeNeedForDate(date);
+    const proposal = closureReason(date) ? null : computeNeedForDate(date);
 
     if (existingIdx !== -1) {
       const existing = state.slots[existingIdx];
@@ -2178,11 +2223,24 @@ function renderMonthGrid() {
     const hasConflict = daySlots.some(s => s.conflicts && s.conflicts.length > 0);
 
     const isEmptyDay = !dayDeadlines.length && !dayShifts.length && !daySlots.length;
+    const cReason = closureReason(currIso);
+    const cRelay = (state.relays || []).find(r => r.id === currIso)?.who;
+    const needsOther = cReason && !cRelay && dayShifts.some(x => x.type === "Travail") && computeNeedForDate(currIso);
     const dow = cellDate.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
-    html += `<div data-date="${currIso}" class="cal-day ${!inMonth ? 'other-month' : ''} ${isToday ? 'today' : ''} ${dayDeadlines.length ? 'has-deadline' : ''} ${hasConflict ? 'has-conflict' : ''} ${isEmptyDay ? 'is-empty' : ''}">
+    html += `<div data-date="${currIso}" class="cal-day ${!inMonth ? 'other-month' : ''} ${isToday ? 'today' : ''} ${dayDeadlines.length ? 'has-deadline' : ''} ${(hasConflict || needsOther) ? 'has-conflict' : ''} ${isEmptyDay ? 'is-empty' : ''} ${cReason && cReason !== 'week-end' ? 'closed-day' : ''}">
       <div class="cal-date-row">
         <span class="cal-dow">${dow}</span><span class="cal-date-num">${cellDate.getDate()}</span>
       </div><div class="cal-items">`;
+
+    if (cReason && cReason !== "week-end") {
+      html += `<div class="cal-badge closed" title="Crèche fermée : ${escapeHtml(cReason)}"><span class="t-full">🚫 ${escapeHtml(cReason)}</span><span class="t-short">🚫</span></div>`;
+    }
+    if (cRelay) {
+      html += `<div class="cal-badge creche" title="Relais : ${escapeHtml(cRelay)}"><span class="t-full">🤝 ${escapeHtml(cRelay)}</span><span class="t-short">🤝</span></div>`;
+    }
+    if (needsOther) {
+      html += `<div class="cal-badge conflict" title="Crèche fermée (${escapeHtml(cReason)}) : trouver un autre moyen de garde"><span class="t-full">⚠️ Garde à trouver</span><span class="t-short">⚠️</span></div>`;
+    }
 
     dayDeadlines.forEach(dl => {
       html += `<div class="cal-badge deadline" title="Échéance crèche : ${escapeHtml(dl.weeksLabel)}"><span class="t-full">⏰ Butoir ${escapeHtml(dl.weeksLabel)}</span><span class="t-short">⏰<br>${escapeHtml(dl.weeksLabel)}</span></div>`;
@@ -2229,6 +2287,14 @@ function renderWeekGrid() {
         <span>${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</span>
         <small>${d.toLocaleDateString("fr-FR", { month: "short" })}</small>
       </div>`;
+
+    const wReason = closureReason(currIso);
+    const wRelay = (state.relays || []).find(r => r.id === currIso)?.who;
+    if (wReason && wReason !== "week-end") html += `<div class="week-block rest"><strong>🚫 Crèche fermée</strong><br>${escapeHtml(wReason)}</div>`;
+    if (wRelay) html += `<div class="week-block creche">🤝 Relais : ${escapeHtml(wRelay)}</div>`;
+    if (wReason && !wRelay && dayShifts.some(x => x.type === "Travail") && computeNeedForDate(currIso)) {
+      html += `<div class="week-block conflict"><strong>⚠️ Garde à trouver</strong><br>Crèche fermée (${escapeHtml(wReason)})</div>`;
+    }
 
     dayDeadlines.forEach(dl => {
       html += `<div class="week-block deadline"><strong>⏰ Date butoir crèche</strong><br>${escapeHtml(dl.weeksLabel)}</div>`;
@@ -2470,26 +2536,32 @@ function renderExtras() {
   const now = isoDate(new Date());
   $("todayBox").innerHTML = [now, addDaysIso(now, 1)].map(d => {
     const x = state.slots.find(v => v.date === d && v.status !== "cancelled");
-    const text = closed.has(d) ? "Crèche fermée" : x ? `Dépôt ${escapeHtml(x.arrival)} : <strong>${escapeHtml(x.dropoff)}</strong> · Récupération ${escapeHtml(x.departure)} : <strong>${escapeHtml(x.pickup)}</strong>` : "Aucune garde prévue";
+    const text = closureReason(d) ? `Crèche fermée (${escapeHtml(closureReason(d))})` : x ? `Dépôt ${escapeHtml(x.arrival)} : <strong>${escapeHtml(x.dropoff)}</strong> · Récupération ${escapeHtml(x.departure)} : <strong>${escapeHtml(x.pickup)}</strong>` : "Aucune garde prévue";
     return `<div class="note"><strong>${fr(d)}</strong> — ${text}${relay(d) ? ` · Relais : ${escapeHtml(relay(d))}` : ""}</div>`;
   }).join("");
 
   const issues = [];
   state.slots.filter(x => x.date >= now && x.status !== "cancelled").sort((a, b) => a.date.localeCompare(b.date)).forEach(x => {
-    if (closed.has(x.date)) issues.push([x.date, relay(x.date) ? "" : "crèche fermée : réservation à annuler, relais à prévoir"]);
+    if (closureReason(x.date)) issues.push([x.date, relay(x.date) ? "" : `crèche fermée (${closureReason(x.date)}) : réservation à annuler, autre moyen de garde à prévoir`]);
     else if (x.conflicts?.length && !relay(x.date)) issues.push([x.date, "horaires hors ouverture, sans relais"]);
-    if (x.status === "reserved" && !closed.has(x.date)) {
+    if (x.status === "reserved" && !closureReason(x.date)) {
       const need = computeNeedForDate(x.date);
       const a = x.confirmedArrival || x.arrival, b = x.confirmedDeparture || x.departure;
       if (!need) issues.push([x.date, "réservé mais plus nécessaire"]);
       else if (need.arrival !== a || need.departure !== b) issues.push([x.date, `réservé ${a}–${b}, besoin actuel ${need.arrival}–${need.departure}`]);
     }
   });
-  closed.forEach(d => {
-    const day = new Date(d + "T12:00:00").getDay();
-    if (d >= now && day % 6 && !relay(d) && computeNeedForDate(d) && !issues.some(i => i[0] === d && i[1])) issues.push([d, "crèche fermée, sans relais"]);
+  // Jours où la crèche est fermée (week-end, férié, fermeture) mais où il y a un besoin de garde
+  const candidates = new Set();
+  state.shifts.forEach(sh => { if (sh.date >= now) { candidates.add(sh.date); candidates.add(addDaysIso(sh.date, 1)); } });
+  [...candidates].filter(d => d >= now && closureReason(d) && !relay(d)).forEach(d => {
+    if (issues.some(i => i[0] === d && i[1])) return;
+    const need = computeNeedForDate(d);
+    if (need) issues.push([d, `crèche fermée (${closureReason(d)}) : garde nécessaire ${need.arrival}–${need.departure}, trouver un autre moyen de garde (ou saisir un relais)`]);
   });
-  $("checkBox").innerHTML = issues.filter(i => i[1]).slice(0, 8).map(([d, t]) => `<div class="note warning">⚠️ ${fr(d)} : ${escapeHtml(t)}</div>`).join("");
+  issues.sort((a, b) => a[0].localeCompare(b[0]));
+  const shownIssues = issues.filter(i => i[1]);
+  $("checkBox").innerHTML = shownIssues.slice(0, 8).map(([d, t]) => `<div class="note warning">⚠️ ${fr(d)} : ${escapeHtml(t)}</div>`).join("") + (shownIssues.length > 8 ? `<div class="note">… et ${shownIssues.length - 8} autre(s) jour(s) de fermeture avec un besoin de garde.</div>` : "");
 
   const mins = state.slots.filter(x => x.date.startsWith(activeCalendarMonth) && x.status === "reserved")
     .reduce((t, x) => t + Math.max(0, minutesOf(x.confirmedDeparture || x.departure) - minutesOf(x.confirmedArrival || x.arrival)), 0);
