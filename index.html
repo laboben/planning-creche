@@ -309,6 +309,7 @@ details.fold-inner .actions{margin-top:10px}
 .dl-head h3{margin:0;font-size:.97rem}
 .dl-lbl{display:block;font-size:.66rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:1px}
 .dl-weeks{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 6px}
+.wk.wk-period{background:var(--deadline);color:var(--deadline-ink);font-variant-numeric:tabular-nums}
 .wk.ben{background:var(--ben);color:var(--ben-ink)}
 .wk.noe{background:var(--noe);color:var(--noe-ink)}
 .entry p.txt-ok{color:var(--ok-ink)}.entry p.txt-warn{color:var(--warn-ink)}.entry p.txt-bad{color:var(--bad-ink)}
@@ -845,7 +846,7 @@ function printSynthesis() {
   const deadlines = state.deadlines
     .filter(dl => dl.deadlineDate && dl.deadlineDate >= isoDate(new Date()) && dl.status !== "done")
     .sort((a, b) => a.deadlineDate.localeCompare(b.deadlineDate)).slice(0, 5)
-    .map(dl => `<li class="deadline"><strong>${esc(fmtLong(dl.deadlineDate))} ${new Date(dl.deadlineDate + "T12:00:00").getFullYear()}</strong> — date butoir : ${esc(dl.weeksLabel)}</li>`);
+    .map(dl => `<li class="deadline"><strong>${esc(fmtLong(dl.deadlineDate))} ${new Date(dl.deadlineDate + "T12:00:00").getFullYear()}</strong> — date butoir pour la période ${esc(deadlinePeriodText(dl))}</li>`);
 
   const now = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   $("printSheet").innerHTML = `
@@ -899,6 +900,59 @@ function ensureXLSX() {
     tryLoad();
   });
   return xlsxLoaderPromise;
+}
+
+// Période de réservation couverte par une date butoir (semaines ISO -> dates réelles)
+function isoWeekMonday(year, week) {
+  const jan4 = new Date(Date.UTC(year, 0, 4, 12));
+  const dow = jan4.getUTCDay() || 7;
+  return new Date(jan4.getTime() + ((1 - dow) + (week - 1) * 7) * 86400000);
+}
+function deadlinePeriods(dl) {
+  const weeks = Array.isArray(dl.weeks) ? dl.weeks.filter(n => n >= 1 && n <= 53) : [];
+  if (!weeks.length) return null;
+  let year = Number(dl.year) || Number(String(dl.deadlineDate || "").slice(0, 4)) || new Date().getFullYear();
+  const items = []; let prev = null;
+  for (const w of weeks) { if (prev !== null && w < prev) year++; items.push({ w, y: year }); prev = w; }
+  const ranges = [];
+  for (const it of items) {
+    const last = ranges[ranges.length - 1];
+    const follows = last && ((it.y === last.endY && it.w === last.endW + 1) || (it.y === last.endY + 1 && it.w === 1 && last.endW >= 52));
+    if (follows) { last.endW = it.w; last.endY = it.y; }
+    else ranges.push({ startW: it.w, startY: it.y, endW: it.w, endY: it.y });
+  }
+  return ranges.map(r => {
+    const start = isoWeekMonday(r.startY, r.startW);
+    const end = new Date(isoWeekMonday(r.endY, r.endW).getTime() + 6 * 86400000);
+    return { start: start.toISOString().slice(0, 10), end: end.toISOString().slice(0, 10),
+             weeks: r.startW === r.endW ? `S${r.startW}` : `S${r.startW}–S${r.endW}` };
+  });
+}
+function fmtPeriodDate(iso, withYear) {
+  const o = { day: "numeric", month: "short" };
+  if (withYear) o.year = "numeric";
+  return new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", o).replace(/^1 /, "1er ");
+}
+// "4 janv. → 31 janv. 2027" (année affichée si elle change ou à la fin)
+function periodShort(p) {
+  const sameYear = p.start.slice(0, 4) === p.end.slice(0, 4);
+  return `${fmtPeriodDate(p.start, !sameYear)} → ${fmtPeriodDate(p.end, true)}`;
+}
+// "du 4 janv. au 31 janv. 2027" (plusieurs périodes séparées par « et »)
+function deadlinePeriodText(dl) {
+  const ps = deadlinePeriods(dl);
+  if (!ps) return String(dl.weeksLabel || "");
+  return ps.map(p => {
+    const sameYear = p.start.slice(0, 4) === p.end.slice(0, 4);
+    return `du ${fmtPeriodDate(p.start, !sameYear)} au ${fmtPeriodDate(p.end, true)}`;
+  }).join(" et ");
+}
+function deadlineChipsHtml(dl) {
+  const ps = deadlinePeriods(dl);
+  if (!ps) {
+    return String(dl.weeksLabel || "").split(/\s*[,;]\s*/).filter(Boolean).map(w => `<span class="wk">${escapeHtml(w)}</span>`).join("");
+  }
+  return ps.map(p => `<span class="wk wk-period" title="Semaine(s) ISO ${escapeHtml(p.weeks)}">📅 ${escapeHtml(periodShort(p))}</span>`).join("");
 }
 
 function getISOWeek(dateObj) {
@@ -2229,8 +2283,8 @@ function exportDeadlinesIcs() {
       `DTSTAMP:${icsStamp(new Date())}`,
       `DTSTART;VALUE=DATE:${ymd}`,
       `DTEND;VALUE=DATE:${nextYmd}`,
-      `SUMMARY:Butoir réservation crèche (${dl.weeksLabel})`,
-      `DESCRIPTION:Statut : ${dl.status} · Semaines ISO : ${dl.weeksLabel}`,
+      `SUMMARY:Butoir réservation crèche (${deadlinePeriodText(dl)})`,
+      `DESCRIPTION:Statut : ${dl.status} · Période : ${deadlinePeriodText(dl)} · Semaines ISO : ${dl.weeksLabel}`,
       "END:VEVENT"
     );
   });
@@ -2282,15 +2336,14 @@ function renderDeadlines() {
     const tDow = dt.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
     const tMon = dt.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
     const longDate = dt.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    const weekChips = String(dl.weeksLabel || "").split(/\s*[,;]\s*/).filter(Boolean)
-      .map(w => `<span class="wk">${escapeHtml(w)}</span>`).join("");
+    const weekChips = deadlineChipsHtml(dl);
 
     return `<article class="entry dl-entry st-${badgeCls}">
       <div class="dl-tile" aria-hidden="true"><span class="dl-dow">${tDow}</span><strong>${dt.getDate()}</strong><span class="dl-mon">${tMon}</span></div>
       <div class="dl-main">
         <div class="dl-head"><div><span class="dl-lbl">Date butoir</span><h3>${longDate.charAt(0).toUpperCase() + longDate.slice(1)}</h3></div><span class="pill ${badgeCls}">${badgeText}</span></div>
         ${weekChips ? `<div class="dl-weeks">${weekChips}</div>` : ""}
-        <p>Année ${dl.year}${reminderHint}${weekSet.size ? ` · <strong>${matchingSlots}</strong> créneau(x) sur ces semaines (<strong>${todoInBatch}</strong> à traiter)` : ""}</p>
+        <p>Année ${dl.year}${reminderHint}${weekSet.size ? ` · <strong>${matchingSlots}</strong> créneau(x) sur cette période (<strong>${todoInBatch}</strong> à traiter)` : ""}</p>
       </div>
       <div class="dl-actions actions">
         ${dl.status !== "done" ? `<button type="button" class="secondary small" onclick="markBatchReserved('${dl.id}')">Valider lot</button>` : ""}
@@ -2357,7 +2410,7 @@ function renderMonthGrid() {
     }
 
     dayDeadlines.forEach(dl => {
-      html += `<div class="cal-badge deadline" title="Échéance crèche : ${escapeHtml(dl.weeksLabel)}"><span class="t-full">⏰ Butoir ${escapeHtml(dl.weeksLabel)}</span><span class="t-short">⏰<br>${escapeHtml(dl.weeksLabel)}</span></div>`;
+      html += `<div class="cal-badge deadline" title="Échéance crèche : réservation ${escapeHtml(deadlinePeriodText(dl))}"><span class="t-full">⏰ Butoir ${escapeHtml(dl.weeksLabel)}</span><span class="t-short">⏰<br>${escapeHtml(dl.weeksLabel)}</span></div>`;
     });
 
     dayShifts.forEach(s => {
@@ -2464,13 +2517,13 @@ function renderDashboard() {
       const diff = diffDaysFromToday(dl.deadlineDate);
       const dateStr = new Date(dl.deadlineDate + "T12:00:00").toLocaleDateString("fr-FR");
       if (diff < 0) {
-        alerts.push(`<div class="note bad">🚨 <strong>Échéance crèche dépassée (${dateStr})</strong> : réservation pour <strong>${escapeHtml(dl.weeksLabel)}</strong> en retard de ${Math.abs(diff)} jour(s).</div>`);
+        alerts.push(`<div class="note bad">🚨 <strong>Échéance crèche dépassée (${dateStr})</strong> : réservation pour la période <strong>${escapeHtml(deadlinePeriodText(dl))}</strong> en retard de ${Math.abs(diff)} jour(s).</div>`);
       } else if (diff === 0) {
-        alerts.push(`<div class="note bad">⏰ <strong>Dernier jour aujourd'hui (${dateStr})</strong> pour valider la réservation <strong>${escapeHtml(dl.weeksLabel)}</strong> !</div>`);
+        alerts.push(`<div class="note bad">⏰ <strong>Dernier jour aujourd'hui (${dateStr})</strong> pour valider la réservation <strong>${escapeHtml(deadlinePeriodText(dl))}</strong> !</div>`);
       } else if (diff <= 7) {
-        alerts.push(`<div class="note warning">🔔 <strong>Échéance crèche dans ${diff} jour(s) (${dateStr})</strong> : lot <strong>${escapeHtml(dl.weeksLabel)}</strong> à réserver.</div>`);
+        alerts.push(`<div class="note warning">🔔 <strong>Échéance crèche dans ${diff} jour(s) (${dateStr})</strong> : lot <strong>${escapeHtml(deadlinePeriodText(dl))}</strong> à réserver.</div>`);
       } else {
-        alerts.push(`<div class="note">📅 Prochaine échéance crèche le <strong>${dateStr}</strong> (dans ${diff} jours) pour <strong>${escapeHtml(dl.weeksLabel)}</strong>.</div>`);
+        alerts.push(`<div class="note">📅 Prochaine échéance crèche le <strong>${dateStr}</strong> (dans ${diff} jours) pour la période <strong>${escapeHtml(deadlinePeriodText(dl))}</strong>.</div>`);
       }
     });
 
