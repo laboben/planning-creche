@@ -292,12 +292,13 @@ details.fold-inner .actions{margin-top:10px}
 .dl-toolbar{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:12px 16px;align-items:end}
 .dl-btns{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .dl-file input[type=file]{min-width:0}
-#deadlinesList{grid-template-columns:minmax(0,1fr)}
+#deadlinesList,#slotList{grid-template-columns:minmax(0,1fr)}
 .entry.dl-entry{grid-template-columns:68px minmax(0,1fr) auto;gap:8px 16px;padding:14px 16px;border-left:4px solid var(--line-strong);align-items:center}
 .dl-entry.st-overdue{border-left-color:#d9534f}
 .dl-entry.st-todo{border-left-color:#e59a24}
 .dl-entry.st-reserved{border-left-color:#2f9a62}
 .dl-entry.st-prep{border-left-color:#4a90c2}
+.dl-entry.st-issue{border-left-color:#d9534f}
 .dl-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;width:68px;padding:8px 0;border-radius:12px;background:var(--surface3);line-height:1.1}
 .dl-tile strong{font-size:1.55rem;font-variant-numeric:tabular-nums}
 .dl-dow,.dl-mon{font-size:.64rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
@@ -305,19 +306,27 @@ details.fold-inner .actions{margin-top:10px}
 .dl-head h3{margin:0;font-size:.97rem}
 .dl-lbl{display:block;font-size:.66rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:1px}
 .dl-weeks{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 6px}
+.wk.ben{background:var(--ben);color:var(--ben-ink)}
+.wk.noe{background:var(--noe);color:var(--noe-ink)}
+.entry p.txt-ok{color:var(--ok-ink)}.entry p.txt-warn{color:var(--warn-ink)}.entry p.txt-bad{color:var(--bad-ink)}
+.slot-toolbar{display:grid;grid-template-columns:minmax(180px,320px) minmax(0,1fr);gap:12px 16px;align-items:end;margin-bottom:14px}
+.slot-toolbar>*{min-width:0}
+.slot-toolbar .dl-btns{grid-column:auto}
 .wk{font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--brand2);color:var(--brand2-ink)}
 .dl-actions{margin:0!important;flex-wrap:nowrap;justify-content:flex-end}
 .dl-actions button{white-space:nowrap}
 @media (min-width:1000px){
-  #deadlinesList{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .entry.dl-entry{grid-template-columns:68px minmax(0,1fr)}
-  .dl-actions{grid-column:1/-1;justify-content:flex-start}
+  #deadlinesList,#slotList{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .entry.dl-entry{grid-template-columns:68px minmax(0,1fr);grid-template-rows:1fr auto;align-items:start}
+  .dl-actions{grid-column:1/-1;justify-content:flex-start;align-self:end}
 }
 @media (max-width:720px){
-  .dl-toolbar{grid-template-columns:minmax(0,1fr)}
+  .dl-toolbar,.slot-toolbar{grid-template-columns:minmax(0,1fr)}
   .dl-btns{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dl-btns>button:first-child{grid-column:1/-1}
-  .entry.dl-entry{grid-template-columns:58px minmax(0,1fr);padding:12px;gap:8px 12px}
+  .slot-toolbar .dl-btns{grid-template-columns:minmax(0,1fr)}
+  .slot-toolbar .dl-btns>button:first-child{grid-column:auto}
+  .entry.dl-entry{grid-template-columns:58px minmax(0,1fr);padding:12px;gap:8px 12px;align-items:start}
   .dl-tile{width:58px;padding:6px 0}
   .dl-tile strong{font-size:1.3rem}
   .entry>.dl-actions{grid-column:1/-1;justify-self:stretch;justify-content:stretch}
@@ -554,20 +563,23 @@ details.fold-inner .actions{margin-top:10px}
     </section>
 
     <section class="card" style="margin-top:14px">
-      <div class="section-head">
-        <h2 style="margin:0">Créneaux de garde</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <select id="slotFilter" style="width:auto" onchange="renderSlots()">
+      <h2>Créneaux de garde</h2>
+      <div class="slot-toolbar">
+        <div class="dl-year">
+          <label for="slotFilter">Afficher</label>
+          <select id="slotFilter" onchange="renderSlots()">
             <option value="current">Mois affiché</option>
             <option value="todo">À réserver / À modifier uniquement</option>
             <option value="conflict">Conflits / écarts uniquement</option>
             <option value="all">Tous les créneaux</option>
           </select>
-          <button type="button" class="secondary small" onclick="window.print()">🖨️ Imprimer / Synthèse</button>
+        </div>
+        <div class="dl-btns">
+          <button type="button" class="secondary" onclick="copyRecap()">📋 Copier le récapitulatif à réserver</button>
+          <button type="button" class="secondary" onclick="window.print()">🖨️ Imprimer / Synthèse</button>
         </div>
       </div>
-      <div class="actions" style="margin-bottom:10px"><button type="button" class="secondary" onclick="copyRecap()">📋 Copier le récapitulatif à réserver</button></div>
-      <div id="slotList" class="list" style="margin-top:12px"></div>
+      <div id="slotList" class="list"></div>
     </section>
   </div>
 
@@ -1886,21 +1898,28 @@ function renderSlots() {
     const hasConfirmed = s.confirmedArrival && s.confirmedDeparture;
     const confDiff = hasConfirmed && (s.confirmedArrival !== s.arrival || s.confirmedDeparture !== s.departure);
 
-    return `<article class="entry">
-      <div>
-        <h3>${new Date(s.date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} · Souhaité : ${escapeHtml(s.arrival)}–${escapeHtml(s.departure)}</h3>
-        <p>Dépôt : <strong>${escapeHtml(s.dropoff)}</strong> · Récupération : <strong>${escapeHtml(s.pickup)}</strong></p>
+    const dt = new Date(s.date + "T12:00:00");
+    const tDow = dt.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
+    const tMon = dt.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
+    const longDate = dt.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const sp1 = state.settings.parent1Name || "Benjamin", sp2 = state.settings.parent2Name || "Noémie";
+    const who = n => (n === sp1 ? " ben" : n === sp2 ? " noe" : "");
+    const hasConf = (s.conflicts && s.conflicts.length);
+    const stCls = hasConf && meta.cls !== "reserved" ? "issue" : meta.cls;
+
+    return `<article class="entry dl-entry st-${stCls}">
+      <div class="dl-tile" aria-hidden="true"><span class="dl-dow">${tDow}</span><strong>${dt.getDate()}</strong><span class="dl-mon">${tMon}</span></div>
+      <div class="dl-main">
+        <div class="dl-head"><div><span class="dl-lbl">${longDate.charAt(0).toUpperCase() + longDate.slice(1)}</span><h3>Souhaité : ${escapeHtml(s.arrival)}–${escapeHtml(s.departure)}</h3></div><span class="pill ${meta.cls}">${meta.label}</span></div>
+        <div class="dl-weeks"><span class="wk${who(s.dropoff)}">Dépôt : ${escapeHtml(s.dropoff)}</span><span class="wk${who(s.pickup)}">Récupération : ${escapeHtml(s.pickup)}</span></div>
         ${s.theoreticalArrival ? `<p><small>Besoin théorique calculé : ${escapeHtml(s.theoreticalArrival)}–${escapeHtml(s.theoreticalDeparture)}${hasDiff ? " (ajusté manuellement)" : ""}</small></p>` : ""}
-        ${hasConfirmed ? `<p style="color:${confDiff ? "#8a5300" : "#1b5e39"}"><strong>Confirmé crèche : ${escapeHtml(s.confirmedArrival)}–${escapeHtml(s.confirmedDeparture)}${confDiff ? " (écart avec souhaité)" : ""}</strong></p>` : ""}
-        ${(s.conflicts && s.conflicts.length) ? `<p style="color:#922e2e">⚠️ ${escapeHtml(s.conflicts.join(" · "))}</p>` : ""}
+        ${hasConfirmed ? `<p class="${confDiff ? "txt-warn" : "txt-ok"}"><strong>Confirmé crèche : ${escapeHtml(s.confirmedArrival)}–${escapeHtml(s.confirmedDeparture)}${confDiff ? " (écart avec souhaité)" : ""}</strong></p>` : ""}
+        ${hasConf ? `<p class="txt-bad">⚠️ ${escapeHtml(s.conflicts.join(" · "))}</p>` : ""}
       </div>
-      <div style="text-align:right">
-        <span class="pill ${meta.cls}">${meta.label}</span>
-        <div class="actions" style="justify-content:flex-end;margin-top:6px">
-          <button type="button" class="secondary small" onclick="cycleSlotStatus('${s.id}')">Statut</button>
-          <button type="button" class="secondary small" onclick="editSlotTimes('${s.id}')">Horaires</button>
-          <button type="button" class="danger small" onclick="deleteSlot('${s.id}')">X</button>
-        </div>
+      <div class="dl-actions actions">
+        <button type="button" class="secondary small" onclick="cycleSlotStatus('${s.id}')">Statut</button>
+        <button type="button" class="secondary small" onclick="editSlotTimes('${s.id}')">Horaires</button>
+        <button type="button" class="danger small" onclick="deleteSlot('${s.id}')" aria-label="Supprimer le créneau">X</button>
       </div>
     </article>`;
   }).join("") : '<p class="muted">Aucun créneau de garde pour ce filtre.</p>';
