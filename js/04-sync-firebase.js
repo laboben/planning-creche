@@ -141,6 +141,7 @@ function applyRemotePayload(remotePayload, remoteUpdatedAt) {
     shifts: remotePayload.shifts || [],
     slots: remotePayload.slots || [],
     deadlines: remotePayload.deadlines || [],
+    events: remotePayload.events || [],
     importPresets: remotePayload.importPresets || [],
     updatedAt: remoteUpdatedAt || remotePayload.updatedAt || new Date().toISOString()
   };
@@ -159,7 +160,7 @@ function mergeStates(base, local, remote) {
   for (const k of new Set([...Object.keys(local.settings || {}), ...Object.keys(remote.settings || {})])) {
     out.settings[k] = pick(base?.settings?.[k], local.settings?.[k], remote.settings?.[k]);
   }
-  for (const col of ["shifts", "slots", "deadlines", "importPresets", "closures", "relays", "models"]) {
+  for (const col of ["shifts", "slots", "deadlines", "events", "importPresets", "closures", "relays", "models"]) {
     const map = list => new Map((list || []).map(x => [x.id, x]));
     const b = map(base?.[col]), l = map(local[col]), r = map(remote[col]);
     out[col] = [...new Set([...l.keys(), ...r.keys()])]

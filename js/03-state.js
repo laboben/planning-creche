@@ -22,6 +22,7 @@ const defaultState = {
   shifts: [],
   slots: [],
   deadlines: [],
+  events: [],
   importPresets: []
 };
 
@@ -35,6 +36,7 @@ try {
     shifts: Array.isArray(raw.shifts) ? raw.shifts : [],
     slots: Array.isArray(raw.slots) ? raw.slots : [],
     deadlines: Array.isArray(raw.deadlines) ? raw.deadlines : [],
+    events: Array.isArray(raw.events) ? raw.events : [],
     importPresets: Array.isArray(raw.importPresets) ? raw.importPresets : []
   } : JSON.parse(JSON.stringify(defaultState));
 } catch {

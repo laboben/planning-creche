@@ -80,6 +80,7 @@ $("importJson").onchange = async e => {
       shifts: data.shifts || [],
       slots: data.slots || [],
       deadlines: data.deadlines || [],
+      events: data.events || [],
       importPresets: data.importPresets || []
     };
     persist();

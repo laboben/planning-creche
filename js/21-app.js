@@ -13,6 +13,7 @@ function renderAll() {
   renderCore();
   renderExtras();
   renderModels();
+  renderEvents();
   $("dressingMinutes").value = Number(state.settings.dressingMinutes) || 0;
 }
 

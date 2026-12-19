@@ -73,6 +73,8 @@ function renderMonthGrid() {
       }
     });
 
+    eventsOnDate(currIso).forEach(e => { html += eventBadgeMonth(e); });
+
     html += `</div></div>`;
   }
   $("calendarGrid").innerHTML = html;
@@ -133,7 +135,10 @@ function renderWeekGrid() {
       }
     });
 
-    if (!dayDeadlines.length && !dayShifts.length && !daySlots.length) {
+    const dayEvents = eventsOnDate(currIso);
+    dayEvents.forEach(e => { html += eventBlockWeek(e); });
+
+    if (!dayDeadlines.length && !dayShifts.length && !daySlots.length && !dayEvents.length) {
       html += `<small class="muted" style="margin-top:8px">Aucun événement</small>`;
     }
     html += `</div>`;

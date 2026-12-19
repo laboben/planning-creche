@@ -2,6 +2,7 @@
 let quickDate = "";
 
 function drawQuickList() {
+  drawQuickEvents();
   $("quickList").innerHTML = state.shifts.filter(x => x.date === quickDate).map(x =>
     `<div class="entry"><span>${escapeHtml(x.parent)} ${escapeHtml(x.start || x.type)}${x.end ? "–" + escapeHtml(x.end) : ""}</span><span><button type="button" class="secondary small" onclick="editShift('${x.id}')">Modifier</button> <button type="button" class="danger small" onclick="deleteShift('${x.id}');drawQuickList()">Supprimer</button></span></div>`).join("");
 }
