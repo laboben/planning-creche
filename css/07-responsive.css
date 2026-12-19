@@ -68,6 +68,7 @@
   .cal-badge.deadline{background:var(--p-deadline);color:#2b1900}
   .cal-badge.conflict{background:var(--p-conflict);color:#fff}
   .cal-badge.rest{background:var(--p-rest);color:#fff}
+  .cal-badge.event{background:#0e8a8a;color:#fff}
   .cal-badge.closed{background:#3d4f59;color:#fff;border-color:transparent}
   .calendar-grid{grid-template-columns:24px repeat(7,minmax(0,1fr));gap:3px}
   .cal-header-day{font-size:.66rem}

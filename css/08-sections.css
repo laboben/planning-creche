@@ -23,13 +23,18 @@ details.fold-inner .actions{margin-top:10px}
 .dl-toolbar{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:12px 16px;align-items:end}
 .dl-btns{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .dl-file input[type=file]{min-width:0}
-#deadlinesList,#slotList{grid-template-columns:minmax(0,1fr)}
+#deadlinesList,#slotList,#evList{grid-template-columns:minmax(0,1fr)}
 .entry.dl-entry{grid-template-columns:68px minmax(0,1fr) auto;gap:8px 16px;padding:14px 16px;border-left:4px solid var(--line-strong);align-items:center}
 .dl-entry.st-overdue{border-left-color:#d9534f}
 .dl-entry.st-todo{border-left-color:#e59a24}
 .dl-entry.st-reserved{border-left-color:#2f9a62}
 .dl-entry.st-prep{border-left-color:#4a90c2}
 .dl-entry.st-issue{border-left-color:#d9534f}
+.dl-entry.st-event{border-left-color:#0e8a8a}
+.dl-entry.is-past{opacity:.65}
+.wk.wk-when{background:var(--event);color:var(--event-ink)}
+.check-line{display:flex;align-items:center;gap:8px;min-height:42px;margin:0;font-size:.95rem;font-weight:600;color:var(--ink)}
+.check-line input{width:18px;height:18px}
 .dl-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;width:68px;padding:8px 0;border-radius:12px;background:var(--surface3);line-height:1.1}
 .dl-tile strong{font-size:1.55rem;font-variant-numeric:tabular-nums}
 .dl-dow,.dl-mon{font-size:.64rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
@@ -48,7 +53,7 @@ details.fold-inner .actions{margin-top:10px}
 .dl-actions{margin:0!important;flex-wrap:nowrap;justify-content:flex-end}
 .dl-actions button{white-space:nowrap}
 @media (min-width:1000px){
-  #deadlinesList,#slotList{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #deadlinesList,#slotList,#evList{grid-template-columns:repeat(2,minmax(0,1fr))}
   .entry.dl-entry{grid-template-columns:68px minmax(0,1fr);grid-template-rows:1fr auto;align-items:start}
   .dl-actions{grid-column:1/-1;justify-content:flex-start;align-self:end}
 }

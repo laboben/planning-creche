@@ -34,3 +34,6 @@
 .week-block.deadline{background:var(--deadline);color:var(--deadline-ink)}
 .week-block.conflict{background:var(--bad);color:var(--bad-ink)}
 [data-date]{cursor:pointer}
+.cal-badge.event{background:var(--event);color:var(--event-ink)}
+.cal-badge .ev-sub{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.week-block.event{background:var(--event);color:var(--event-ink)}
