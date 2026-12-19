@@ -10,16 +10,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon1.png">
 <title>Planning Crèche — Gestion Familiale</title>
-<link rel="stylesheet" href="css/01-tokens.css?v=1">
-<link rel="stylesheet" href="css/02-base.css?v=1">
-<link rel="stylesheet" href="css/03-forms.css?v=1">
-<link rel="stylesheet" href="css/04-components.css?v=1">
-<link rel="stylesheet" href="css/05-calendar.css?v=1">
-<link rel="stylesheet" href="css/06-overlays.css?v=1">
-<link rel="stylesheet" href="css/07-responsive.css?v=1">
-<link rel="stylesheet" href="css/08-sections.css?v=1">
-<link rel="stylesheet" href="css/09-accessibility.css?v=1">
-<link rel="stylesheet" href="css/10-print.css?v=1">
+<link rel="stylesheet" href="css/01-tokens.css?v=2">
+<link rel="stylesheet" href="css/02-base.css?v=2">
+<link rel="stylesheet" href="css/03-forms.css?v=2">
+<link rel="stylesheet" href="css/04-components.css?v=2">
+<link rel="stylesheet" href="css/05-calendar.css?v=2">
+<link rel="stylesheet" href="css/06-overlays.css?v=2">
+<link rel="stylesheet" href="css/07-responsive.css?v=2">
+<link rel="stylesheet" href="css/08-sections.css?v=2">
+<link rel="stylesheet" href="css/09-accessibility.css?v=2">
+<link rel="stylesheet" href="css/10-print.css?v=2">
 </head>
 <body>
 <header>
@@ -84,7 +84,7 @@
         <span class="cal-badge creche">Garde crèche</span>
         <span class="cal-badge deadline">Échéance réservation</span>
         <span class="cal-badge conflict">Conflit / dépassement</span>
-        <span class="cal-badge rest">Repos / Congé</span> <span class="cal-badge closed">🚫 Crèche fermée</span>
+        <span class="cal-badge rest">Repos / Congé</span> <span class="cal-badge closed">🚫 Crèche fermée</span> <span class="cal-badge event">📌 Événement</span>
       </div>
 
       <div id="monthViewContainer">
@@ -134,6 +134,30 @@
       <p class="sub" style="margin-top:8px">Si l'heure de fin est inférieure ou égale à l'heure de début (ex. 21:00 → 06:45), le poste est automatiquement traité comme un poste de nuit se terminant le lendemain.</p>
       <div class="actions"><button type="button" id="addShift">Ajouter le poste</button></div>
     </section>
+    <details class="card fold" id="eventsFold">
+      <summary><span class="fold-title"><span aria-hidden="true">📌</span> Événements</span><span class="fold-hint fold-cost" id="evHint">Rendez-vous, vacances, loisirs · sans effet sur les besoins de garde</span></summary>
+      <div class="fold-body">
+        <p class="sub" style="margin-top:0">Ajoutez ici tout ce qui n'est pas un poste de travail : rendez-vous médicaux, vacances, anniversaires, sorties… Ces événements apparaissent dans le calendrier mais <strong>n'ont aucun effet</strong> sur le calcul des besoins de garde ni sur les alertes.</p>
+        <div class="fields">
+          <div><label for="evTitle">Titre</label><input id="evTitle" placeholder="Ex. Pédiatre, anniversaire, vacances à Biarritz…"></div>
+          <div><label for="evCategory">Catégorie</label><select id="evCategory"><option value="rdv">📌 Rendez-vous</option><option value="loisir">🎉 Loisir / sortie</option><option value="vacances">🏖️ Vacances / congés famille</option><option value="autre">🗓️ Autre</option></select></div>
+          <div><label for="evWho">Pour qui ?</label><select id="evWho"><option value="all">Toute la famille</option></select></div>
+          <div><label for="evDate">Date de début</label><input id="evDate" type="date"></div>
+          <div><label for="evEndDate">Date de fin (si plusieurs jours)</label><input id="evEndDate" type="date"></div>
+          <div><label for="evAllDay">Durée</label><label class="check-line"><input id="evAllDay" type="checkbox"> Toute la journée</label></div>
+          <div class="ev-time"><label for="evStart">Heure de début</label><input id="evStart" type="time"></div>
+          <div class="ev-time"><label for="evEnd">Heure de fin</label><input id="evEnd" type="time"></div>
+          <div><label for="evNote">Remarque (facultatif)</label><input id="evNote" placeholder="Lieu, détail…"></div>
+        </div>
+        <div class="actions">
+          <button type="button" id="evSave">Ajouter l'événement</button>
+          <button type="button" id="evCancel" class="secondary hidden">Annuler la modification</button>
+        </div>
+        <hr>
+        <div class="section-head"><h2 style="margin:0;font-size:1rem">Événements</h2><button type="button" id="evTogglePast" class="secondary small hidden">Afficher les événements passés</button></div>
+        <div id="evList" class="list" style="margin-top:12px"></div>
+      </div>
+    </details>
 
     <section class="card hidden">
       <h2>Import Excel (.xlsx, .xls) ou CSV</h2>
@@ -416,6 +440,8 @@
   <label for="quickParent">Parent</label><select id="quickParent"></select>
   <div class="actions" id="quickModels"></div>
   <div id="quickList" class="list" style="margin-top:10px"></div>
+  <div id="quickEvents" class="list" style="margin-top:10px"></div>
+  <div class="actions"><button type="button" class="secondary" onclick="newEventOnDay()">📌 Ajouter un événement ce jour</button></div>
   <div class="actions"><button type="button" class="secondary" onclick="$('quickAdd').close()">Fermer</button></div>
 </dialog>
 
@@ -430,26 +456,27 @@
   <div class="actions"><button type="button" onclick="saveShiftEdit()">Enregistrer</button><button type="button" class="secondary" onclick="$('editDialog').close()">Annuler</button></div>
 </dialog>
 
-<script src="js/01-utils.js?v=1"></script>
-<script src="js/02-dates.js?v=1"></script>
-<script src="js/03-state.js?v=1"></script>
-<script src="js/04-sync-firebase.js?v=1"></script>
-<script src="js/05-firebase-ui.js?v=1"></script>
-<script src="js/06-navigation.js?v=1"></script>
-<script src="js/07-settings.js?v=1"></script>
-<script src="js/08-shifts.js?v=1"></script>
-<script src="js/09-import-planning.js?v=1"></script>
-<script src="js/10-holidays.js?v=1"></script>
-<script src="js/11-needs.js?v=1"></script>
-<script src="js/12-slots.js?v=1"></script>
-<script src="js/13-deadlines.js?v=1"></script>
-<script src="js/14-calendar.js?v=1"></script>
-<script src="js/15-exports.js?v=1"></script>
-<script src="js/16-closures-relays.js?v=1"></script>
-<script src="js/17-models.js?v=1"></script>
-<script src="js/18-quick-add.js?v=1"></script>
-<script src="js/19-shift-edit.js?v=1"></script>
-<script src="js/20-print.js?v=1"></script>
-<script src="js/21-app.js?v=1"></script>
+<script src="js/01-utils.js?v=2"></script>
+<script src="js/02-dates.js?v=2"></script>
+<script src="js/03-state.js?v=2"></script>
+<script src="js/04-sync-firebase.js?v=2"></script>
+<script src="js/05-firebase-ui.js?v=2"></script>
+<script src="js/06-navigation.js?v=2"></script>
+<script src="js/07-settings.js?v=2"></script>
+<script src="js/08-shifts.js?v=2"></script>
+<script src="js/09-import-planning.js?v=2"></script>
+<script src="js/10-holidays.js?v=2"></script>
+<script src="js/11-needs.js?v=2"></script>
+<script src="js/12-slots.js?v=2"></script>
+<script src="js/13-deadlines.js?v=2"></script>
+<script src="js/14-calendar.js?v=2"></script>
+<script src="js/15-exports.js?v=2"></script>
+<script src="js/16-closures-relays.js?v=2"></script>
+<script src="js/17-models.js?v=2"></script>
+<script src="js/18-quick-add.js?v=2"></script>
+<script src="js/19-shift-edit.js?v=2"></script>
+<script src="js/20-events.js?v=2"></script>
+<script src="js/20-print.js?v=2"></script>
+<script src="js/21-app.js?v=2"></script>
 </body>
 </html>
